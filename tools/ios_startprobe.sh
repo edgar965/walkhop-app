@@ -8,11 +8,14 @@ BILD=$2
 
 GERAET=$(xcrun simctl list devices available -j | python3 -c '
 import json, re, sys
+# Nur iPhone mit Nummer: Das iPhone Duo hat zwei Displays, daran scheitert der Screenshot (27.12.2026)
 funde = []
 for laufzeit, geraete in json.load(sys.stdin)["devices"].items():
     m = re.search(r"iOS-(\d+)-(\d+)", laufzeit)
     if m:
-        funde += [((int(m[1]), int(m[2])), g["name"], g["udid"]) for g in geraete if g["name"].startswith("iPhone")]
+        funde += [((int(m[1]), int(m[2])), g["name"], g["udid"]) for g in geraete if re.match(r"iPhone \d", g["name"])]
+if not funde:
+    sys.exit("Kein iPhone-Simulator gefunden")
 version, name, udid = max(funde)
 print(f"iOS {version[0]}.{version[1]}, {name}", file=sys.stderr)
 if version[0] < 27:
@@ -27,7 +30,7 @@ xcrun simctl install "$GERAET" "$APP"
 PID=$(xcrun simctl launch "$GERAET" "$ID" | awk '{print $NF}')
 echo "Gestartet: $ID, PID $PID"
 sleep 25
-xcrun simctl io "$GERAET" screenshot "$BILD"
+xcrun simctl io "$GERAET" screenshot "$BILD" || echo "::warning::Kein Screenshot"
 
 # Simulator-Apps sind normale macOS-Prozesse
 if ! kill -0 "$PID" 2>/dev/null; then
