@@ -440,63 +440,6 @@ public partial class EinstellungenPage : ContentPage
 
     private bool _laedtOffline;
 
-    // Eine vordefinierte Region (Server-Liste, mit bbox) offline speichern: Kacheln (z10 bis region.MaxZoom, gedeckelt)
-    // + die verkleinerten Fotos der Region. Zeigt vorher eine Größen-Schätzung zur Bestätigung.
-    private async void OnRegionLaden(object? sender, EventArgs e)
-    {
-        if (_laedtOffline) return;
-        int budget = Auth.AlleFunktionen ? int.MaxValue : (Auth.Premium ? 3 : 0) + Auth.OfflineGekauft;
-        if (Einst.OfflineAnzahl >= budget)
-        {
-            bool hin = await DisplayAlertAsync(L.T("offline_titel"), L.T("offline_premium_text"), L.T("offline_zum_konto"), L.T("abbrechen"));
-            if (hin) await Shell.Current.GoToAsync("//konto");
-            return;
-        }
-        RegionLadenBtn.IsEnabled = false;
-        try
-        {
-            var regionen = await RegionenService.LadeAsync();
-            if (regionen.Count == 0) { await DisplayAlertAsync(L.T("einst_region_laden_btn"), L.T("region_keine"), L.T("ok")); return; }
-            var namen = regionen.Select(r => $"{r.Gruppe} – {r.Name}").ToArray();
-            string wahl = await DisplayActionSheetAsync(L.T("region_waehlen_titel"), L.T("abbrechen"), null, namen);
-            if (string.IsNullOrEmpty(wahl) || wahl == L.T("abbrechen")) return;
-            int idx = Array.IndexOf(namen, wahl);
-            if (idx < 0) return;
-            var region = regionen[idx];
-
-            List<FotoPunkt> fotos;
-            try { fotos = await FotoService.LadeAsync(); } catch (Exception ex) { Debug.WriteLine(ex); fotos = new(); }
-
-            var schaetz = OfflineManager.SchaetzeRegion(region, fotos);
-            double mb = schaetz.Bytes / 1024.0 / 1024.0;
-            bool los = await DisplayAlertAsync(region.Name,
-                L.T("region_schaetzung", schaetz.Kacheln, schaetz.Fotos, mb.ToString("0")),
-                L.T("region_laden_btn"), L.T("abbrechen"));
-            if (!los) return;
-
-            _laedtOffline = true;
-            var quelle = MapQuellen.Quelle(Einst.Karte);
-            var prog = new Progress<(int done, int total, string phase)>(p =>
-                MainThread.BeginInvokeOnMainThread(() =>
-                    CacheLabel.Text = L.T(p.phase == "fotos" ? "region_fortschritt_fotos" : "region_fortschritt_kacheln", p.done, p.total)));
-            var erg = await Task.Run(() => OfflineManager.LadeRegionAsync(region, quelle, fotos, prog));
-            if (erg.Ok)
-            {
-                Einst.OfflineAnzahl++;
-                await DisplayAlertAsync(L.T("offline_titel"),
-                    L.T("region_fertig", region.Name, erg.Kacheln, erg.Fotos, (erg.Bytes / 1024.0 / 1024.0).ToString("0")), L.T("ok"));
-            }
-            else await DisplayAlertAsync(L.T("offline_laden_titel"), L.T("offline_fehler"), L.T("ok"));
-        }
-        catch (Exception ex) { Debug.WriteLine(ex); await DisplayAlertAsync(L.T("offline_laden_titel"), L.T("offline_fehler"), L.T("ok")); }
-        finally
-        {
-            _laedtOffline = false;
-            RegionLadenBtn.IsEnabled = true;
-            CacheGroesseAnzeigen();   // aktualisiert Größe + Pakete-Liste
-        }
-    }
-
     // ---- Standard-Punkt (Bezugspunkt für Entfernungsanzeige) ----
     private void StandardPunktAnzeigen()
     {

@@ -358,6 +358,19 @@
                             </Border>
                         </Grid>
                     </Border>
+                    <!-- Ganze Regionen (Server-Liste), gefüllt in EinstellungenPage.Regionen.cs -->
+                    <Label Text="{loc:Translate einst_sec_regionen}" Style="{StaticResource Sec}" />
+                    <Border Style="{StaticResource Card}">
+                        <VerticalStackLayout Spacing="10">
+                            <Border x:Name="RegionLadenKnopf" AutomationId="region_laden" BackgroundColor="#0d9488" StrokeThickness="0"
+                                    StrokeShape="RoundRectangle 10" Padding="14,14">
+                                <Border.GestureRecognizers><TapGestureRecognizer Tapped="OnRegionLaden" /></Border.GestureRecognizers>
+                                <Label Text="{loc:Translate region_laden_knopf}" FontSize="16" FontAttributes="Bold" TextColor="White" HorizontalOptions="Center" />
+                            </Border>
+                            <Label x:Name="RegionStatusLabel" AutomationId="region_status" Text="{loc:Translate region_info}" FontSize="13" TextColor="#64748b" />
+                            <VerticalStackLayout x:Name="RegionenBox" AutomationId="offline_region" Spacing="8" IsVisible="False" />
+                        </VerticalStackLayout>
+                    </Border>
                     <Border Style="{StaticResource Card}">
                         <Grid ColumnDefinitions="*,Auto" Padding="0,12">
                             <VerticalStackLayout Grid.Column="0" Spacing="2">
@@ -397,9 +410,6 @@
                             <Label x:Name="CacheLabel" Text="Zwischenspeicher: –" FontSize="13" TextColor="#64748b" />
                             <Label Text="{loc:Translate einst_offline_info}"
                                    FontSize="12" TextColor="#64748b" />
-                            <!-- Vordefinierte Region offline speichern (Kacheln + verkleinerte Fotos der Region) -->
-                            <Button x:Name="RegionLadenBtn" AutomationId="offline_region" Text="{loc:Translate einst_region_laden_btn}" Clicked="OnRegionLaden"
-                                    BackgroundColor="#0d9488" TextColor="White" CornerRadius="10" />
                             <!-- Umgebung (~3 km um den Standort) offline vorladen -->
                             <Button x:Name="OfflineLadenBtn" AutomationId="offline_laden" Text="{loc:Translate einst_offline_laden_btn}" Clicked="OnOfflineLaden"
                                     BackgroundColor="#16a34a" TextColor="White" CornerRadius="10" />
