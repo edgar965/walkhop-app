@@ -98,8 +98,9 @@
 		<ValhallaArt Condition="$(RuntimeIdentifier.StartsWith('iossimulator'))">simulator</ValhallaArt>
 	</PropertyGroup>
 	<ItemGroup Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'ios'">
-		<NativeReference Include="..\native\ios\$(ValhallaArt)\libwalkhop_valhalla.a" Kind="Static" IsCxx="true" ForceLoad="false" LinkerFlags="-lz" />
+		<NativeReference Include="..\native\ios\$(ValhallaArt)\libwalkhop_valhalla.a" Kind="Static" IsCxx="true" ForceLoad="false" LinkerFlags="-lz" Frameworks="CoreFoundation" />
 		<EmbeddedResource Include="..\native\valhalla.json" LogicalName="valhalla.json" />
+		<EmbeddedResource Include="..\native\ios\tzdata.tar" LogicalName="tzdata.tar" />
 	</ItemGroup>
 
 	<ItemGroup>

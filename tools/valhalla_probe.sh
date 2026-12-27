@@ -23,6 +23,11 @@ d=json.load(sys.stdin)['devices']
 print([g['udid'] for k in sorted(d) if 'iOS' in k for g in d[k] if g['name'].startswith('iPhone')][-1])")
 echo "Simulator $GERAET"
 xcrun simctl bootstatus "$GERAET" -b > /dev/null
+# Wie ValhallaZeitzonen.Bereitstellen
+TZ_ZIEL="$(xcrun simctl getenv "$GERAET" HOME)/Library/tzdata"
+mkdir -p "$TZ_ZIEL"
+tar xf native/ios/tzdata.tar -C "$TZ_ZIEL"
+echo "Zeitzonen in $TZ_ZIEL"
 
 python3 - "$P" "$GERAET" native/ios/probe <<'PY'
 import json

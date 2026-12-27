@@ -15,6 +15,7 @@ public sealed class ValhallaGeraet : IRoutenRechner
 
     private static IRoutenRechner? Oeffne(string tarPfad)
     {
+        ValhallaZeitzonen.Bereitstellen();
         var konfig = Path.Combine(Path.GetDirectoryName(tarPfad)!, "valhalla.json");
         File.WriteAllText(konfig, Konfiguration(tarPfad));
         var zeiger = Neu(konfig);
