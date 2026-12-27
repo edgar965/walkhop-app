@@ -440,7 +440,7 @@ public partial class EinstellungenPage : ContentPage
 
     private bool _laedtOffline;
 
-    // Eine vordefinierte Region (Server-Liste, mit bbox) offline speichern: Kacheln (z10–14, gedeckelt)
+    // Eine vordefinierte Region (Server-Liste, mit bbox) offline speichern: Kacheln (z10 bis region.MaxZoom, gedeckelt)
     // + die verkleinerten Fotos der Region. Zeigt vorher eine Größen-Schätzung zur Bestätigung.
     private async void OnRegionLaden(object? sender, EventArgs e)
     {

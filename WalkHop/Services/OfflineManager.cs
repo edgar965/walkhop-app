@@ -16,7 +16,8 @@ public record OfflineErgebnis(bool Ok, int Kacheln, int Fotos, long Bytes, strin
 public static class OfflineManager
 {
     // Region: großflächig → Übersicht bis Straßenniveau (gedeckelt). Tour: enge bbox → höher zoomen.
-    public const int RegionMinZoom = 10, RegionMaxZoom = 14;
+    // Die höchste Stufe einer Region kommt vom Server (KartenRegion.MaxZoom).
+    public const int RegionMinZoom = 10;
     public const int TourMinZoom = 11, TourMaxZoom = 16;
     public const int MaxKachelnRegion = 6000;
     public const int MaxKachelnTour = 4000;
@@ -28,7 +29,7 @@ public static class OfflineManager
     public static OfflineSchaetzung SchaetzeRegion(KartenRegion r, List<FotoPunkt> fotos)
     {
         int kacheln = OfflineKarte.KachelAnzahl(r.MinLon, r.MinLat, r.MaxLon, r.MaxLat,
-            RegionMinZoom, RegionMaxZoom, MaxKachelnRegion);
+            RegionMinZoom, r.MaxZoom, MaxKachelnRegion);
         int nFotos = fotos.Count(f => f.Id > 0 && InBbox(f, r.MinLon, r.MinLat, r.MaxLon, r.MaxLat));
         return new OfflineSchaetzung(kacheln, nFotos, Bytes(kacheln, nFotos));
     }
@@ -48,7 +49,7 @@ public static class OfflineManager
         try
         {
             var bereich = MercatorBox(r.MinLon, r.MinLat, r.MaxLon, r.MaxLat);
-            int kacheln = await OfflineKarte.DownloadAsync(quelle, bereich, RegionMinZoom, RegionMaxZoom,
+            int kacheln = await OfflineKarte.DownloadAsync(quelle, bereich, RegionMinZoom, r.MaxZoom,
                 MaxKachelnRegion, Phase(prog, "kacheln"));
             var ids = fotos.Where(f => f.Id > 0 && InBbox(f, r.MinLon, r.MinLat, r.MaxLon, r.MaxLat)).Select(f => f.Id);
             var (nFotos, fbytes) = await OfflineFotos.LadeVieleAsync(ids, Phase(prog, "fotos"));
