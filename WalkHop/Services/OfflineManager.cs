@@ -100,7 +100,7 @@ public static class OfflineManager
     private static bool InBbox(FotoPunkt f, double minLon, double minLat, double maxLon, double maxLat) =>
         f.Lat >= minLat && f.Lat <= maxLat && f.Lon >= minLon && f.Lon <= maxLon;
 
-    private static MRect MercatorBox(double minLon, double minLat, double maxLon, double maxLat)
+    internal static MRect MercatorBox(double minLon, double minLat, double maxLon, double maxLat)
     {
         var (x0, y0) = SphericalMercator.FromLonLat(minLon, minLat);
         var (x1, y1) = SphericalMercator.FromLonLat(maxLon, maxLat);

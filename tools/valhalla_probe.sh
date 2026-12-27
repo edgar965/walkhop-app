@@ -50,7 +50,7 @@ def rechne(art, anfrage):
     json.dump(anfrage, open(ordner + "/anfrage.json", "w"))
     lauf = subprocess.run(
         ["xcrun", "simctl", "spawn", geraet, programm, ordner + "/valhalla.json", ordner + "/anfrage.json", art],
-        capture_output=True, text=True, timeout=120)
+        capture_output=True, text=True, timeout=600)   # langsame GitHub-Rechner: 120 s reichten am 27.12.2026 nicht
     # Valhalla schreibt sein Protokoll ebenfalls nach stdout; die Antwort ist die Zeile mit „trip“.
     for zeile in lauf.stdout.splitlines():
         if zeile.startswith('{"trip"'):

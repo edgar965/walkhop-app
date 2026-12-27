@@ -38,6 +38,10 @@ public static class RoutingSpeicher
         return liste;
     }
 
+    /// <summary>Liegen Netz und Ortsliste der Region in genau dieser Ausgabe vor?</summary>
+    public static bool Aktuell(KartenRegion r, RoutingPaket paket) => File.Exists(OrtePfad(r.Id))
+        && Gebiete().Any(g => g.TarPfad == Path.Combine(Ordner, $"{r.Id}-{paket.Stand}.tar"));
+
     /// <summary>Lädt Netz und Ortsliste der Region. Wirft bei Netzfehler oder falscher Prüfsumme; ein schon
     /// vorhandenes älteres Paket bleibt dann benutzbar.</summary>
     public static async Task LadeAsync(KartenRegion r, RoutingPaket paket, IProgress<(int done, int total)>? prog = null)
@@ -46,7 +50,7 @@ public static class RoutingSpeicher
         string netz = $"{r.Id}-{paket.Stand}.tar";
         string netzPfad = Path.Combine(Ordner, netz);
         string verzeichnis = Path.Combine(Ordner, r.Id + ".gebiet.json");
-        if (Gebiete().Any(g => g.TarPfad == netzPfad) && File.Exists(OrtePfad(r.Id))) return;   // schon aktuell
+        if (Aktuell(r, paket)) return;
 
         await HoleAsync(paket.Orte, OrtePfad(r.Id), null);
         await HoleAsync(paket.Netz, netzPfad, prog);

@@ -320,6 +320,7 @@ public partial class EinstellungenPage : ContentPage
     private void OnKartenmodus(object? sender, TappedEventArgs e)
     {
         if (Enum.TryParse<Kartenmodus>(e.Parameter as string, out var m)) Einst.Karte = m;
+        if (RegionenBox.IsVisible) _ = RegionenAnzeigenAsync();   // geladen wird je Kartenart
         KartenmodusMarkieren();
     }
 
