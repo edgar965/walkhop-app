@@ -8,7 +8,8 @@ namespace WalkHop;
 public record OfflineSchaetzung(int Kacheln, int Fotos, long Bytes);
 
 /// <summary>Ergebnis eines Offline-Downloads.</summary>
-public record OfflineErgebnis(bool Ok, int Kacheln, int Fotos, long Bytes, string? Fehler = null);
+/// <param name="RoutingFehler">Das Straßennetz der Region ließ sich nicht laden; die Karte ist davon unberührt.</param>
+public record OfflineErgebnis(bool Ok, int Kacheln, int Fotos, long Bytes, string? Fehler = null, bool RoutingFehler = false);
 
 /// <summary>Orchestriert das Offline-Speichern: lädt die Raster-Kacheln einer Region bzw. einer
 /// Tour-Route + die zugehörigen verkleinerten Fotos und trägt das Paket in den Index ein.
@@ -31,8 +32,11 @@ public static class OfflineManager
         int kacheln = OfflineKarte.KachelAnzahl(r.MinLon, r.MinLat, r.MaxLon, r.MaxLat,
             RegionMinZoom, r.MaxZoom, MaxKachelnRegion);
         int nFotos = fotos.Count(f => f.Id > 0 && InBbox(f, r.MinLon, r.MinLat, r.MaxLon, r.MaxLat));
-        return new OfflineSchaetzung(kacheln, nFotos, Bytes(kacheln, nFotos));
+        return new OfflineSchaetzung(kacheln, nFotos, Bytes(kacheln, nFotos) + (Netz(r)?.Groesse ?? 0));
     }
+
+    /// <summary>Das Straßennetz der Region, falls es eines gibt und dieses Gerät damit rechnen kann.</summary>
+    public static RoutingPaket? Netz(KartenRegion r) => GeraeteRouting.Verfuegbar ? r.Routing : null;
 
     public static OfflineSchaetzung SchaetzeTour(List<(double lat, double lon)> route, List<FotoPunkt> fotos)
     {
@@ -48,14 +52,19 @@ public static class OfflineManager
     {
         try
         {
+            // Straßennetz zuerst: klein, und nach einem abgebrochenen Kartendownload schon benutzbar.
+            bool routingFehler = false;
+            if (Netz(r) is { } netz)
+                try { await RoutingSpeicher.LadeAsync(r, netz, Phase(prog, "netz")); }
+                catch (Exception ex) { routingFehler = true; Meldung.Notiz("ROUTING", "Download: " + ex.Message); }
             var bereich = MercatorBox(r.MinLon, r.MinLat, r.MaxLon, r.MaxLat);
             int kacheln = await OfflineKarte.DownloadAsync(quelle, bereich, RegionMinZoom, r.MaxZoom,
                 MaxKachelnRegion, Phase(prog, "kacheln"));
             var ids = fotos.Where(f => f.Id > 0 && InBbox(f, r.MinLon, r.MinLat, r.MaxLon, r.MaxLat)).Select(f => f.Id);
             var (nFotos, fbytes) = await OfflineFotos.LadeVieleAsync(ids, Phase(prog, "fotos"));
-            long bytes = (long)kacheln * OfflineKarte.KachelBytesSchaetzung + fbytes;
+            long bytes = (long)kacheln * OfflineKarte.KachelBytesSchaetzung + fbytes + (routingFehler ? 0 : Netz(r)?.Groesse ?? 0);
             OfflinePakete.Hinzufuegen(new OfflinePaket("region:" + r.Id, r.Name, "region", kacheln, nFotos, bytes, Zeit()));
-            return new OfflineErgebnis(true, kacheln, nFotos, bytes);
+            return new OfflineErgebnis(true, kacheln, nFotos, bytes, RoutingFehler: routingFehler);
         }
         catch (Exception ex) { System.Diagnostics.Debug.WriteLine(ex); return new OfflineErgebnis(false, 0, 0, 0, ex.Message); }
     }

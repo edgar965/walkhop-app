@@ -49,7 +49,8 @@ public partial class EinstellungenPage
             {
                 var s = OfflineManager.SchaetzeRegion(r, new List<FotoPunkt>());
                 RegionenBox.Children.Add(Zeile("📥 " + r.Name,
-                    L.T("region_zeile", r.Gruppe, (s.Bytes / 1024.0 / 1024.0).ToString("0"), r.MaxZoom),
+                    L.T(OfflineManager.Netz(r) != null ? "region_zeile_navi" : "region_zeile",
+                        r.Gruppe, (s.Bytes / 1024.0 / 1024.0).ToString("0"), r.MaxZoom),
                     Enthaelt(r, lat, lon), () => _ = RegionLadenAsync(r)));
             }
         }
@@ -136,8 +137,8 @@ public partial class EinstellungenPage
                 MainThread.BeginInvokeOnMainThread(() =>
                 {
                     if (_laedtOffline)   // verspätete Meldungen nach dem Ende nicht mehr anzeigen
-                        RegionStatusLabel.Text = L.T(p.phase == "fotos" ? "region_fortschritt_fotos"
-                            : "region_fortschritt_kacheln", p.done, p.total);
+                        RegionStatusLabel.Text = p.phase == "netz" ? L.T("region_fortschritt_netz")
+                            : L.T(p.phase == "fotos" ? "region_fortschritt_fotos" : "region_fortschritt_kacheln", p.done, p.total);
                 }));
             // Sperrt sich das iPhone, hält iOS die App an und der Download bricht ab.
             BildschirmHalten(true);
@@ -147,14 +148,20 @@ public partial class EinstellungenPage
                 await DisplayAlertAsync(L.T("offline_laden_titel"), L.T("offline_fehler"), L.T("ok"));
                 return;
             }
+            if (erg.RoutingFehler)
+            {
+                await DisplayAlertAsync(region.Name, L.T("region_ohne_netz"), L.T("ok"));
+                return;
+            }
             if (erg.Kacheln < schaetz.Kacheln * VollstaendigAb)
             {
                 await DisplayAlertAsync(region.Name, L.T("region_unvollstaendig", erg.Kacheln, schaetz.Kacheln), L.T("ok"));
                 return;
             }
             Einst.OfflineAnzahl++;
-            await DisplayAlertAsync(L.T("offline_titel"), L.T("region_fertig", region.Name, erg.Kacheln, erg.Fotos,
-                (erg.Bytes / 1024.0 / 1024.0).ToString("0")), L.T("ok"));
+            var fertig = L.T("region_fertig", region.Name, erg.Kacheln, erg.Fotos, (erg.Bytes / 1024.0 / 1024.0).ToString("0"));
+            if (OfflineManager.Netz(region) != null) fertig += "\n\n" + L.T("region_fertig_navi");
+            await DisplayAlertAsync(L.T("offline_titel"), fertig, L.T("ok"));
         }
         catch (Exception ex)
         {

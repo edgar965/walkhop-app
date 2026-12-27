@@ -43,7 +43,7 @@
 		<!-- To develop, package, and publish an app to the Microsoft Store, see: https://aka.ms/MauiTemplateUnpackaged -->
 		<WindowsPackageType>None</WindowsPackageType>
 
-		<SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'ios'">15.0</SupportedOSPlatformVersion>
+		<SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'ios'">16.4</SupportedOSPlatformVersion>
 		<SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'maccatalyst'">15.0</SupportedOSPlatformVersion>
 		<SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'android'">21.0</SupportedOSPlatformVersion>
 		<!-- Universelle APK: 32-bit ARM (armeabi-v7a, z. B. Doogee/Tecno) + 64-bit ARM + x86_64 (Emulator).
@@ -89,6 +89,17 @@
 		<Compile Remove="TestPage.xaml.cs" />
 		<MauiXaml Remove="TestPage.xaml" />
 		<Compile Remove="Platforms\Android\SpinWebChromeClient.cs" />
+	</ItemGroup>
+
+	<!-- Routenrechner auf dem iPhone (valhalla-mobile, MIT; verlangt iOS 16.4). Die Bibliothek ist nicht im
+	     Repo: tools/valhalla_ios.sh lädt sie mit Prüfsumme und legt sie für Gerät und Simulator ab. -->
+	<PropertyGroup Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'ios'">
+		<ValhallaArt>geraet</ValhallaArt>
+		<ValhallaArt Condition="$(RuntimeIdentifier.StartsWith('iossimulator'))">simulator</ValhallaArt>
+	</PropertyGroup>
+	<ItemGroup Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'ios'">
+		<NativeReference Include="..\native\ios\$(ValhallaArt)\libwalkhop_valhalla.a" Kind="Static" IsCxx="true" ForceLoad="false" LinkerFlags="-lz" />
+		<EmbeddedResource Include="..\native\valhalla.json" LogicalName="valhalla.json" />
 	</ItemGroup>
 
 	<ItemGroup>

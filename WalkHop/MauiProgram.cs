@@ -11,6 +11,10 @@ public static class MauiProgram
 	public static MauiApp CreateMauiApp()
 	{
 		Protokoll.Registrieren();   // Logging/Crash-Handler sicher initialisieren (ModuleInitializer ist auf Android unzuverlässig)
+		RoutingSpeicher.Registrieren();   // heruntergeladene Straßennetze und Ortslisten
+#if IOS
+		ValhallaGeraet.Registrieren();    // Routen auf dem Gerät; Android folgt
+#endif
 		var builder = MauiApp.CreateBuilder();
 		builder
 			.UseMauiApp<App>()

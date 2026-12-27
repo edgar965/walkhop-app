@@ -12,8 +12,25 @@ public static class GeocodeService
 {
     private static readonly HttpClient _http = new() { Timeout = TimeSpan.FromSeconds(20) };
 
+    /// <summary>Pfade der heruntergeladenen Ortslisten (von RoutingSpeicher gesetzt, im Test null).</summary>
+    public static Func<List<string>>? OrtslistenPfade;
+
+    /// <summary>Fragt den Server; ohne Netz oder ohne Treffer die Ortslisten der geladenen Regionen.</summary>
     public static async Task<List<GeoOrt>> SucheAsync(string q)
-        => Parse(await _http.GetStringAsync(AppConfig.ApiBase + "/ausfluege/geocode.json?q=" + Uri.EscapeDataString(q)));
+    {
+        List<GeoOrt> online = new();
+        Exception? fehler = null;
+        try
+        {
+            online = Parse(await _http.GetStringAsync(AppConfig.ApiBase + "/ausfluege/geocode.json?q=" + Uri.EscapeDataString(q)));
+        }
+        catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException) { fehler = ex; }
+        if (online.Count > 0) return online;
+        var pfade = OrtslistenPfade?.Invoke() ?? new();
+        var offline = await Task.Run(() => OfflineOrte.Suche(pfade, q));
+        if (offline.Count == 0 && fehler != null) throw fehler;   // Aufrufer meldet „Suche fehlgeschlagen"
+        return offline;
+    }
 
     /// <summary>Reverse-Geocoding: Koordinaten → kurzer Ortsname (null bei Fehlschlag).</summary>
     public static async Task<string?> ReverseAsync(double lat, double lon)

@@ -56,6 +56,12 @@ jobs:
         # Ohne global.json nähme dotnet das höchste SDK auf dem Runner (dort liegt auch .NET 11).
         run: dotnet new globaljson --sdk-version ${{ env.DOTNET_VERSION }} --roll-forward disable
 
+      - name: Routenrechner Valhalla holen und Hülle bauen
+        run: bash tools/valhalla_ios.sh
+
+      - name: Routenrechner im Simulator prüfen
+        run: bash tools/valhalla_probe.sh
+
       - name: MAUI-Workloads installieren
         run: dotnet workload install maui --version ${{ env.WORKLOAD_VERSION }}
 

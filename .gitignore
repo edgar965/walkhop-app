@@ -28,3 +28,6 @@ emulator-*.png
 # Web-Test-Abhängigkeiten (per npm install)
 tests/web/node_modules/
 tests/web/package-lock.json
+
+# Routenrechner für iOS (holt tools/valhalla_ios.sh)
+native/ios/

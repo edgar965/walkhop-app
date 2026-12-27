@@ -19,8 +19,9 @@ public record RouteErgebnis(
     List<Manoever> Manoever);
 
 /// <summary>Ruft die Routing-API (Valhalla-Proxy /navi/route.json) des Servers auf
-/// und dekodiert die Antwort (Polyline6 + Manöver). Keine native Routing-Engine nötig –
-/// der Server (bzw. die FOSSGIS-Valhalla) rechnet, die App zeichnet.</summary>
+/// und dekodiert die Antwort (Polyline6 + Manöver). Liegt die Strecke in einer geladenen Region,
+/// rechnet stattdessen das Gerät (<see cref="GeraeteRouting"/>); das geht ohne Internet und zählt
+/// nicht auf das Tageskontingent.</summary>
 public static class RouteService
 {
     private static readonly HttpClient _http = Erzeuge();
@@ -113,6 +114,8 @@ public static class RouteService
         double vonLat, double vonLon, double nachLat, double nachLon,
         string costing, Dictionary<string, object> optionen, string sprache, int alternates, bool folge = false)
     {
+        if (await GeraeteRouting.RouteAsync([(vonLat, vonLon), (nachLat, nachLon)], costing, optionen, sprache, alternates)
+            is { } lokal) return (ParseTrip(lokal), ParseAlternativen(lokal));
         var json = BaueAnfrageJson(vonLat, vonLon, nachLat, nachLon, costing, optionen, sprache, alternates, folge);
         using var resp = await _http.SendAsync(Anfrage(AppConfig.ApiBase + "/navi/route.json", json));
         if ((int)resp.StatusCode == 402) throw new PaywallException(await resp.Content.ReadAsStringAsync());
@@ -147,6 +150,8 @@ public static class RouteService
         double vonLat, double vonLon, double nachLat, double nachLon,
         string costing, Dictionary<string, object> optionen, string sprache, bool folge = false)
     {
+        if (await GeraeteRouting.RouteAsync([(vonLat, vonLon), (nachLat, nachLon)], costing, optionen, sprache, 0)
+            is { } lokal) return ParseTrip(lokal);
         var json = BaueAnfrageJson(vonLat, vonLon, nachLat, nachLon, costing, optionen, sprache, 0, folge);
         using var resp = await _http.SendAsync(Anfrage(AppConfig.ApiBase + "/navi/route.json", json));
         var roh = await resp.Content.ReadAsStringAsync();
@@ -162,6 +167,7 @@ public static class RouteService
         List<(double lat, double lon)> shape, string costing, string sprache, bool folge = false)
     {
         if (shape.Count < 2) return null;
+        if (await GeraeteRouting.TraceAsync(shape, costing, sprache) is { } lokal) return ParseTrip(lokal);
         var body = new
         {
             shape = shape.Select(p => new[] { p.lat, p.lon }).ToArray(),

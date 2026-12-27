@@ -6,10 +6,11 @@ namespace WalkHop;
 /// <summary>Eine vordefinierte Offline-Region des Servers (/navi/karten.json). Die bbox
 /// (min_lon, min_lat, max_lon, max_lat) nutzt die App, um die Raster-Kacheln dieser Region
 /// vorzuladen. (Die Server-PMTiles selbst sind für die Web-Offline-Karte; die App lädt Raster.)
-/// MaxZoom gibt der Server je Region vor (max_zoom): kleine Regionen feiner, große gröber.</summary>
+/// MaxZoom gibt der Server je Region vor (max_zoom): kleine Regionen feiner, große gröber.
+/// Routing: Straßennetz und Ortsliste für die Navigation ohne Internet, null = gibt es dort nicht.</summary>
 public record KartenRegion(string Id, string Name, string Gruppe,
                            double MinLon, double MinLat, double MaxLon, double MaxLat,
-                           int MaxZoom = KartenRegion.StandardMaxZoom)
+                           int MaxZoom = KartenRegion.StandardMaxZoom, RoutingPaket? Routing = null)
 {
     public const int StandardMaxZoom = 14;
     public const int HoechsterMaxZoom = 16;   // Obergrenze, falls der Server Unsinn liefert
@@ -57,7 +58,7 @@ public static class RegionenService
                 liste.Add(new KartenRegion(
                     Str(r, "id"), Str(r, "name"), Str(r, "gruppe"),
                     bb[0].GetDouble(), bb[1].GetDouble(), bb[2].GetDouble(), bb[3].GetDouble(),
-                    MaxZoom(r)));
+                    MaxZoom(r), RoutingPaket.Parse(r)));
             }
         }
         return liste;
