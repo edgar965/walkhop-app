@@ -5,7 +5,7 @@ namespace WalkHop;
 
 /// <summary>Gemeinsamer Handler für Custom-Scheme-Deep-Links <c>walkhop://g/&lt;code&gt;</c>.
 /// Die Web-/WhatsApp-Seite verlinkt auf <c>walkhop://g/{code}</c> („In der WalkHop-App öffnen").
-/// Beide Plattformen (Android <c>MainActivity</c>, iOS <c>AppDelegate</c>) reichen die rohe URL an
+/// Beide Plattformen (Android <c>MainActivity</c>, iOS <c>SceneDelegate</c>) reichen die rohe URL an
 /// <see cref="Behandeln"/> weiter. Der Code wird geparst, gesäubert, der Gruppe wird beigetreten
 /// und zur Übersichtskarte (<c>//start</c>) navigiert.
 ///
@@ -18,7 +18,7 @@ public static class DeepLink
     // Zwischengespeicherter Code, falls die Shell beim Cold-Start noch nicht bereit ist.
     private static string? _ausstehenderCode;
 
-    /// <summary>Einstiegspunkt aus dem Plattform-Code (Android-Intent / iOS-OpenUrl). Parst die URL,
+    /// <summary>Einstiegspunkt aus dem Plattform-Code (Android-Intent / iOS-SceneDelegate). Parst die URL,
     /// merkt den Code vor und wendet ihn auf dem Main-Thread an. Ungültige/leere URLs werden ignoriert.</summary>
     public static void Behandeln(string? uri)
     {

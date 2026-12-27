@@ -91,6 +91,12 @@
 		<Compile Remove="Platforms\Android\SpinWebChromeClient.cs" />
 	</ItemGroup>
 
+	<!-- Grobe Grundkarte ohne Internet (Natural Earth, gemeinfrei; gebaut von tools/europakarte_bauen.py).
+	     Nicht „.bin.gz“ nennen: .NET hält „bin“ für ein Sprachkürzel und bettet die Datei dann nicht ein. -->
+	<ItemGroup>
+		<EmbeddedResource Include="Resources\Europa\europakarte.dat" LogicalName="europakarte.dat" />
+	</ItemGroup>
+
 	<!-- Routenrechner auf dem iPhone (valhalla-mobile, MIT; verlangt iOS 16.4). Die Bibliothek ist nicht im
 	     Repo: tools/valhalla_ios.sh lädt sie mit Prüfsumme und legt sie für Gerät und Simulator ab. -->
 	<PropertyGroup Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'ios'">

@@ -156,6 +156,7 @@ public partial class MainPage : ContentPage
         // umgebogen. So startet die Navigations-Karte gleich im richtigen Tag-/Nacht-Stil.
         var startModus = EffektiverKartenmodus();
         _aktiveQuelle = MapQuellen.Quelle(startModus);
+        _map.Layers.Add(EuropaKarte.Ebene(startModus));   // grobe Grundkarte, auch ohne Internet
         _basisLayer = new TileLayer(_aktiveQuelle) { Name = "Basis" };
         _map.Layers.Add(_basisLayer);
         _wanderLayer = new TileLayer(MapQuellen.Wanderwege(Einst.Profil == "bicycle"))

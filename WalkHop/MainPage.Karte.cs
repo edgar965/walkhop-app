@@ -493,14 +493,8 @@ public partial class MainPage
     private void BasiskarteSetzen(Kartenmodus m)
     {
         _aktiveQuelle = MapQuellen.Quelle(m);
-        var neu = new TileLayer(_aktiveQuelle) { Name = "Basis" };
-        var alt = _basisLayer;
-        _map.Layers.Remove(alt);
-        _map.Layers.Insert(0, neu);
-        _basisLayer = neu;
+        _basisLayer = EuropaKarte.BasisTauschen(_map, _basisLayer, m);
         _modusJetzt = m;
-        (alt as IDisposable)?.Dispose();   // alten TileLayer freigeben (kein Leak)
-        _map.RefreshGraphics();
     }
 
     private void WanderLayerSetzen()
@@ -509,7 +503,7 @@ public partial class MainPage
         { Name = "Wanderwege", Enabled = Einst.Wanderwege };
         var alt = _wanderLayer;
         int idx = _map.Layers.ToList().IndexOf(alt);
-        if (idx < 0) idx = 1;
+        if (idx < 0) idx = 2;   // über Grundkarte und Basiskarte
         _map.Layers.Remove(alt);
         _map.Layers.Insert(idx, neu);
         _wanderLayer = neu;

@@ -363,13 +363,7 @@ public partial class UebersichtPage
     private void OnLayer(object? sender, EventArgs e)
     {
         _modus = (Kartenmodus)(((int)_modus + 1) % 4);   // Wandern → Standard → Satellit → Dunkel
-        var neu = new TileLayer(MapQuellen.Quelle(_modus)) { Name = "Basis" };
-        var alt = _basisLayer;
-        _map.Layers.Remove(alt);
-        _map.Layers.Insert(0, neu);
-        _basisLayer = neu;
-        (alt as IDisposable)?.Dispose();   // alten TileLayer freigeben (kein Ressourcen-Leak)
-        _map.RefreshGraphics();
+        _basisLayer = EuropaKarte.BasisTauschen(_map, _basisLayer, _modus);
     }
 
     // Vollbild: Kopfleiste (Shell-NavBar) + Aufklapp-Fenster ausblenden → maximale Karte.

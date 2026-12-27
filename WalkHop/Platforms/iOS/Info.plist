@@ -47,7 +47,26 @@
 	</array>
 	<key>XSAppIconAssets</key>
 	<string>Assets.xcassets/appicon.appiconset</string>
-	<!-- Custom-Scheme Deep-Link: walkhop://g/<code> öffnet die App (siehe AppDelegate.OpenUrl).
+	<!-- UIScene-Startablauf (Pflicht ab iOS-27-SDK, sonst Absturz beim Start). Der Konfigurationsname
+	     ist von MAUI vorgegeben, die Klasse steht in SceneDelegate.cs. -->
+	<key>UIApplicationSceneManifest</key>
+	<dict>
+		<key>UIApplicationSupportsMultipleScenes</key>
+		<false/>
+		<key>UISceneConfigurations</key>
+		<dict>
+			<key>UIWindowSceneSessionRoleApplication</key>
+			<array>
+				<dict>
+					<key>UISceneConfigurationName</key>
+					<string>__MAUI_DEFAULT_SCENE_CONFIGURATION__</string>
+					<key>UISceneDelegateClassName</key>
+					<string>SceneDelegate</string>
+				</dict>
+			</array>
+		</dict>
+	</dict>
+	<!-- Custom-Scheme Deep-Link: walkhop://g/<code> öffnet die App (siehe SceneDelegate).
 	     Nur das Custom-Scheme; universelle https-Links (apple-app-site-association) separat. -->
 	<key>CFBundleURLTypes</key>
 	<array>

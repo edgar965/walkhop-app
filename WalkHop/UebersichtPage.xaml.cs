@@ -90,6 +90,7 @@ public partial class UebersichtPage : ContentPage
         InitializeComponent();
 
         _map = new Mapsui.Map();
+        _map.Layers.Add(EuropaKarte.Ebene(_modus));   // grobe Grundkarte, auch ohne Internet
         _basisLayer = new TileLayer(MapQuellen.Quelle(_modus)) { Name = "Basis" };
         _map.Layers.Add(_basisLayer);
         _kreisLayer = new MemoryLayer("Umkreis");

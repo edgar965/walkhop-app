@@ -6,7 +6,8 @@ name: iOS Build & TestFlight
 # AUSLOESER: NUR manuell ("Run workflow" / workflow_dispatch). DU entscheidest, WANN ein
 # Build hochgeladen wird – ein git push laedt NICHTS hoch. Ab dem Klick laeuft ALLES
 # automatisch, ohne Handarbeit:
-#   bauen -> signieren -> .ipa -> Upload zu TestFlight.
+#   bauen -> signieren -> .ipa, daneben Startprobe im Simulator -> Upload zu TestFlight.
+#   Hochgeladen wird nur, wenn die App im Simulator (iOS 27) startet.
 # - Build-Nummer (CFBundleVersion) = Lauf-Nummer (automatisch, kein Handbump; jeder Upload
 #   bekommt so eine eindeutige, steigende Nummer, die Apple akzeptiert).
 # - Anzeige-Version (CFBundleShortVersionString) = die LOKALE ApplicationDisplayVersion
@@ -27,25 +28,25 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  # SDK, Workload und Xcode gehören zusammen und werden nur gemeinsam erhöht (Stand 27.12.2026):
-  # Workload 10.0.303.1 = iOS-SDK 26.5.10315 = Xcode 26.6. Ab iOS-SDK 27 (Workload 10.0.402) braucht es
-  # Xcode 27 (nicht auf macos-26), und die App muss den UIScene-Lebenszyklus haben, sonst stürzt sie
-  # beim Start ab. Apple verlangt das iOS-27-SDK ab April 2027.
-  DOTNET_VERSION: '10.0.303'
-  WORKLOAD_VERSION: '10.0.303.1'
+  # SDK, Workload, Xcode und Runner gehören zusammen und werden nur gemeinsam erhöht (Stand 27.12.2026):
+  # Workload 10.0.405.1 = iOS-SDK 27.2.10029 + MAUI 10.0.110 = Xcode 27.2, nur auf dem Runner xcode-27.
+  # (10.0.405.2 verlangt Xcode 27.3, davon hat der Runner erst den Release Candidate.)
+  # Ab Xcode 27 braucht die App den UIScene-Startablauf (Platforms/iOS/SceneDelegate.cs, Info.plist).
+  DOTNET_VERSION: '10.0.405'
+  WORKLOAD_VERSION: '10.0.405.1'
+  XCODE_VERSION: '27.2'
   PROJECT: WalkHop/WalkHop.csproj
 
 jobs:
   build:
-    runs-on: macos-26
+    runs-on: xcode-27
     steps:
       - uses: actions/checkout@v4
 
-      - name: Xcode 26.6 wählen
-        # Passend zu WORKLOAD_VERSION (siehe oben).
+      - name: Xcode wählen
         uses: maxim-lobanov/setup-xcode@v1
         with:
-          xcode-version: '26.6'
+          xcode-version: ${{ env.XCODE_VERSION }}
 
       - name: .NET einrichten
         uses: actions/setup-dotnet@v4
@@ -112,6 +113,56 @@ jobs:
           name: walkhop-ios
           path: '**/*.ipa'
           if-no-files-found: error
+
+  startprobe:
+    runs-on: xcode-27
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Xcode wählen
+        uses: maxim-lobanov/setup-xcode@v1
+        with:
+          xcode-version: ${{ env.XCODE_VERSION }}
+
+      - name: .NET einrichten
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: ${{ env.DOTNET_VERSION }}
+
+      - name: SDK festlegen
+        # Ohne global.json nähme dotnet das höchste SDK auf dem Runner (dort liegt auch .NET 11).
+        run: dotnet new globaljson --sdk-version ${{ env.DOTNET_VERSION }} --roll-forward disable
+
+      - name: Routenrechner Valhalla holen und Hülle bauen
+        run: bash tools/valhalla_ios.sh
+
+      - name: MAUI-Workloads installieren
+        run: dotnet workload install maui --version ${{ env.WORKLOAD_VERSION }}
+
+      - name: Für den Simulator bauen
+        run: dotnet build "$PROJECT" -f net10.0-ios -c Release -p:RuntimeIdentifier=iossimulator-arm64
+
+      - name: App im Simulator starten
+        run: |
+          APP=$(find WalkHop/bin/Release/net10.0-ios/iossimulator-arm64 -maxdepth 1 -name '*.app' | head -1)
+          bash tools/ios_startprobe.sh "$APP" startprobe.png
+
+      - name: Screenshot sichern
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: startprobe
+          path: startprobe.png
+          if-no-files-found: ignore
+
+  upload:
+    needs: [build, startprobe]
+    runs-on: macos-26
+    steps:
+      - name: IPA holen
+        uses: actions/download-artifact@v4
+        with:
+          name: walkhop-ios
 
       - name: Zu TestFlight hochladen (App Store Connect API)
         env:

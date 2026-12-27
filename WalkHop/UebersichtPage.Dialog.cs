@@ -240,6 +240,7 @@ public partial class UebersichtPage
         _dlgMap = new Mapsui.Map();
         // Schlichtes OSM (wie der Django-Dialog) – NICHT der Wander-/Topo-Stil, der vorhandene
         // Wander-/Radrouten als bunte Linien rendert (die als „andere Routen" erscheinen würden).
+        _dlgMap.Layers.Add(EuropaKarte.Ebene(Kartenmodus.Standard));
         _dlgMap.Layers.Add(new TileLayer(MapQuellen.Quelle(Kartenmodus.Standard)) { Name = "Basis" });
         // Style = null: kein Layer-Default-Symbol hinter den Start/Ziel-Punkten (grauer Kreis).
         _dlgRouteLayer = new MemoryLayer("DlgRoute") { Style = null };
