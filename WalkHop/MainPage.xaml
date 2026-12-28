@@ -19,8 +19,9 @@
             <Label x:Name="StatusLabel" FontSize="12" FontAttributes="Bold" TextColor="#475569" />
         </Border>
 
-        <!-- Karten-Steuerung rechts (wie Django: Zentrieren-Toggle, Ton, Suche, Vollbild) -->
-        <VerticalStackLayout HorizontalOptions="End" VerticalOptions="Center" Spacing="12" Margin="0,0,9,0">
+        <!-- Karten-Steuerung rechts (wie Django: Zentrieren-Toggle, Vollbild, Ton, Suche).
+             Platz und Reihenfolge der ersten zwei Knöpfe wie in UebersichtPage.xaml. -->
+        <VerticalStackLayout HorizontalOptions="End" VerticalOptions="Start" Spacing="12" Margin="0,12,9,0">
 
             <!-- Zentrieren / Kompass-Toggle (Locate ⇄ Norden) -->
             <Border x:Name="ZentrierenBorder" AutomationId="navi_zentrieren" StrokeThickness="1" Stroke="#e2e8f0" BackgroundColor="#e2231a"
@@ -33,6 +34,19 @@
                            HorizontalOptions="Center" VerticalOptions="Center" />
                     <Image x:Name="NordIcon" IsVisible="False" Source="komp_nord.png" WidthRequest="26" HeightRequest="26"
                            HorizontalOptions="Center" VerticalOptions="Center" />
+                </Grid>
+            </Border>
+
+            <!-- Vollbild: vier Ecken nach außen = groß, nach innen = zurück -->
+            <Border x:Name="VollBorder" AutomationId="navi_vollbild" StrokeThickness="1" Stroke="#e2e8f0" BackgroundColor="White"
+                    WidthRequest="46" HeightRequest="46" StrokeShape="RoundRectangle 23">
+                <Border.Shadow><Shadow Brush="Black" Opacity="0.18" Radius="8" Offset="0,3" /></Border.Shadow>
+                <Border.GestureRecognizers><TapGestureRecognizer Tapped="OnVollbild" /></Border.GestureRecognizers>
+                <Grid WidthRequest="24" HeightRequest="24" Scale="1.15" HorizontalOptions="Center" VerticalOptions="Center">
+                    <Path x:Name="VollAuf" Stroke="#0f172a" StrokeThickness="3" StrokeLineCap="Round"
+                          StrokeLineJoin="Round" Data="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" />
+                    <Path x:Name="VollZu" IsVisible="False" Stroke="White" StrokeThickness="3" StrokeLineCap="Round"
+                          StrokeLineJoin="Round" Data="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5" />
                 </Grid>
             </Border>
 
@@ -65,33 +79,6 @@
 
             <!-- Gruppe (Live-Position teilen) ist in die Einstellungen → Tab „Gruppe" gewandert;
                  kein Karten-Knopf mehr. Mitglieder-Marker zeichnet die Karte weiterhin. -->
-
-            <!-- Vollbild -->
-            <Border x:Name="VollBorder" AutomationId="navi_vollbild" StrokeThickness="1" Stroke="#e2e8f0" BackgroundColor="White"
-                    WidthRequest="46" HeightRequest="46" StrokeShape="RoundRectangle 23">
-                <Border.Shadow><Shadow Brush="Black" Opacity="0.18" Radius="8" Offset="0,3" /></Border.Shadow>
-                <Border.GestureRecognizers><TapGestureRecognizer Tapped="OnVollbild" /></Border.GestureRecognizers>
-                <Grid WidthRequest="24" HeightRequest="24" Scale="1.15" HorizontalOptions="Center" VerticalOptions="Center">
-                    <Path x:Name="VollAuf" Stroke="#0f172a" StrokeThickness="3" StrokeLineCap="Round"
-                          StrokeLineJoin="Round" Data="M4 20L20 4M14 4h6v6M10 20H4v-6" />
-                    <Path x:Name="VollZu" IsVisible="False" Stroke="White" StrokeThickness="3" StrokeLineCap="Round"
-                          StrokeLineJoin="Round" Data="M4 4l16 16M10 4H4v6M14 20h6v-6" />
-                </Grid>
-            </Border>
-
-            <!-- Zoom +/− (zuverlässig per Klick – Mausrad ist am Emulator unzuverlässig) -->
-            <Border x:Name="ZoomReinBorder" AutomationId="navi_zoom_rein" StrokeThickness="1" Stroke="#e2e8f0" BackgroundColor="White"
-                    WidthRequest="46" HeightRequest="46" StrokeShape="RoundRectangle 23">
-                <Border.Shadow><Shadow Brush="Black" Opacity="0.18" Radius="8" Offset="0,3" /></Border.Shadow>
-                <Border.GestureRecognizers><TapGestureRecognizer Tapped="OnZoomRein" /></Border.GestureRecognizers>
-                <Label Text="+" FontSize="28" FontAttributes="Bold" TextColor="#0f172a" HorizontalOptions="Center" VerticalOptions="Center" />
-            </Border>
-            <Border x:Name="ZoomRausBorder" AutomationId="navi_zoom_raus" StrokeThickness="1" Stroke="#e2e8f0" BackgroundColor="White"
-                    WidthRequest="46" HeightRequest="46" StrokeShape="RoundRectangle 23">
-                <Border.Shadow><Shadow Brush="Black" Opacity="0.18" Radius="8" Offset="0,3" /></Border.Shadow>
-                <Border.GestureRecognizers><TapGestureRecognizer Tapped="OnZoomRaus" /></Border.GestureRecognizers>
-                <Label Text="−" FontSize="30" FontAttributes="Bold" TextColor="#0f172a" HorizontalOptions="Center" VerticalOptions="Center" />
-            </Border>
 
         </VerticalStackLayout>
 

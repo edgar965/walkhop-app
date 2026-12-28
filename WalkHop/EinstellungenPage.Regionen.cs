@@ -1,9 +1,7 @@
 using System.Diagnostics;
 using Microsoft.Maui.ApplicationModel;
-using Microsoft.Maui.Controls.Shapes;
 using Microsoft.Maui.Devices;
 using Microsoft.Maui.Devices.Sensors;
-using Microsoft.Maui.Graphics;
 
 namespace WalkHop;
 
@@ -36,37 +34,68 @@ public partial class EinstellungenPage
             if (_regionen.Count == 0)
             {
                 RegionStatusLabel.Text = L.T("region_keine");
-                RegionenBox.Children.Add(Zeile(L.T("region_nochmal"), "", false, () => _ = RegionenAnzeigenAsync()));
+                RegionenBox.Children.Add(Kartenzeile(L.T("region_nochmal"), "", KartenStand.NichtGeladen,
+                    () => _ = RegionenAnzeigenAsync(), null));
                 return;
             }
             RegionStatusLabel.Text = meldung ?? L.T("region_info");
             var (lat, lon) = await BezugspunktAsync();
             var quelle = MapQuellen.Quelle(Einst.Karte);
             var regionen = _regionen;
-            var staende = await Task.Run(() => regionen.ToDictionary(r => r.Id, r => RegionStand.Pruefen(r, quelle)));
+            // Nur eingetragene Regionen haben etwas geladen; einzelne Kacheln stammen sonst vom Ansehen der Karte.
+            var staende = await Task.Run(() => regionen.Where(r => GeladeneStufe(r) != null)
+                .ToDictionary(r => r.Id, r => RegionStand.Pruefen(r, GeladeneStufe(r)!.Value, quelle)));
             foreach (var r in _regionen.OrderBy(r => Enthaelt(r, lat, lon) ? 0 : 1).ThenBy(r => Abstand(r, lat, lon)))
             {
-                var (zeichen, unter) = StandText(r, staende[r.Id]);
-                RegionenBox.Children.Add(Zeile(zeichen + " " + r.Name, unter,
-                    Enthaelt(r, lat, lon), () => _ = RegionLadenAsync(r)));
+                bool etwasDa = staende.TryGetValue(r.Id, out var stand);
+                int stufe = GeladeneStufe(r) ?? 0;
+                var (zustand, zeichen, unter) = StandText(r, stand, stufe);
+                bool feiner = zustand == KartenStand.Geladen && r.Stufen.Max() > stufe;
+                if (feiner) unter += "\n" + L.T("region_feiner", r.Stufen.Max());
+                if (Enthaelt(r, lat, lon)) unter = L.T("region_hier") + " · " + unter;
+                // Auch in einer anderen Kartenart Geladenes lässt sich hier löschen.
+                if (etwasDa && zustand == KartenStand.NichtGeladen)
+                    unter += "\n" + L.T("region_andere_art", L.T("km_" + Einst.Karte.ToString().ToLowerInvariant()));
+                RegionenBox.Children.Add(Kartenzeile(zeichen + " " + r.Name, unter, zustand,
+                    zustand == KartenStand.Geladen && !feiner ? null : () => _ = RegionLadenAsync(r),
+                    etwasDa ? () => _ = KarteLoeschenAsync(OfflinePaket.RegionPraefix + r.Id, r.Name, r) : null));
             }
         }
         catch (Exception ex) { Debug.WriteLine(ex); RegionStatusLabel.Text = L.T("region_keine"); }
         finally { _regionenLaden = false; }
     }
 
+    // Gewählte Stufe eines (auch angefangenen) Downloads; null = nie heruntergeladen. Pakete älterer
+    // App-Versionen kennen sie nicht, die luden immer die Stufe des Servers.
+    private static int? GeladeneStufe(KartenRegion r) =>
+        OfflinePakete.Laden().FirstOrDefault(p => p.Id == OfflinePaket.RegionPraefix + r.Id) is { } p
+            ? p.Gebiet?.MaxZoom ?? r.MaxZoom : null;
+
     // Zeichen und Unterzeile einer Region: geladen, angefangen oder noch nicht geladen.
-    private static (string zeichen, string unter) StandText(KartenRegion r, RegionStand stand)
+    private static (KartenStand zustand, string zeichen, string unter) StandText(
+        KartenRegion r, RegionStand? stand, int stufe)
     {
-        if (stand.Vollstaendig)
-            return ("✅", L.T(OfflineManager.Netz(r) != null ? "region_geladen_navi" : "region_geladen", stand.Geladen));
-        if (stand.KarteVollstaendig) return ("⏸", L.T("region_netz_fehlt"));
-        // Einzelne Kacheln stammen vom Ansehen der Karte, erst mehr davon von einem Download.
-        if (stand.Geladen >= stand.Gesamt * 0.1 && stand.Geladen > 0)
-            return ("⏸", L.T("region_angefangen", stand.Geladen, stand.Gesamt));
-        var s = OfflineManager.SchaetzeRegion(r, new List<FotoPunkt>());
-        return ("📥", L.T(OfflineManager.Netz(r) != null ? "region_zeile_navi" : "region_zeile",
-            r.Gruppe, (s.Bytes / 1024.0 / 1024.0).ToString("0"), r.MaxZoom));
+        if (stand is { Vollstaendig: true })
+            return (KartenStand.Geladen, "✅", L.T(OfflineManager.Netz(r) != null ? "region_geladen_navi" : "region_geladen", stand.Geladen, stufe));
+        if (stand is { KarteVollstaendig: true }) return (KartenStand.Unvollstaendig, "⏸", L.T("region_netz_fehlt"));
+        // Eingetragen, aber kaum Kacheln: für eine andere Kartenart geladen.
+        if (stand != null && stand.Geladen >= stand.Gesamt * 0.1)
+            return (KartenStand.Unvollstaendig, "⏸", L.T("region_angefangen", stand.Geladen, stand.Gesamt, stufe));
+        var stufen = string.Join(" · ", r.Stufen.Select(s => L.T("region_stufe_mb", s, Megabyte(r, s))));
+        return (KartenStand.NichtGeladen, "📥", L.T(OfflineManager.Netz(r) != null ? "region_zeile_navi" : "region_zeile",
+            r.Gruppe, stufen));
+    }
+
+    private static string Megabyte(KartenRegion r, int stufe) =>
+        (OfflineManager.SchaetzeRegion(r, stufe, new List<FotoPunkt>()).Bytes / 1024.0 / 1024.0).ToString("0");
+
+    // Zoomstufe wählen (Edgars Wunsch, 28.12.2026); 0 = abgebrochen. Zeigt nur, was über das Geladene hinausgeht.
+    private async Task<int> StufeWaehlenAsync(KartenRegion r, int mindestens)
+    {
+        var wahl = r.Stufen.Where(s => s >= mindestens).ToDictionary(
+            s => L.T(s >= KartenRegion.FeineStufe ? "region_wahl_fein" : "region_wahl_normal", s, Megabyte(r, s)));
+        var antwort = await DisplayActionSheetAsync(L.T("region_wahl_titel", r.Name), L.T("abbrechen"), null, wahl.Keys.ToArray());
+        return antwort != null && wahl.TryGetValue(antwort, out int stufe) ? stufe : 0;
     }
 
     // Letzter bekannter Standort, sonst der Standard-Punkt. Dient nur der Reihenfolge, darum kein Warten auf GPS.
@@ -90,35 +119,7 @@ public partial class EinstellungenPage
         return dx * dx + dy * dy;
     }
 
-    // Antippbare Zeile aus Border + Label wie die übrigen Schalter dieser Seite.
-    private static Border Zeile(string titel, string unter, bool hervor, Action tippen)
-    {
-        var texte = new VerticalStackLayout { Spacing = 2 };
-        texte.Add(new Label
-        {
-            Text = titel, FontSize = 15, FontAttributes = FontAttributes.Bold,
-            TextColor = hervor ? Colors.White : Color.FromArgb("#0f172a"),
-        });
-        if (unter.Length > 0)
-            texte.Add(new Label
-            {
-                Text = unter, FontSize = 12,
-                TextColor = hervor ? Colors.White : Color.FromArgb("#64748b"),
-            });
-        var zeile = new Border
-        {
-            BackgroundColor = Color.FromArgb(hervor ? "#0d9488" : "#f1f5f9"),
-            StrokeThickness = 0, Padding = new Thickness(14, 12),
-            StrokeShape = new RoundRectangle { CornerRadius = 10 },
-            Content = texte,
-        };
-        var tap = new TapGestureRecognizer();
-        tap.Tapped += (_, _) => tippen();
-        zeile.GestureRecognizers.Add(tap);
-        return zeile;
-    }
-
-    // Region speichern: Kacheln (z10 bis region.MaxZoom, gedeckelt) und verkleinerte Fotos, nach Bestätigung.
+    // Region speichern: Kacheln (z10 bis zur gewählten Stufe) und verkleinerte Fotos, nach Bestätigung.
     private async Task RegionLadenAsync(KartenRegion region)
     {
         if (_laedtOffline) return;
@@ -135,25 +136,25 @@ public partial class EinstellungenPage
         try
         {
             var quelle = MapQuellen.Quelle(Einst.Karte);
-            var vorher = await Task.Run(() => RegionStand.Pruefen(region, quelle));
+            int? da = GeladeneStufe(region);
+            var vorher = await Task.Run(() => RegionStand.Pruefen(region, da ?? region.Stufen[0], quelle));
             Meldung.Notiz("REGION", $"{region.Id} angetippt, {Einst.Karte}: {vorher.Geladen}/{vorher.Gesamt} Kacheln, Netz fehlt={vorher.NetzFehlt}");
-            if (vorher.Vollstaendig)
+            bool geladen = da != null && vorher.Vollstaendig;
+            if (geladen && da >= region.Stufen.Max())
             {
                 meldung = L.T("region_schon_da", region.Name);
                 await DisplayAlertAsync(region.Name, meldung, L.T("ok"));
                 return;
             }
+            // Fehlt nur das Straßennetz, bleibt es bei der geladenen Stufe oder einer feineren.
+            int stufe = await StufeWaehlenAsync(region, geladen ? da!.Value + 1 : vorher.KarteVollstaendig && da != null ? da.Value : 0);
+            if (stufe == 0) return;
             List<FotoPunkt> fotos;
             try { fotos = await FotoService.LadeAsync(); }
             catch (Exception ex) { Debug.WriteLine(ex); fotos = new(); }
 
-            var schaetz = OfflineManager.SchaetzeRegion(region, fotos);
-            bool los = await DisplayAlertAsync(region.Name,
-                L.T("region_schaetzung", schaetz.Kacheln, schaetz.Fotos, (schaetz.Bytes / 1024.0 / 1024.0).ToString("0")),
-                L.T("region_laden_btn"), L.T("abbrechen"));
-            if (!los) return;
-
-            Meldung.Notiz("REGION", $"{region.Id} Download gestartet");
+            var schaetz = OfflineManager.SchaetzeRegion(region, stufe, fotos);
+            Meldung.Notiz("REGION", $"{region.Id} Download gestartet, Stufe {stufe}");
             var prog = new Progress<(int done, int total, string phase)>(p =>
                 MainThread.BeginInvokeOnMainThread(() =>
                 {
@@ -163,7 +164,7 @@ public partial class EinstellungenPage
                 }));
             // Sperrt sich das iPhone, hält iOS die App an und der Download bricht ab.
             BildschirmHalten(true);
-            var erg = await Task.Run(() => OfflineManager.LadeRegionAsync(region, quelle, fotos, prog));
+            var erg = await Task.Run(() => OfflineManager.LadeRegionAsync(region, stufe, quelle, fotos, prog));
             Meldung.Notiz("REGION", $"{region.Id} Download beendet: ok={erg.Ok}, {erg.Kacheln}/{schaetz.Kacheln} Kacheln, Netzfehler={erg.RoutingFehler} {erg.Fehler}");
             if (!erg.Ok || erg.Kacheln == 0)
             {

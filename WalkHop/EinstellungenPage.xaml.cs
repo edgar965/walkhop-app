@@ -351,45 +351,6 @@ public partial class EinstellungenPage : ContentPage
         PaketeAnzeigen();   // gespeicherte Offline-Pakete mit aktualisieren
     }
 
-    // Liste der gespeicherten Offline-Pakete (Regionen/Touren) füllen.
-    private void PaketeAnzeigen()
-    {
-        if (OfflinePaketeBox == null) return;
-        OfflinePaketeBox.Children.Clear();
-        var pakete = OfflinePakete.Laden();
-        if (pakete.Count == 0)
-        {
-            OfflinePaketeBox.Children.Add(new Label
-            {
-                Text = L.T("offline_pakete_leer"), FontSize = 12,
-                TextColor = Microsoft.Maui.Graphics.Color.FromArgb("#94a3b8"),
-            });
-            return;
-        }
-        foreach (var p in pakete)
-        {
-            double mb = p.Bytes / 1024.0 / 1024.0;
-            var texte = new VerticalStackLayout { Spacing = 1 };
-            texte.Add(new Label
-            {
-                Text = (p.IstTour ? "🥾 " : "🗺 ") + p.Name, FontSize = 13, FontAttributes = FontAttributes.Bold,
-                TextColor = Microsoft.Maui.Graphics.Color.FromArgb("#0f172a"),
-            });
-            texte.Add(new Label
-            {
-                Text = L.T("offline_paket_detail", p.Kacheln, p.Fotos) + $" · {mb:0} MB",
-                FontSize = 11, TextColor = Microsoft.Maui.Graphics.Color.FromArgb("#64748b"),
-            });
-            OfflinePaketeBox.Children.Add(new Border
-            {
-                BackgroundColor = Microsoft.Maui.Graphics.Color.FromArgb("#f8fafc"),
-                StrokeThickness = 0, Padding = new Thickness(10, 8),
-                StrokeShape = new Microsoft.Maui.Controls.Shapes.RoundRectangle { CornerRadius = 8 },
-                Content = texte,
-            });
-        }
-    }
-
     // Lädt die Kacheln rund um den aktuellen Standort (~3 km) offline vor. In den Einstellungen
     // gibt es keinen Karten-Viewport → Region kommt aus der GPS-Position. Budget wie auf der Navi-Seite.
     private async void OnOfflineLaden(object? sender, EventArgs e)
@@ -427,7 +388,11 @@ public partial class EinstellungenPage : ContentPage
         try
         {
             int n = await Task.Run(() => OfflineKarte.DownloadAsync(quelle, bereich, 13, 15, 400, prog));
-            if (n > 0) Einst.OfflineAnzahl++;
+            if (n > 0)
+            {
+                Einst.OfflineAnzahl++;
+                OfflineManager.AusschnittEintragen(bereich, 13, 15, 400, n);
+            }
             await DisplayAlertAsync(L.T("offline_titel"), L.T("offline_gespeichert", n), L.T("ok"));
         }
         catch (Exception ex) { Debug.WriteLine(ex); await DisplayAlertAsync(L.T("offline_laden_titel"), L.T("offline_fehler"), L.T("ok")); }
@@ -514,6 +479,7 @@ public partial class EinstellungenPage : ContentPage
         }
         catch (Exception ex) { Debug.WriteLine(ex); Meldung.Fehler("Offline-Cache leeren", ex); }
         CacheGroesseAnzeigen();
+        if (RegionenBox.IsVisible) await RegionenAnzeigenAsync();   // sonst stünde dort weiter „geladen“
     }
 
     // ---- Anmeldung / Premium ----------------------------------------------

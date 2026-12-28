@@ -6,7 +6,7 @@ namespace WalkHop;
 /// <summary>Eine vordefinierte Offline-Region des Servers (/navi/karten.json). Die bbox
 /// (min_lon, min_lat, max_lon, max_lat) nutzt die App, um die Raster-Kacheln dieser Region
 /// vorzuladen. (Die Server-PMTiles selbst sind für die Web-Offline-Karte; die App lädt Raster.)
-/// MaxZoom gibt der Server je Region vor (max_zoom): kleine Regionen feiner, große gröber.
+/// MaxZoom (max_zoom vom Server) gilt nur noch für Downloads älterer App-Versionen; heute wählt der Nutzer aus Stufen.
 /// Routing: Straßennetz und Ortsliste für die Navigation ohne Internet, null = gibt es dort nicht.</summary>
 public record KartenRegion(string Id, string Name, string Gruppe,
                            double MinLon, double MinLat, double MaxLon, double MaxLat,
@@ -14,6 +14,14 @@ public record KartenRegion(string Id, string Name, string Gruppe,
 {
     public const int StandardMaxZoom = 14;
     public const int HoechsterMaxZoom = 16;   // Obergrenze, falls der Server Unsinn liefert
+
+    /// <summary>Zoomstufen zur Auswahl beim Herunterladen, in jeder Region beide (Edgar, 28.12.2026).
+    /// Gezählt am 28.12.2026: Stufe 15 hat 3.190 (Lanzarote) bis 73.289 Kacheln (Niedersachsen Nordwest).
+    /// OpenTopoMap bittet, den Server nicht mit Massendownloads zu belasten (opentopomap.org/about): Die App
+    /// lädt darum weiter eine Kachel nach der anderen.</summary>
+    public IReadOnlyList<int> Stufen { get; } = new[] { StandardMaxZoom, FeineStufe };
+
+    public const int FeineStufe = 15;
 
     public double MitteLat => (MinLat + MaxLat) / 2;
     public double MitteLon => (MinLon + MaxLon) / 2;

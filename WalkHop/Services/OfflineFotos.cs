@@ -74,6 +74,14 @@ public static class OfflineFotos
         return b;
     }
 
+    /// <summary>Ein Offline-Foto löschen; true, wenn es vorhanden war.</summary>
+    public static bool Loeschen(int id)
+    {
+        if (!Vorhanden(id)) return false;
+        File.Delete(Datei(id));
+        return true;
+    }
+
     /// <summary>Alle Offline-Fotos löschen.</summary>
     public static void Leeren()
     {

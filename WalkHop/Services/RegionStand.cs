@@ -1,4 +1,3 @@
-using BruTile;
 using BruTile.Cache;
 using BruTile.Web;
 
@@ -14,20 +13,17 @@ public record RegionStand(int Geladen, int Gesamt, bool NetzFehlt)
     public bool KarteVollstaendig => Gesamt > 0 && Geladen >= Gesamt * VollstaendigAb;
     public bool Vollstaendig => KarteVollstaendig && !NetzFehlt;
 
-    public static RegionStand Pruefen(KartenRegion r, HttpTileSource quelle)
+    public static RegionStand Pruefen(KartenRegion r, int stufe, HttpTileSource quelle)
     {
         bool netzFehlt = OfflineManager.Netz(r) is { } netz && !RoutingSpeicher.Aktuell(r, netz);
         if (quelle.PersistentCache is not FileCache cache) return new RegionStand(0, 0, netzFehlt);
 
-        var box = OfflineManager.MercatorBox(r.MinLon, r.MinLat, r.MaxLon, r.MaxLat);
-        var bereich = new Extent(box.MinX, box.MinY, box.MaxX, box.MaxY);
         int geladen = 0, gesamt = 0;
-        for (int z = OfflineManager.RegionMinZoom; z <= r.MaxZoom && gesamt < OfflineManager.MaxKachelnRegion; z++)
-            foreach (var info in quelle.Schema.GetTileInfos(bereich, z))
-            {
-                if (File.Exists(cache.GetFileName(info.Index))) geladen++;
-                if (++gesamt >= OfflineManager.MaxKachelnRegion) break;
-            }
+        foreach (var info in OfflineGebiet.Von(r, stufe).Kacheln(quelle.Schema))
+        {
+            gesamt++;
+            if (File.Exists(cache.GetFileName(info.Index))) geladen++;
+        }
         return new RegionStand(geladen, gesamt, netzFehlt);
     }
 }

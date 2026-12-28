@@ -19,17 +19,6 @@ namespace WalkHop;
 
 public partial class MainPage
 {
-    // Zoom per On-Screen-Knopf (zuverlässig auf Emulator UND Gerät; das Mausrad ist am
-    // Emulator unzuverlässig). Sofort, ohne Animation, zur Bildschirmmitte.
-    private void OnZoomRein(object? sender, TappedEventArgs e) => ZoomSchritt(0.5);
-    private void OnZoomRaus(object? sender, TappedEventArgs e) => ZoomSchritt(2.0);
-    private void ZoomSchritt(double faktor)
-    {
-        var vp = _map.Navigator.Viewport;
-        var mitte = new MPoint(vp.Width / 2.0, vp.Height / 2.0);
-        _map.Navigator.ZoomTo(vp.Resolution * faktor, mitte, 0L, null);
-    }
-
     // ---- Tour-Routen-Overlay (antippbar zum „Abwandern") ----
     private async void TourenLaden()
     {
@@ -470,9 +459,13 @@ public partial class MainPage
         var prog = new Progress<(int done, int total)>(p => Status(L.T("offline_fortschritt", p.done, p.total)));
         try
         {
-            int n = await Task.Run(() => OfflineKarte.DownloadAsync(
-                _aktiveQuelle, bereich, Math.Max(1, z), Math.Min(z + OfflineExtraZoom, MaxOsmZoom), OfflineMaxKacheln, prog));
-            if (n > 0) Einst.OfflineAnzahl++;        // erfolgreich geladenen Bereich aufs Kontingent anrechnen
+            int von = Math.Max(1, z), bis = Math.Min(z + OfflineExtraZoom, MaxOsmZoom);
+            int n = await Task.Run(() => OfflineKarte.DownloadAsync(_aktiveQuelle, bereich, von, bis, OfflineMaxKacheln, prog));
+            if (n > 0)
+            {
+                Einst.OfflineAnzahl++;        // erfolgreich geladenen Bereich aufs Kontingent anrechnen
+                OfflineManager.AusschnittEintragen(bereich, von, bis, OfflineMaxKacheln, n);
+            }
             Status(L.T("st_offline_gespeichert", n), autoAus: true);
         }
         catch (Exception ex) { Debug.WriteLine(ex); Status(L.T("st_offline_fehler"), autoAus: true); }

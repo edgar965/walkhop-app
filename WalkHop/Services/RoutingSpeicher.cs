@@ -62,6 +62,16 @@ public static class RoutingSpeicher
             if (alt != netzPfad) File.Delete(alt);
     }
 
+    /// <summary>Entfernt Straßennetz und Ortsliste einer Region vom Gerät.</summary>
+    public static async Task LoeschenAsync(string id)
+    {
+        if (!Directory.Exists(Ordner)) return;
+        File.Delete(Path.Combine(Ordner, id + ".gebiet.json"));   // zuerst: ab jetzt rechnet niemand mehr damit
+        await GeraeteRouting.SchliessenAsync();
+        File.Delete(OrtePfad(id));
+        foreach (var netz in Directory.EnumerateFiles(Ordner, id + "-*.tar").ToList()) File.Delete(netz);
+    }
+
     private static string OrtePfad(string id) => Path.Combine(Ordner, id + ".orte.json");
 
     private static async Task HoleAsync(RoutingDatei datei, string ziel, IProgress<(int done, int total)>? prog)

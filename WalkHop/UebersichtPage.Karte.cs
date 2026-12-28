@@ -377,9 +377,8 @@ public partial class UebersichtPage
         VollBorder.BackgroundColor = _vollbild
             ? Microsoft.Maui.Graphics.Color.FromArgb("#e2231a")
             : Microsoft.Maui.Graphics.Colors.White;
-        VollIcon.Stroke = new SolidColorBrush(_vollbild
-            ? Microsoft.Maui.Graphics.Colors.White
-            : Microsoft.Maui.Graphics.Color.FromArgb("#0f172a"));
+        VollAuf.IsVisible = !_vollbild;
+        VollZu.IsVisible = _vollbild;
     }
 
     private void OnListeGewaehlt(object? sender, SelectionChangedEventArgs e)

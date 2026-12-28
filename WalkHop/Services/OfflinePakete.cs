@@ -4,8 +4,11 @@ namespace WalkHop;
 
 /// <summary>Ein gespeichertes Offline-Paket (Region oder Tour) – Metadaten für die Verwaltung
 /// („Meine Offline-Karten": auflisten, Größe zeigen, löschen).</summary>
-public record OfflinePaket(string Id, string Name, string Art, int Kacheln, int Fotos, long Bytes, long Zeit)
+public record OfflinePaket(string Id, string Name, string Art, int Kacheln, int Fotos, long Bytes, long Zeit,
+                           OfflineGebiet? Gebiet = null, bool Unvollstaendig = false)
 {
+    public const string RegionPraefix = "region:";
+
     public bool IstTour => Art == "tour";
 }
 
@@ -46,8 +49,7 @@ public static class OfflinePakete
         Speichern(liste);
     }
 
-    /// <summary>Paket aus dem Index entfernen (löscht die zugehörigen Offline-Fotos mit, sofern
-    /// dem Paket zugeordnet; die geteilten Kacheln bleiben im Cache).</summary>
+    /// <summary>Paket nur aus dem Index entfernen; die Dateien löscht <see cref="OfflineLoeschen"/>.</summary>
     public static void Entfernen(string id)
     {
         var liste = Laden();

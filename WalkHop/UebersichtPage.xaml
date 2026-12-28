@@ -12,31 +12,12 @@
     <Grid>
         <mapsui:MapControl x:Name="UeMap" />
 
-        <!-- Rechte Karten-Steuerung: GENAU die 4 Django-Icons (Ebenen, Kamera, Locate, Vollbild) -->
-        <VerticalStackLayout x:Name="OsmControls" HorizontalOptions="End" VerticalOptions="Start" Spacing="10" Margin="0,12,9,0">
-            <!-- Ebenen / Kartenstil -->
-            <Border AutomationId="osm_layer" StrokeThickness="1" Stroke="#e2e8f0" BackgroundColor="White"
-                    WidthRequest="44" HeightRequest="44" StrokeShape="RoundRectangle 22">
-                <Border.GestureRecognizers><TapGestureRecognizer Tapped="OnLayer" /></Border.GestureRecognizers>
-                <Grid WidthRequest="24" HeightRequest="24" HorizontalOptions="Center" VerticalOptions="Center">
-                    <Path Fill="#0f172a" Data="M12 3 L21 8 L12 13 L3 8 Z" />
-                    <Path Stroke="#0f172a" StrokeThickness="1.7" StrokeLineJoin="Round" StrokeLineCap="Round"
-                          Data="M3.4 11.5 L12 16.4 L20.6 11.5 M3.4 15.3 L12 20.2 L20.6 15.3" />
-                </Grid>
-            </Border>
-            <!-- Kamera / Fotos -->
-            <Border x:Name="FotoBorder" AutomationId="osm_foto" StrokeThickness="1" Stroke="#e2e8f0" BackgroundColor="White"
-                    WidthRequest="44" HeightRequest="44" StrokeShape="RoundRectangle 22">
-                <Border.GestureRecognizers><TapGestureRecognizer Tapped="OnFoto" /></Border.GestureRecognizers>
-                <AbsoluteLayout WidthRequest="24" HeightRequest="24" HorizontalOptions="Center" VerticalOptions="Center">
-                    <Path x:Name="FotoIcon" AbsoluteLayout.LayoutBounds="0,0,24,24" Stroke="#0f172a" StrokeThickness="2"
-                          StrokeLineJoin="Round" StrokeLineCap="Round" Data="M3 8.5h3.2l1.5-2.2h6.6l1.5 2.2H21V19H3z" />
-                    <Ellipse x:Name="FotoLinse" AbsoluteLayout.LayoutBounds="8.7,9.7,6.6,6.6" Stroke="#0f172a" StrokeThickness="2" />
-                </AbsoluteLayout>
-            </Border>
+        <!-- Rechte Karten-Steuerung. Auf beiden Kartenseiten gleich (Edgar, 28.12.2026): Kompass zuerst,
+             Vollbild zweitens, derselbe Platz und dieselbe Größe wie in MainPage.xaml. -->
+        <VerticalStackLayout x:Name="OsmControls" HorizontalOptions="End" VerticalOptions="Start" Spacing="12" Margin="0,12,9,0">
             <!-- Locate / Kompass: rot+Fadenkreuz ⇄ weiß+„N" (Norden), wie Navi-Seite -->
             <Border x:Name="OrtBorder" AutomationId="osm_locate" StrokeThickness="1" Stroke="#e2e8f0" BackgroundColor="#e2231a"
-                    WidthRequest="44" HeightRequest="44" StrokeShape="RoundRectangle 22">
+                    WidthRequest="46" HeightRequest="46" StrokeShape="RoundRectangle 23">
                 <Border.GestureRecognizers><TapGestureRecognizer Tapped="OnZentrieren" /></Border.GestureRecognizers>
                 <Grid HorizontalOptions="Center" VerticalOptions="Center">
                     <!-- Exakte Kopie der Django-Icons (karte_controls.js ICON_ORT/ICON_NORD) als SVG-Asset, wie Navi-Seite -->
@@ -46,14 +27,37 @@
                            HorizontalOptions="Center" VerticalOptions="Center" />
                 </Grid>
             </Border>
-            <!-- Vollbild (Doppelpfeile): aktiv = rot -->
+            <!-- Vollbild (vier Ecken, wie Navi-Seite): aktiv = rot -->
             <Border x:Name="VollBorder" AutomationId="osm_vollbild" StrokeThickness="1" Stroke="#e2e8f0" BackgroundColor="White"
-                    WidthRequest="44" HeightRequest="44" StrokeShape="RoundRectangle 22">
+                    WidthRequest="46" HeightRequest="46" StrokeShape="RoundRectangle 23">
                 <Border.GestureRecognizers><TapGestureRecognizer Tapped="OnVollbild" /></Border.GestureRecognizers>
-                <Path x:Name="VollIcon" WidthRequest="24" HeightRequest="24" HorizontalOptions="Center" VerticalOptions="Center"
-                      Stroke="#0f172a" StrokeThickness="2.2" StrokeLineJoin="Round" StrokeLineCap="Round"
-                      Data="M14 4 H20 V10 M20 4 L13 11 M10 20 H4 V14 M4 20 L11 13" />
-                </Border>
+                <Grid WidthRequest="24" HeightRequest="24" HorizontalOptions="Center" VerticalOptions="Center">
+                    <Path x:Name="VollAuf" Stroke="#0f172a" StrokeThickness="3" StrokeLineCap="Round"
+                          StrokeLineJoin="Round" Data="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" />
+                    <Path x:Name="VollZu" IsVisible="False" Stroke="White" StrokeThickness="3" StrokeLineCap="Round"
+                          StrokeLineJoin="Round" Data="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5" />
+                </Grid>
+            </Border>
+            <!-- Ebenen / Kartenstil -->
+            <Border AutomationId="osm_layer" StrokeThickness="1" Stroke="#e2e8f0" BackgroundColor="White"
+                    WidthRequest="46" HeightRequest="46" StrokeShape="RoundRectangle 23">
+                <Border.GestureRecognizers><TapGestureRecognizer Tapped="OnLayer" /></Border.GestureRecognizers>
+                <Grid WidthRequest="24" HeightRequest="24" HorizontalOptions="Center" VerticalOptions="Center">
+                    <Path Fill="#0f172a" Data="M12 3 L21 8 L12 13 L3 8 Z" />
+                    <Path Stroke="#0f172a" StrokeThickness="1.7" StrokeLineJoin="Round" StrokeLineCap="Round"
+                          Data="M3.4 11.5 L12 16.4 L20.6 11.5 M3.4 15.3 L12 20.2 L20.6 15.3" />
+                </Grid>
+            </Border>
+            <!-- Kamera / Fotos -->
+            <Border x:Name="FotoBorder" AutomationId="osm_foto" StrokeThickness="1" Stroke="#e2e8f0" BackgroundColor="White"
+                    WidthRequest="46" HeightRequest="46" StrokeShape="RoundRectangle 23">
+                <Border.GestureRecognizers><TapGestureRecognizer Tapped="OnFoto" /></Border.GestureRecognizers>
+                <AbsoluteLayout WidthRequest="24" HeightRequest="24" HorizontalOptions="Center" VerticalOptions="Center">
+                    <Path x:Name="FotoIcon" AbsoluteLayout.LayoutBounds="0,0,24,24" Stroke="#0f172a" StrokeThickness="2"
+                          StrokeLineJoin="Round" StrokeLineCap="Round" Data="M3 8.5h3.2l1.5-2.2h6.6l1.5 2.2H21V19H3z" />
+                    <Ellipse x:Name="FotoLinse" AbsoluteLayout.LayoutBounds="8.7,9.7,6.6,6.6" Stroke="#0f172a" StrokeThickness="2" />
+                </AbsoluteLayout>
+            </Border>
             <!-- Gruppe (Live-Position teilen) ist in die Einstellungen → Tab „Gruppe" gewandert;
                  kein Karten-Knopf mehr. Mitglieder-Marker zeichnet die Karte weiterhin (GruppeLive). -->
         </VerticalStackLayout>
