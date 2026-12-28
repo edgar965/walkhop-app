@@ -6,7 +6,7 @@ name: iOS Build & TestFlight
 # AUSLOESER: NUR manuell ("Run workflow" / workflow_dispatch). DU entscheidest, WANN ein
 # Build hochgeladen wird – ein git push laedt NICHTS hoch. Ab dem Klick laeuft ALLES
 # automatisch, ohne Handarbeit:
-#   bauen -> signieren -> .ipa, daneben Startprobe im Simulator -> Upload zu TestFlight.
+#   bauen -> signieren -> .ipa -> Startprobe im Simulator -> Upload zu TestFlight, alles auf einem Rechner.
 #   Hochgeladen wird nur, wenn die App im Simulator (iOS 27) startet.
 # - Build-Nummer (CFBundleVersion) = Lauf-Nummer (automatisch, kein Handbump; jeder Upload
 #   bekommt so eine eindeutige, steigende Nummer, die Apple akzeptiert).
@@ -38,8 +38,12 @@ env:
   PROJECT: WalkHop/WalkHop.csproj
 
 jobs:
+  # Ein Auftrag für alles (28.12.2026): GitHub hat zu wenige Mac-Rechner und bricht nach 15 min Warten ab
+  # (github.com/actions/runner-images/issues/15291). Vorher drei Aufträge, also dreimal Rechnersuche: Build 40
+  # brauchte 9 Anläufe, Build 41 fünf. Nicht wieder aufteilen, solange das so ist.
   build:
     runs-on: xcode-27
+    timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4
 
@@ -114,31 +118,6 @@ jobs:
           path: '**/*.ipa'
           if-no-files-found: error
 
-  startprobe:
-    runs-on: xcode-27
-    steps:
-      - uses: actions/checkout@v4
-
-      - name: Xcode wählen
-        uses: maxim-lobanov/setup-xcode@v1
-        with:
-          xcode-version: ${{ env.XCODE_VERSION }}
-
-      - name: .NET einrichten
-        uses: actions/setup-dotnet@v4
-        with:
-          dotnet-version: ${{ env.DOTNET_VERSION }}
-
-      - name: SDK festlegen
-        # Ohne global.json nähme dotnet das höchste SDK auf dem Runner (dort liegt auch .NET 11).
-        run: dotnet new globaljson --sdk-version ${{ env.DOTNET_VERSION }} --roll-forward disable
-
-      - name: Routenrechner Valhalla holen und Hülle bauen
-        run: bash tools/valhalla_ios.sh
-
-      - name: MAUI-Workloads installieren
-        run: dotnet workload install maui --version ${{ env.WORKLOAD_VERSION }}
-
       - name: Für den Simulator bauen
         run: dotnet build "$PROJECT" -f net10.0-ios -c Release -p:RuntimeIdentifier=iossimulator-arm64
 
@@ -154,15 +133,6 @@ jobs:
           name: startprobe
           path: startprobe.png
           if-no-files-found: ignore
-
-  upload:
-    needs: [build, startprobe]
-    runs-on: macos-26
-    steps:
-      - name: IPA holen
-        uses: actions/download-artifact@v4
-        with:
-          name: walkhop-ios
 
       - name: Zu TestFlight hochladen (App Store Connect API)
         env:
