@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Kopfleiste aller Seiten, Maße wie AppHeader.xaml der StayNestor-App, Farbe aus Kopffarbe.cs (Edgar, 28.12.2026):
+     links der Name der Seite, mittig der große Menüknopf. Ersetzt die Leiste der Shell. Spaltenabstand 4 statt 12,
+     damit „Einstellungen“ ganz passt. SafeAreaEdges: Der Grund reicht bis unter die Statusleiste, der Inhalt nicht. -->
+<Grid xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+      xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+      xmlns:loc="clr-namespace:WalkHop"
+      x:Class="WalkHop.Kopfleiste"
+      x:Name="Leiste"
+      SafeAreaEdges="Container"
+      BackgroundColor="{DynamicResource KopfGrund}"
+      Padding="20,8,20,12"
+      ColumnDefinitions="*,Auto,*"
+      ColumnSpacing="4">
+    <Label Text="{Binding Titel, Source={x:Reference Leiste}, x:DataType=loc:Kopfleiste}" AutomationId="kopf_titel"
+           FontSize="20" FontAttributes="Bold" TextColor="{DynamicResource KopfSchrift}" LineBreakMode="TailTruncation"
+           VerticalOptions="Center" />
+    <Button Grid.Column="1" Text="☰" AutomationId="kopf_menue" Clicked="OnMenue"
+            SemanticProperties.Description="{loc:Translate kopf_menue}"
+            BackgroundColor="#2196F3" TextColor="White" FontSize="26" CornerRadius="8" Padding="0"
+            WidthRequest="50" HeightRequest="44" VerticalOptions="Center" />
+</Grid>

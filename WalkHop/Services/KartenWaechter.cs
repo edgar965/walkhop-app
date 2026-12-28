@@ -106,7 +106,7 @@ internal sealed class KartenWaechter
             if (_versuche > 0)
             {
                 Notiz($"zeichnet wieder nach {_versuche} Versuch(en)");
-                ProtokollSenden();
+                if (!_warteAufErstesBild) ProtokollSenden();   // langsamer Start ist kein Einfrieren
             }
             _versuche = 0;
             _warteAufErstesBild = false;
@@ -115,7 +115,7 @@ internal sealed class KartenWaechter
         if (!_warteAufErstesBild && _karte.Map.Navigator.Viewport == _gezeichnet) return;   // nichts zu zeichnen
 
         _versuche++;
-        if (_versuche == 1) Notiz("eingefroren, fordere neues Bild an");
+        if (_versuche == 1) Notiz(_warteAufErstesBild ? "noch kein Bild, fordere eins an" : "eingefroren, fordere neues Bild an");
         else if (_versuche == MeldenNachVersuchen) { Notiz("bleibt eingefroren"); ProtokollSenden(); }
         _karte.ForceUpdate();
     }

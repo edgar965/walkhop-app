@@ -25,6 +25,13 @@ public static class Texte
         ["nav_einstellungen"] = "Einstellungen",
         ["nav_beenden"] = "Beenden",
         ["nav_selbsttest"] = "Selbsttest",
+        ["kopf_menue"] = "Menü",   // Vorlesetext des Menüknopfs (Kopfleiste.xaml)
+        ["einst_kopffarbe"] = "Hintergrund der Kopfleiste",
+        ["kopffarbe_weiss"] = "Weiß",
+        ["kopffarbe_hellgrau"] = "Hellgrau",
+        ["kopffarbe_dunkelblau"] = "Dunkelblau",
+        ["kopffarbe_gruen"] = "Grün",
+        ["kopffarbe_schwarz"] = "Schwarz",
         ["marke_untertitel"] = "Wandern und Sehenswürdigkeiten",   // Untertitel im Flyout-Kopf
 
         // Gemeinsame Begriffe / Dialog-Knöpfe
@@ -81,6 +88,7 @@ public static class Texte
         ["einst_tab_navigation"] = "Navigation",
         ["einst_tab_karte"] = "Karte",
         ["einst_tab_anmeldung"] = "Anmeldung",
+        ["einst_tab_oberflaeche"] = "Benutzeroberfläche",
 
         // ---- Einstellungen: Allgemein ----
         ["einst_app_sprache"] = "App-Sprache",
@@ -437,6 +445,13 @@ public static class Texte
         ["nav_einstellungen"] = "Settings",
         ["nav_beenden"] = "Log out",
         ["nav_selbsttest"] = "Self-test",
+        ["kopf_menue"] = "Menu",
+        ["einst_kopffarbe"] = "Header background",
+        ["kopffarbe_weiss"] = "White",
+        ["kopffarbe_hellgrau"] = "Light grey",
+        ["kopffarbe_dunkelblau"] = "Dark blue",
+        ["kopffarbe_gruen"] = "Green",
+        ["kopffarbe_schwarz"] = "Black",
         ["marke_untertitel"] = "Hiking & sights",   // subtitle in the flyout header
 
         // Common terms / dialog buttons
@@ -493,6 +508,7 @@ public static class Texte
         ["einst_tab_navigation"] = "Navigation",
         ["einst_tab_karte"] = "Map",
         ["einst_tab_anmeldung"] = "Account",
+        ["einst_tab_oberflaeche"] = "User interface",
 
         // Settings: General
         ["einst_app_sprache"] = "App language",

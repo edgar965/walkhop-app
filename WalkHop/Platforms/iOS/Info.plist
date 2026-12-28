@@ -79,5 +79,10 @@
 			</array>
 		</dict>
 	</array>
+	<!-- Dunkle Uhrzeit und Akkuanzeige, auch im Dunkelmodus, passend zur weißen Kopfleiste; Kopffarbe.cs stellt um. -->
+	<key>UIStatusBarStyle</key>
+	<string>UIStatusBarStyleDarkContent</string>
+	<key>UIViewControllerBasedStatusBarAppearance</key>
+	<false/>
 </dict>
 </plist>

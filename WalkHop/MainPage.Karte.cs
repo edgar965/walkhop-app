@@ -431,9 +431,9 @@ public partial class MainPage
         VollAuf.IsVisible = !_vollbild;
         VollZu.IsVisible = _vollbild;
         VollBorder.BackgroundColor = _vollbild ? Teal : Weiss;
-        // Vollbild blendet die Kopfleiste (Shell-NavBar) + Overlays aus, damit mehr Karte
+        // Vollbild blendet die Kopfleiste + Overlays aus, damit mehr Karte
         // sichtbar ist. Die rechte Steuerleiste bleibt, damit man Vollbild wieder verlassen kann.
-        Shell.SetNavBarIsVisible(this, !_vollbild);
+        Kopf.IsVisible = !_vollbild;
         bool routeDa = _navPunkte != null;             // Route vorhanden (Vorschau ODER Lauf)
         NaviPanel.IsVisible = !_vollbild && routeDa;
         // Die Abbiege-Box gehört nur in die AKTIVE Navigation, nicht in die Vorschau.

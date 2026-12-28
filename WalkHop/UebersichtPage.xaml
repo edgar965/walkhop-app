@@ -6,11 +6,13 @@
              xmlns:loc="clr-namespace:WalkHop"
              x:Class="WalkHop.UebersichtPage"
              HideSoftInputOnTapped="True"
-             Shell.NavBarIsVisible="True"
+             Shell.NavBarIsVisible="False"
              Title="{loc:Translate nav_start}">
 
     <!-- Vollflächige Karte; alle Bedienelemente liegen darüber (rechte Leiste + Aufklapp-Fenster). -->
-    <Grid>
+    <Grid RowDefinitions="Auto,*" SafeAreaEdges="None" BackgroundColor="{DynamicResource KopfGrund}">
+    <loc:Kopfleiste x:Name="Kopf" Titel="{loc:Translate nav_start}" />
+    <Grid Grid.Row="1">
         <mapsui:MapControl x:Name="UeMap" />
 
         <!-- Rechte Karten-Steuerung. Auf beiden Kartenseiten gleich (Edgar, 28.12.2026): Kompass zuerst,
@@ -226,5 +228,6 @@
               </Grid>
             </Border>
         </Grid>
+    </Grid>
     </Grid>
 </ContentPage>

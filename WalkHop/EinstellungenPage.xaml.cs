@@ -35,6 +35,7 @@ public partial class EinstellungenPage : ContentPage
         FotosWlanSchalter.IsToggled = Einst.FotosNurWlan;
         SpracheLabelSetzen();
         EinheitenLabelSetzen();
+        KopffarbenZeigen();
         // Navigation
         FortbewegungMarkieren();
         WegtypMarkieren();
@@ -93,6 +94,7 @@ public partial class EinstellungenPage : ContentPage
     private void TabWechseln(string name)
     {
         TabAllgemein.IsVisible = name == "allgemein";
+        TabOberflaeche.IsVisible = name == "oberflaeche";
         TabNavigation.IsVisible = name == "navigation";
         TabKarte.IsVisible = name == "karte";
         TabGruppe.IsVisible = name == "gruppe";
@@ -102,6 +104,7 @@ public partial class EinstellungenPage : ContentPage
         SegSet(SegKarte, LblKarte, name == "karte");
         SegSet(SegGruppe, LblGruppe, name == "gruppe");
         SegSet(SegKonto, LblKonto, name == "anmeldung");
+        SegSet(SegOberflaeche, LblOberflaeche, name == "oberflaeche");
         if (name == "gruppe") GruppeAnzeigen();
     }
 
@@ -202,6 +205,7 @@ public partial class EinstellungenPage : ContentPage
         SpracheLabelSetzen();
         NaviSpracheLabelSetzen();
         EinheitenLabelSetzen();
+        KopffarbenZeigen();
         CacheGroesseAnzeigen();
         StandardPunktAnzeigen();
         KontoAnzeigen();

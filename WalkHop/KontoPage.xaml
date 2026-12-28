@@ -4,9 +4,12 @@
              xmlns:loc="clr-namespace:WalkHop"
              x:Class="WalkHop.KontoPage"
              HideSoftInputOnTapped="True"
+             Shell.NavBarIsVisible="False"
              Title="{loc:Translate nav_konto}"
              BackgroundColor="#f1f5f9">
-    <ScrollView>
+    <Grid RowDefinitions="Auto,*" SafeAreaEdges="None">
+    <loc:Kopfleiste x:Name="Kopf" Titel="{loc:Translate nav_konto}" />
+    <ScrollView Grid.Row="1">
         <VerticalStackLayout Padding="16" Spacing="14">
 
             <!-- Status -->
@@ -56,4 +59,5 @@
             </Border>
         </VerticalStackLayout>
     </ScrollView>
+    </Grid>
 </ContentPage>

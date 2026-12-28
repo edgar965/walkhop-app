@@ -367,12 +367,12 @@ public partial class UebersichtPage
         _basisLayer = EuropaKarte.BasisTauschen(_map, _basisLayer, _modus);
     }
 
-    // Vollbild: Kopfleiste (Shell-NavBar) + Aufklapp-Fenster ausblenden → maximale Karte.
+    // Vollbild: Kopfleiste + Aufklapp-Fenster ausblenden → maximale Karte.
     private bool _vollbild;
     private void OnVollbild(object? sender, EventArgs e)
     {
         _vollbild = !_vollbild;
-        Shell.SetNavBarIsVisible(this, !_vollbild);
+        Kopf.IsVisible = !_vollbild;
         StartSheet.IsVisible = !_vollbild;
         // Aktiv: roter Knopf + weißes Icon.
         VollBorder.BackgroundColor = _vollbild

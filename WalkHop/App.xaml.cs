@@ -7,6 +7,7 @@ public partial class App : Application
 	public App()
 	{
 		InitializeComponent();
+		Kopffarbe.Anwenden();
 	}
 
 	protected override Window CreateWindow(IActivationState? activationState)
@@ -17,6 +18,7 @@ public partial class App : Application
 		// Beim Start: Token/anonymes Geräte-Konto sicherstellen + Reste hochladen.
 		window.Created += async (_, _) =>
 		{
+			Kopffarbe.Anwenden();   // noch einmal: Uhrzeit und Akku lassen sich erst mit Fenster umfärben
 			DauerGps.Starten();   // GPS empfangen + persistent speichern, solange die App an ist (app-weit, iOS auch im Hintergrund)
 			await Auth.InitAsync();
 			Nutzung.Starten();    // Nutzungs-Heartbeat (Zeit-Budget + Tracking), nur im Vordergrund
