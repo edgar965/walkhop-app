@@ -4,6 +4,7 @@
              xmlns:local="clr-namespace:WalkHop"
              xmlns:loc="clr-namespace:WalkHop"
              x:Class="WalkHop.StartPage"
+             HideSoftInputOnTapped="True"
              Title="{loc:Translate nav_start}"
              BackgroundColor="#f1f5f9">
 

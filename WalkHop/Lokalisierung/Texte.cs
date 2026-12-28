@@ -37,6 +37,7 @@ public static class Texte
         ["ja"] = "Ja",
         ["nein"] = "Nein",
         ["schliessen"] = "Schließen",
+        ["fertig"] = "Fertig",
         ["ziel"] = "Ziel",
         ["mein_standort"] = "Mein Standort",
 
@@ -115,7 +116,7 @@ public static class Texte
         ["einst_oberflaeche_titel"] = "Schlechte Oberflächen vermeiden",
         ["einst_gilt_rad"] = "Gilt für Rad-Routing.",
         ["einst_sec_protokoll"] = "DIAGNOSE-PROTOKOLL",
-        ["einst_protokoll_info"] = "Zeichnet Fehler, Abstürze und den Navigations-Ablauf auf – hilft bei der Fehlersuche (z. B. wenn die Navigation abbricht).",
+        ["einst_protokoll_info"] = "Zeichnet Fehler, Abstürze und den Navigations-Ablauf auf – hilft bei der Fehlersuche (z. B. wenn die Navigation abbricht). Friert die Karte ein, wird das Protokoll automatisch an den Server gesendet.",
         ["einst_logs_senden"] = "Logs an Server",
         ["einst_logs_loeschen"] = "Logs löschen",
         ["protokoll_leer"] = "Protokoll ist leer.",
@@ -448,6 +449,7 @@ public static class Texte
         ["ja"] = "Yes",
         ["nein"] = "No",
         ["schliessen"] = "Close",
+        ["fertig"] = "Done",
         ["ziel"] = "Destination",
         ["mein_standort"] = "My location",
 
@@ -526,7 +528,7 @@ public static class Texte
         ["einst_oberflaeche_titel"] = "Avoid poor surfaces",
         ["einst_gilt_rad"] = "Applies to bike routing.",
         ["einst_sec_protokoll"] = "DIAGNOSTIC LOG",
-        ["einst_protokoll_info"] = "Records errors, crashes and the navigation flow — helps with troubleshooting (e.g. when navigation aborts).",
+        ["einst_protokoll_info"] = "Records errors, crashes and the navigation flow — helps with troubleshooting (e.g. when navigation aborts). If the map freezes, the log is sent to the server automatically.",
         ["einst_logs_senden"] = "Send logs to server",
         ["einst_logs_loeschen"] = "Delete logs",
         ["protokoll_leer"] = "Log is empty.",

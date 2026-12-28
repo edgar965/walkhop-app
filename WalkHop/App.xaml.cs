@@ -28,10 +28,11 @@ public partial class App : Application
 			await ErstkonfigAbfragenAsync(window);
 		};
 		// Beim Wiederkehren aus dem Hintergrund: Deep-Link nachholen + Heartbeat wieder starten.
-		window.Activated += (_, _) => { DeepLink.AusstehendAnwenden(); Nutzung.Starten(); };
+		window.Activated += (_, _) => { KartenWaechter.AppImVordergrund(); DeepLink.AusstehendAnwenden(); Nutzung.Starten(); };
 		// Beim App-Ende/Hintergrund: Heartbeat stoppen (Restzeit melden), Auto-Aufnahme sichern, Tracks hochladen.
 		window.Stopped += async (_, _) =>
 		{
+			KartenWaechter.AppImHintergrund();
 			Nutzung.Stoppen();
 			try { WalkHop.MainPage.AktiveAufnahmeSichern(); await AufnahmeService.UploadeAusstehendAsync(); }
 			catch (Exception ex) { System.Diagnostics.Debug.WriteLine(ex); Meldung.Fehler("Aufnahme sichern", ex); }

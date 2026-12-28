@@ -308,6 +308,7 @@ public partial class MainPage
     // Zentrieren/Kompass-Toggle: idle → Norden+folgen → Fahrtrichtung → Norden …
     private void OnZentrieren(object? sender, EventArgs e)
     {
+        _waechter.Befehl("Kompass getippt");
         bool warFolgen = _folgen;
         _folgen = true;
         Einst.Folgen = true;

@@ -129,13 +129,13 @@ public class GruppeTests : AppBasis
     /// <summary>Macht die App bedienbar: Beim Erststart erscheinen – teils erst NACH dem Initial-
     /// Netzwerkaufruf (Auth) und damit verzögert – zwei DisplayAlerts („Sprachansagen…?"/„Abbiege-Töne…?",
     /// Knöpfe Ja/Nein bzw. Yes/No), die die Karte verdecken. Daher aktiv pollen: solange das stabile
-    /// Start-Element <c>osm_suchfeld</c> nicht da ist, einen evtl. offenen Dialog mit „Nein"/„No" schließen.</summary>
+    /// Start-Element <c>osm_griff</c> nicht da ist, einen evtl. offenen Dialog mit „Nein"/„No" schließen.</summary>
     private void StartSeiteBereitMachen()
     {
         var ende = DateTime.UtcNow.AddSeconds(45);
         while (DateTime.UtcNow < ende)
         {
-            if (Da(ResId("osm_suchfeld"), 800)) return;   // Übersichtskarte ist bedienbar
+            if (Da(ResId("osm_griff"), 800)) return;   // Übersichtskarte ist bedienbar
             TippEines(Nein);                              // evtl. Erststart-Dialog mit „Nein"/„No" schließen (sonst no-op)
             Warte(400);
         }

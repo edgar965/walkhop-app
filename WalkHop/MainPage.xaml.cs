@@ -44,6 +44,7 @@ public partial class MainPage : ContentPage
     private static readonly Microsoft.Maui.Graphics.Color Teal = Microsoft.Maui.Graphics.Color.FromArgb("#0d9488");
 
     private Mapsui.Map _map = null!;
+    private KartenWaechter _waechter = null!;   // gegen eingefrorenes Kartenbild
     private MemoryLayer _positionLayer = null!;   // dezenter grüner Positions-Chevron (Blickrichtung)
     private MemoryLayer _routeLayer = null!;
     private MemoryLayer _tourLayer = null!;        // alle GPS-Tour-Routen (zum Antippen → „abwandern")
@@ -188,6 +189,7 @@ public partial class MainPage : ContentPage
         var (bx, by) = SphericalMercator.FromLonLat(13.405, 52.52);
         _map.Home = n => n.CenterOnAndZoomTo(new MPoint(bx, by), Aufloesung(HomeZoom));
         MapCtrl.Map = _map;
+        _waechter = new KartenWaechter(MapCtrl, "Navigation");
         // maps.me-Stil: beim 2-Finger-Zoom NICHT mitdrehen (sonst unruhig). Die Karte dreht
         // erst, wenn man bewusst über 30° verdreht – kleine Nebendrehungen beim Zoom werden
         // ignoriert. Bewusstes Drehen funktioniert weiter.
@@ -262,6 +264,7 @@ public partial class MainPage : ContentPage
     {
         base.OnAppearing();
         _seiteLebt = true;
+        _waechter.Start();
         // Einstellungen, die sich zwischenzeitlich (Einstellungs-Seite) geändert haben können,
         // beim Zurückkehren auf die Karte anwenden.
         try { DeviceDisplay.Current.KeepScreenOn = Einst.BildschirmWach; } catch (Exception ex) { Debug.WriteLine(ex); }
@@ -311,6 +314,7 @@ public partial class MainPage : ContentPage
     protected override void OnDisappearing()
     {
         base.OnDisappearing();
+        _waechter.Stopp();
         if (_navAktiv) Meldung.Notiz("NAV", "Navigationsseite verlassen (OnDisappearing) trotz aktiver Navigation");
         _seiteLebt = false;  // ab hier dürfen fire-and-forget-Fortsetzungen die UI nicht mehr berühren
         SensorenStoppen();   // Lifecycle-Gegenstück zu OnAppearing: Akku/Leaks vermeiden

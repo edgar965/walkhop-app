@@ -10,8 +10,8 @@ namespace WalkHop;
 
 public partial class EinstellungenPage : ContentPage
 {
-    private static readonly Color Aktiv = Color.FromArgb("#0f172a");
-    private static readonly Color Inaktiv = Color.FromArgb("#64748b");
+    private static readonly Color Aktiv = Color.FromArgb("#15803d");
+    private static readonly Color Inaktiv = Colors.Black;
     private static readonly Color Weiss = Colors.White;
     private bool _laedt;
 
@@ -105,7 +105,7 @@ public partial class EinstellungenPage : ContentPage
         if (name == "gruppe") GruppeAnzeigen();
     }
 
-    // Aktives Segment: weißer Pill + dunkler, fetter Text; inaktiv: transparent + grau.
+    // Aktives Segment: weißer Pill + grüner, fetter Text; inaktiv: transparent + schwarz (Grau war kaum lesbar).
     private static void SegSet(Border b, Label l, bool aktiv)
     {
         b.BackgroundColor = aktiv ? Weiss : Colors.Transparent;

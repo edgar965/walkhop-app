@@ -5,6 +5,7 @@
              xmlns:local="clr-namespace:WalkHop"
              xmlns:loc="clr-namespace:WalkHop"
              x:Class="WalkHop.UebersichtPage"
+             HideSoftInputOnTapped="True"
              Shell.NavBarIsVisible="True"
              Title="{loc:Translate nav_start}">
 
@@ -83,8 +84,8 @@
                 BackgroundColor="White" StrokeThickness="0" StrokeShape="RoundRectangle 20,20,0,0">
             <Border.Shadow><Shadow Brush="Black" Opacity="0.2" Radius="16" Offset="0,-3" /></Border.Shadow>
             <Grid RowDefinitions="Auto,Auto,*">
-                <!-- Griff: tippen klappt zu/auf, wischen zieht -->
-                <Grid x:Name="StartGriff" AutomationId="osm_griff" Grid.Row="0" Padding="0,10,0,8">
+                <!-- Griff: tippen klappt zu/auf, wischen zieht. Eingeklappt ist nur er zu sehen (SheetPeek) -->
+                <Grid x:Name="StartGriff" AutomationId="osm_griff" Grid.Row="0" HeightRequest="32">
                     <Grid.GestureRecognizers>
                         <TapGestureRecognizer Tapped="OnStartSheet" />
                         <PanGestureRecognizer PanUpdated="OnStartSheetPan" />
@@ -92,7 +93,7 @@
                     <BoxView WidthRequest="44" HeightRequest="5" CornerRadius="3" Color="#cbd5e1" HorizontalOptions="Center" />
                 </Grid>
 
-                <!-- Peek: Namenssuche. Farben explizit WEISS (iOS rendert die SearchBar sonst dunkel/schwarz,
+                <!-- Namenssuche. Farben explizit WEISS (iOS rendert die SearchBar sonst dunkel/schwarz,
                      v. a. im Dunkelmodus); das innere iOS-Suchfeld wird zusätzlich per Handler hell gesetzt. -->
                 <SearchBar Grid.Row="1" x:Name="Suchfeld" AutomationId="osm_suchfeld" Placeholder="{loc:Translate ue_such_placeholder}"
                            TextChanged="OnSuche" SearchButtonPressed="OnSuchfeldOrt" Margin="12,0,12,8"

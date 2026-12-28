@@ -30,6 +30,7 @@ public partial class UebersichtPage : ContentPage
     private static readonly int[] RadiusPresets = { 5, 15, 30, 60 };
 
     private Mapsui.Map _map = null!;
+    private KartenWaechter _waechter = null!;   // gegen eingefrorenes Kartenbild
     private TileLayer _basisLayer = null!;
     private MemoryLayer _tourLayer = null!;
     private MemoryLayer _fotoLayer = null!;
@@ -112,6 +113,7 @@ public partial class UebersichtPage : ContentPage
         var (bx, by) = SphericalMercator.FromLonLat(13.405, 52.52);
         _map.Home = n => n.CenterOnAndZoomTo(new MPoint(bx, by), Aufloesung(9));
         UeMap.Map = _map;
+        _waechter = new KartenWaechter(UeMap, "Start");
         // maps.me-Stil: beim 2-Finger-Zoom nicht mitdrehen (erst ab bewusster 30°-Drehung).
         UeMap.UnSnapRotationDegrees = 30;
         UeMap.ReSnapRotationDegrees = 8;
@@ -171,6 +173,7 @@ public partial class UebersichtPage : ContentPage
     protected override void OnAppearing()
     {
         base.OnAppearing();
+        _waechter.Start();
         _ = SensorenStarten();   // Live-Standort-Beam + Kompass (jedes Mal, da OnDisappearing stoppt)
         KompassIconAktualisieren();
         KompakteSucheAnwenden();   // kompakten Suchmodus aus den Einstellungen übernehmen (beim Erscheinen)
@@ -190,6 +193,7 @@ public partial class UebersichtPage : ContentPage
     protected override void OnDisappearing()
     {
         base.OnDisappearing();
+        _waechter.Stopp();
         SensorenStoppen();   // Akku/Leaks: Standort-Schleife + Kompass beim Verlassen stoppen
         GruppeLive.Mitglieder -= GruppeMarkerZeichnen;
         GruppeLive.Geaendert -= GruppeIconAktualisieren;

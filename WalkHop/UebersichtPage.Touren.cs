@@ -281,6 +281,7 @@ public partial class UebersichtPage
     // der Namensfilter wird gelöst, damit die Touren im Umkreis des Orts sichtbar werden.
     private async void OnSuchfeldOrt(object? sender, EventArgs e)
     {
+        Suchfeld.Unfocus();   // Tastatur einklappen, damit Karte und Treffer zu sehen sind
         string q = (Suchfeld.Text ?? "").Trim();
         if (q.Length < 2) return;
         if (_alle.Any(t => t.Name.Contains(q, StringComparison.OrdinalIgnoreCase))) return;   // Namenstreffer → Filter behalten
@@ -408,7 +409,7 @@ public partial class UebersichtPage
 
     // ---- Aufklapp-Fenster (maps.me-Stil): halbhoch, Griff tippen = zu/auf, wischen = ziehen ----
     private double _sheetHoehe;
-    private const double SheetPeek = 100;   // sichtbarer Peek (Griff + Suchfeld)
+    private const double SheetPeek = 32;   // eingeklappt nur der Griff (Höhe wie StartGriff im XAML)
     private bool _sheetOffen;
     private double _panBasis;
 
@@ -426,6 +427,7 @@ public partial class UebersichtPage
     private void SheetSetzen(bool offen, bool animiert = true)
     {
         _sheetOffen = offen;
+        if (!offen) { Suchfeld.Unfocus(); OrtEntry.Unfocus(); }   // sonst tippt man in ein verdecktes Feld
         double ziel = offen ? 0 : Math.Max(0, _sheetHoehe - SheetPeek);
         if (animiert) _ = StartSheet.TranslateToAsync(0, ziel, 220, Easing.CubicOut);
         else StartSheet.TranslationY = ziel;

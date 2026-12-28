@@ -3,6 +3,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:loc="clr-namespace:WalkHop"
              x:Class="WalkHop.KontoPage"
+             HideSoftInputOnTapped="True"
              Title="{loc:Translate nav_konto}"
              BackgroundColor="#f1f5f9">
     <ScrollView>

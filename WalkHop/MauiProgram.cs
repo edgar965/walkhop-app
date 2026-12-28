@@ -14,6 +14,7 @@ public static class MauiProgram
 		RoutingSpeicher.Registrieren();   // heruntergeladene Straßennetze und Ortslisten
 #if IOS
 		ValhallaGeraet.Registrieren();    // Routen auf dem Gerät; Android folgt
+		TastaturLeiste.Registrieren();   // „Fertig" über der Tastatur
 #endif
 		var builder = MauiApp.CreateBuilder();
 		builder

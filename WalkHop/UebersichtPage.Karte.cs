@@ -323,6 +323,7 @@ public partial class UebersichtPage
     // „N"-Knopf, KEINE Drehung) um.
     private void OnZentrieren(object? sender, EventArgs e)
     {
+        _waechter.Befehl("Kompass getippt");
         bool warFolgen = _folgen;
         _folgen = true;
         // Erstes Antippen (aus „nicht folgen") → Kompass-Modus; weitere Tipps schalten Norden ↔ Kompass.
