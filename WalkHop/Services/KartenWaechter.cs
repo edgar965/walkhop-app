@@ -12,8 +12,8 @@ namespace WalkHop;
 /// das letzte Bild stehen: Ziehen, Zoomen und Kompass ändern nur noch den unsichtbaren Zustand.
 /// <see cref="MapControl.ForceUpdate"/> fordert unabhängig von dieser Sperre an und löst sie damit.
 ///
-/// Stand 28.12.2026: aus dem Mapsui-Quelltext und Edgars Beschreibung (Build 40) abgeleitet, nicht auf dem
-/// iPhone nachgestellt. Ob es das war, zeigen die [KARTE]-Zeilen im Protokoll.</summary>
+/// Gemessen am 29.12.2026 (Build 43, iPhone): Die Sperre war nicht die Ursache, ForceUpdate brachte
+/// um 14:17 und 15:35 kein Bild zurück. Vermutlich OpenGL auf iOS, seitdem aus (<see cref="MauiProgram"/>).</summary>
 internal sealed class KartenWaechter
 {
     private const int MeldenNachVersuchen = 5;
@@ -74,7 +74,7 @@ internal sealed class KartenWaechter
             w._karte.StartUpdates();
             if (w._sichtbar) w.Wecken();
         }
-        if (_sendenOffen) ProtokollSenden();   // vorhin kein Netz oder zu früh
+        if (_sendenOffen) ProtokollSenden();   // vorhin zu früh
     }
 
     /// <summary>Hält einen Tipp auf einen Kartenknopf fest, samt Zustand der Karte.</summary>
@@ -121,14 +121,14 @@ internal sealed class KartenWaechter
     }
 
     /// <summary>Schickt das Protokoll nach einem Einfrieren von selbst (Edgar, 28.12.2026), höchstens alle zehn
-    /// Minuten. Ohne Netz bleibt es gespeichert und geht bei der nächsten Rückkehr in die App raus.</summary>
-    private static async void ProtokollSenden()
+    /// Minuten. Ohne Netz wartet es im <see cref="Postausgang"/>.</summary>
+    private static void ProtokollSenden()
     {
         _sendenOffen = true;
         if (Environment.TickCount64 - _letztesSendenMs < SendePauseMs) return;
         _letztesSendenMs = Environment.TickCount64;
-        try { if (await Protokoll.AnServerSendenAsync()) _sendenOffen = false; }
-        catch (Exception ex) { System.Diagnostics.Debug.WriteLine(ex); }
+        _sendenOffen = false;
+        _ = ProtokollVersand.SendenAsync();
     }
 
     private void Notiz(string text)

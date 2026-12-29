@@ -22,7 +22,11 @@ public static class HoeheService
         using var content = new StringContent(json, System.Text.Encoding.UTF8, "application/json");
         // Response disposen (kein Leak) und Statuscode prüfen, bevor der Body gelesen wird.
         using var resp = await _http.PostAsync(AppConfig.ApiBase + "/navi/hoehe.json", content);
-        if (!resp.IsSuccessStatusCode) return new List<(double dist, double hoehe)>();
+        if (!resp.IsSuccessStatusCode)
+        {
+            Meldung.Notiz("HÖHE", $"Server antwortet {(int)resp.StatusCode}");   // sonst fehlt das Profil unbemerkt
+            return new List<(double dist, double hoehe)>();
+        }
         return ParseHoehe(await resp.Content.ReadAsStringAsync());
     }
 

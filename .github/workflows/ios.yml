@@ -118,6 +118,14 @@ jobs:
           path: '**/*.ipa'
           if-no-files-found: error
 
+      # Ohne die dSYM desselben Builds bestehen die Absturzberichte von iOS nur aus Adressen.
+      - name: dSYM als Artefakt sichern
+        uses: actions/upload-artifact@v4
+        with:
+          name: walkhop-dsym
+          path: WalkHop/bin/Release/net10.0-ios/ios-arm64/**/*.dSYM
+          if-no-files-found: warn
+
       - name: Für den Simulator bauen
         run: dotnet build "$PROJECT" -f net10.0-ios -c Release -p:RuntimeIdentifier=iossimulator-arm64
 
@@ -147,5 +155,6 @@ jobs:
           echo "$PRIVATE_KEY" > ~/.appstoreconnect/private_keys/AuthKey_$KEY_ID.p8
           xcrun altool --upload-app --type ios --file "$IPA" \
             --apiKey "$KEY_ID" --apiIssuer "$ISSUER_ID" 2>&1 | tee /tmp/up.txt
-          grep -q "ERROR" /tmp/up.txt && { echo "::error::Upload fehlgeschlagen"; exit 1; }
+          # Nicht auf „ERROR“ prüfen: Das altool aus Xcode 27.2 schreibt eine solche Zeile auch bei Erfolg (Build 43).
+          grep -q "UPLOAD SUCCEEDED" /tmp/up.txt || { echo "::error::Upload fehlgeschlagen"; exit 1; }
           echo "Upload erfolgreich!"

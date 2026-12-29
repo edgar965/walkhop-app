@@ -34,6 +34,19 @@ public static class Meldung
         catch (Exception e) { System.Diagnostics.Debug.WriteLine(e); }
     }
 
+    /// <summary>Für Daten, die die App von selbst nachlädt (Höhenprofil, Ortsname, Konto-Status): Ein Funkloch
+    /// kommt nur ins Protokoll. Unterwegs lässt es sich nicht beheben, und das Fenster verdeckte die Navigation
+    /// (Edgar, 29.12.2026). Alles andere wird wie bei <see cref="Fehler"/> angezeigt.</summary>
+    public static void Nebenbei(string kontext, Exception ex)
+    {
+        if (IstFunkloch(ex)) Notiz("NETZ", $"{kontext}: keine Verbindung ({ex.GetType().Name})");
+        else Fehler(kontext, ex);
+    }
+
+    /// <summary>Zeitüberschreitung oder keine Verbindung. Eine Fehlerantwort des Servers zählt nicht dazu.</summary>
+    public static bool IstFunkloch(Exception ex)
+        => ex is TaskCanceledException or TimeoutException or HttpRequestException { StatusCode: null };
+
     /// <summary>Protokolliert ein Ereignis (Kategorie + Text) NUR in die Log-Datei – kein Dialog.
     /// Für Ablauf-Diagnose (z. B. „Navigation gestartet/beendet"). Nie werfend.</summary>
     public static void Notiz(string kategorie, string text)

@@ -493,8 +493,7 @@ public partial class MainPage
 
     private void WanderLayerSetzen()
     {
-        var neu = new TileLayer(MapQuellen.Wanderwege(Einst.Profil == "bicycle"))
-        { Name = "Wanderwege", Enabled = Einst.Wanderwege };
+        var neu = WanderEbene.Neu();
         var alt = _wanderLayer;
         int idx = _map.Layers.ToList().IndexOf(alt);
         if (idx < 0) idx = 2;   // über Grundkarte und Basiskarte

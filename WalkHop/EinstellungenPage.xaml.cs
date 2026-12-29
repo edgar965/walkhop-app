@@ -137,9 +137,9 @@ public partial class EinstellungenPage : ContentPage
         LogsSendenBtn.IsEnabled = false;
         try
         {
-            if (Protokoll.Groesse() == 0)
+            if (ProtokollVersand.Bytes() == 0)
             { await DisplayAlertAsync(L.T("einst_sec_protokoll"), L.T("protokoll_leer"), L.T("ok")); return; }
-            bool ok = await Protokoll.AnServerSendenAsync();
+            bool ok = await ProtokollVersand.SendenAsync();
             await DisplayAlertAsync(L.T("einst_sec_protokoll"),
                 L.T(ok ? "protokoll_gesendet" : "protokoll_fehler"), L.T("ok"));
         }
@@ -151,13 +151,13 @@ public partial class EinstellungenPage : ContentPage
         bool ja = await DisplayAlertAsync(L.T("einst_sec_protokoll"), L.T("protokoll_loeschen_frage"),
             L.T("einst_logs_loeschen"), L.T("abbrechen"));
         if (!ja) return;
-        Protokoll.Loesche();
+        ProtokollVersand.AllesLoeschen();
         ProtokollGroesseAnzeigen();
     }
 
     private void ProtokollGroesseAnzeigen()
     {
-        long b = Protokoll.Groesse();
+        long b = ProtokollVersand.Bytes();
         ProtokollGroesse.Text = b == 0 ? L.T("protokoll_leer") : L.T("protokoll_groesse", b / 1024.0);
     }
 

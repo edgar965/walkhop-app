@@ -45,6 +45,25 @@ public class MeldungTests
     }
 
     [Fact]
+    public void Nebenbei_zeigt_ein_Funkloch_nicht_an_eine_Serverantwort_schon()
+    {
+        int anzeigen = 0; string? notiz = null;
+        Meldung.Notierer = (k, t) => { if (t.StartsWith("Testfehler-N")) notiz = k; };
+        Meldung.Anzeiger = (k, _) => { if (k == "Testfehler-N") anzeigen++; };
+        try
+        {
+            Meldung.Nebenbei("Testfehler-N", new TaskCanceledException("zu langsam"));
+            Meldung.Nebenbei("Testfehler-N", new HttpRequestException("kein Netz"));
+            Assert.Equal(0, anzeigen);
+            Assert.Equal("NETZ", notiz);
+            Meldung.Nebenbei("Testfehler-N", new HttpRequestException("kaputt", null, System.Net.HttpStatusCode.InternalServerError));
+            Meldung.Nebenbei("Testfehler-N", new FormatException("unlesbar"));
+            Assert.Equal(2, anzeigen);
+        }
+        finally { Meldung.Notierer = null; Meldung.Anzeiger = null; }
+    }
+
+    [Fact]
     public void Ohne_registrierte_Senken_wirft_nichts()
     {
         Meldung.Protokollierer = null; Meldung.Anzeiger = null; Meldung.Notierer = null;

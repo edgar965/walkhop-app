@@ -9,7 +9,7 @@ public partial class AppShell : Shell
 	public AppShell()
 	{
 		InitializeComponent();
-		// „Start" zeigt jetzt die OSM-Karte (UebersichtPage als Flyout-Inhalt) – keine
+		// „Karte" (bis 29.12.2026 „Start") zeigt die OSM-Karte (UebersichtPage als Flyout-Inhalt) – keine
 		// separate uebersicht-Route mehr nötig.
 
 		// Flyout-/Menü-Titel mehrsprachig setzen (Shell-Items aktualisieren Bindings auf Indexer

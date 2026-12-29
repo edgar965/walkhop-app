@@ -9,7 +9,7 @@ public class FlyoutTests : AppBasis
     [OneTimeSetUp]
     public void Auf() { Neustart(); OeffneFlyout(); }
 
-    [TestCase("Start")]
+    [TestCase("Karte")]
     [TestCase("Navigation")]
     [TestCase("Konto")]
     [TestCase("Einstellungen")]

@@ -46,7 +46,7 @@
         </DataTemplate>
     </Shell.MenuItemTemplate>
 
-    <FlyoutItem x:Name="FiStart" Title="Start" Route="start">
+    <FlyoutItem x:Name="FiStart" Title="Karte" Route="start">
         <ShellContent ContentTemplate="{DataTemplate local:UebersichtPage}" Route="StartPage" />
     </FlyoutItem>
 

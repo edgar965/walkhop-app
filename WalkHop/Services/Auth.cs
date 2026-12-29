@@ -93,7 +93,7 @@ public static class Auth
             using var resp = await _http.SendAsync(req);
             if (resp.IsSuccessStatusCode) await StatusUebernehmen(await resp.Content.ReadAsStringAsync());
         }
-        catch (Exception ex) { Debug.WriteLine(ex); Meldung.Fehler("Konto-Status laden", ex); }
+        catch (Exception ex) { Debug.WriteLine(ex); Meldung.Nebenbei("Konto-Status laden", ex); }
     }
 
     /// <summary>Nutzungs-Heartbeat: meldet aktive Vordergrund-Sekunden an den Server
@@ -149,7 +149,12 @@ public static class Auth
             using var resp = await _http.PostAsync(AppConfig.ApiBase + pfad,
                 new StringContent(json, Encoding.UTF8, "application/json"));
             var roh = await resp.Content.ReadAsStringAsync();
-            if (resp.IsSuccessStatusCode) { await StatusUebernehmen(roh); return null; }
+            if (resp.IsSuccessStatusCode)
+            {
+                await StatusUebernehmen(roh);
+                ProtokollVersand.Anstossen();   // der Server ist erreichbar: wartende Absturzberichte mitschicken
+                return null;
+            }
             try { using var d = JsonDocument.Parse(roh); return d.RootElement.TryGetProperty("error", out var e) ? e.GetString() : "Fehler"; }
             catch { return "Fehler"; }
         }

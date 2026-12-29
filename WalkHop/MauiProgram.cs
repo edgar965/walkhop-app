@@ -13,6 +13,7 @@ public static class MauiProgram
 		Protokoll.Registrieren();   // Logging/Crash-Handler sicher initialisieren (ModuleInitializer ist auf Android unzuverlässig)
 		RoutingSpeicher.Registrieren();   // heruntergeladene Straßennetze und Ortslisten
 #if IOS
+		AbsturzMelder.Registrieren();     // Absturzberichte, die iOS selbst schreibt
 		ValhallaGeraet.Registrieren();    // Routen auf dem Gerät; Android folgt
 		TastaturLeiste.Registrieren();   // „Fertig" über der Tastatur
 #endif
@@ -26,11 +27,17 @@ public static class MauiProgram
 				fonts.AddFont("OpenSans-Semibold.ttf", "OpenSansSemibold");
 			});
 
-#if ANDROID || IOS
+#if ANDROID
 		// GPU-Rendering der Karte erzwingen (SKGLView statt CPU-SKCanvasView). Mapsui lässt GPU auf
 		// MAUI per Default aus, weil SkiaSharp.Views.Maui KEINEN SKGLView-Handler registriert. Wir
 		// liefern das GL-Rendering über den Kompatibilitäts-Renderer nach. Ohne GPU ruckelt der
 		// Pinch-Zoom auf schwacher Hardware (CPU-Rendering jedes Frame).
+		//
+		// Nur Android. Gemessen, nicht wieder vorschlagen: Auf iOS (Build 43, iOS 27.2.1, 29.12.2026) fror sie
+		// damit um 14:17 und 15:35 (beide Karten) ein; je fünf direkte Aufrufe von ForceUpdate brachten kein Bild mehr, obwohl
+		// GPS und Knöpfe weiterliefen (App-Protokolle 20261229_151744, _163521, _163549 auf dem Server). Der Weg
+		// läuft dort über das veraltete OpenGL ES (GLKView). Mapsui 4.1.8 schaltet ihn für iOS selbst ab:
+		// „3d rendering does not work on ios 17.5 with 2.88.8 skiasharp" (MapControl.UseGPU).
 		Mapsui.UI.Maui.MapControl.UseGPU = true;
 		builder.ConfigureMauiHandlers(handlers =>
 			handlers.AddHandler(typeof(SkiaSharp.Views.Maui.Controls.SKGLView),

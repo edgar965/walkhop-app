@@ -19,7 +19,7 @@ public static class Texte
     public static readonly Dictionary<string, string> De = new()
     {
         // Shell / Navigation
-        ["nav_start"] = "Start",
+        ["nav_start"] = "Karte",
         ["nav_navigation"] = "Navigation",
         ["nav_konto"] = "Konto",
         ["nav_einstellungen"] = "Einstellungen",
@@ -124,13 +124,13 @@ public static class Texte
         ["einst_oberflaeche_titel"] = "Schlechte Oberflächen vermeiden",
         ["einst_gilt_rad"] = "Gilt für Rad-Routing.",
         ["einst_sec_protokoll"] = "DIAGNOSE-PROTOKOLL",
-        ["einst_protokoll_info"] = "Zeichnet Fehler, Abstürze und den Navigations-Ablauf auf – hilft bei der Fehlersuche (z. B. wenn die Navigation abbricht). Friert die Karte ein, wird das Protokoll automatisch an den Server gesendet.",
+        ["einst_protokoll_info"] = "Zeichnet Fehler, Abstürze und den Navigations-Ablauf auf – hilft bei der Fehlersuche (z. B. wenn die Navigation abbricht). Abstürze, Fehler und eine eingefrorene Karte werden automatisch gemeldet. Ohne Netz bleiben die Berichte auf dem Handy und gehen raus, sobald es wieder geht.",
         ["einst_logs_senden"] = "Logs an Server",
         ["einst_logs_loeschen"] = "Logs löschen",
         ["protokoll_leer"] = "Protokoll ist leer.",
         ["protokoll_groesse"] = "Protokoll: {0:0.0} KB",
         ["protokoll_gesendet"] = "Protokoll gesendet und lokal gelöscht.",
-        ["protokoll_fehler"] = "Senden fehlgeschlagen. Protokoll bleibt gespeichert.",
+        ["protokoll_fehler"] = "Gerade kein Kontakt zum Server. Das Protokoll bleibt gespeichert und wird später automatisch gesendet.",
         ["protokoll_loeschen_frage"] = "Gespeichertes Diagnose-Protokoll wirklich löschen?",
         ["einst_sec_offroad"] = "OFFROAD",
         ["einst_offroad_titel"] = "Umwege in Kauf nehmen",
@@ -439,7 +439,7 @@ public static class Texte
     public static readonly Dictionary<string, string> En = new()
     {
         // Shell / Navigation
-        ["nav_start"] = "Start",
+        ["nav_start"] = "Map",
         ["nav_navigation"] = "Navigation",
         ["nav_konto"] = "Account",
         ["nav_einstellungen"] = "Settings",
@@ -544,13 +544,13 @@ public static class Texte
         ["einst_oberflaeche_titel"] = "Avoid poor surfaces",
         ["einst_gilt_rad"] = "Applies to bike routing.",
         ["einst_sec_protokoll"] = "DIAGNOSTIC LOG",
-        ["einst_protokoll_info"] = "Records errors, crashes and the navigation flow — helps with troubleshooting (e.g. when navigation aborts). If the map freezes, the log is sent to the server automatically.",
+        ["einst_protokoll_info"] = "Records errors, crashes and the navigation flow — helps with troubleshooting (e.g. when navigation aborts). Crashes, errors and a frozen map are reported automatically. Without a connection the reports stay on the phone and are sent as soon as possible.",
         ["einst_logs_senden"] = "Send logs to server",
         ["einst_logs_loeschen"] = "Delete logs",
         ["protokoll_leer"] = "Log is empty.",
         ["protokoll_groesse"] = "Log: {0:0.0} KB",
         ["protokoll_gesendet"] = "Log sent and deleted locally.",
-        ["protokoll_fehler"] = "Sending failed. Log is kept.",
+        ["protokoll_fehler"] = "The server cannot be reached right now. The log is kept and will be sent automatically later.",
         ["protokoll_loeschen_frage"] = "Really delete the stored diagnostic log?",
         ["einst_sec_offroad"] = "OFFROAD",
         ["einst_offroad_titel"] = "Accept detours",

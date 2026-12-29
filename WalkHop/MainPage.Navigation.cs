@@ -389,7 +389,7 @@ public partial class MainPage
             }
             else HoeheBlock.IsVisible = false;   // keine Höhendaten → Block ausblenden
         }
-        catch (Exception ex) { Debug.WriteLine(ex); Meldung.Fehler("Höhenprofil laden", ex); }
+        catch (Exception ex) { Debug.WriteLine(ex); Meldung.Nebenbei("Höhenprofil laden", ex); }
     }
 
     // ---- Aufklapp-Schublade (maps.me-Stil): halbhoch, Griff tippen = zu/auf, wischen = ziehen ----

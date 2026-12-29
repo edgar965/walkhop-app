@@ -20,6 +20,7 @@ public partial class App : Application
 		{
 			Kopffarbe.Anwenden();   // noch einmal: Uhrzeit und Akku lassen sich erst mit Fenster umfärben
 			DauerGps.Starten();   // GPS empfangen + persistent speichern, solange die App an ist (app-weit, iOS auch im Hintergrund)
+			ProtokollVersand.NetzBeobachten();   // wartende Absturzberichte senden, sobald das Netz wiederkommt
 			await Auth.InitAsync();
 			Nutzung.Starten();    // Nutzungs-Heartbeat (Zeit-Budget + Tracking), nur im Vordergrund
 			await AufnahmeService.UploadeAusstehendAsync();
@@ -30,7 +31,7 @@ public partial class App : Application
 			await ErstkonfigAbfragenAsync(window);
 		};
 		// Beim Wiederkehren aus dem Hintergrund: Deep-Link nachholen + Heartbeat wieder starten.
-		window.Activated += (_, _) => { KartenWaechter.AppImVordergrund(); DeepLink.AusstehendAnwenden(); Nutzung.Starten(); };
+		window.Activated += (_, _) => { KartenWaechter.AppImVordergrund(); ProtokollVersand.Anstossen(); DeepLink.AusstehendAnwenden(); Nutzung.Starten(); };
 		// Beim App-Ende/Hintergrund: Heartbeat stoppen (Restzeit melden), Auto-Aufnahme sichern, Tracks hochladen.
 		window.Stopped += async (_, _) =>
 		{

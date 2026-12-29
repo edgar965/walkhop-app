@@ -160,8 +160,7 @@ public partial class MainPage : ContentPage
         _map.Layers.Add(EuropaKarte.Ebene(startModus));   // grobe Grundkarte, auch ohne Internet
         _basisLayer = new TileLayer(_aktiveQuelle) { Name = "Basis" };
         _map.Layers.Add(_basisLayer);
-        _wanderLayer = new TileLayer(MapQuellen.Wanderwege(Einst.Profil == "bicycle"))
-        { Name = "Wanderwege", Enabled = Einst.Wanderwege };
+        _wanderLayer = WanderEbene.Neu();
         _map.Layers.Add(_wanderLayer);
         _modusJetzt = startModus; _profilJetzt = Einst.Profil;   // Ausgangszustand für den Einstellungs-Abgleich
         // Tour-Routen-Overlay (unter der aktiven Route): dezent, antippbar zum „Abwandern".
