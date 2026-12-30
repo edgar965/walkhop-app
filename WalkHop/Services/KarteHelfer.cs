@@ -113,11 +113,11 @@ public static class KarteHelfer
 
     // ---- Gruppen-Marker ----------------------------------------------------
 
-    /// <summary>Baut die Marker-Features der Gruppen-Mitglieder (frisch = orange, veraltet = grau,
-    /// beschriftet). Das eigene Mitglied (<paramref name="ich"/>) wird ausgelassen. Liefert die
+    /// <summary>Baut die Marker-Features der Gruppen-Mitglieder (frisch = Farbe des Mitglieds, sonst orange;
+    /// veraltet = grau; beschriftet). Das eigene Mitglied (<paramref name="ich"/>) wird ausgelassen. Liefert die
     /// Features plus die Zahl der anderen sichtbaren Mitglieder (für das Badge). Das Setzen der
     /// Ebene/UI bleibt seitenspezifisch (unterschiedliche Aktiv-Bedingung des Badges).</summary>
-    public static (List<IFeature> features, int andere) GruppenMarker(List<GruppenMitglied> mitglieder, string ich)
+    public static (List<IFeature> features, int andere) GruppenMarker(List<GruppenMitglied> mitglieder, string ich, IReadOnlyDictionary<string, string> farben)
     {
         var feats = new List<IFeature>();
         int andere = 0;
@@ -126,7 +126,7 @@ public static class KarteHelfer
             if (string.Equals(m.Name, ich, StringComparison.OrdinalIgnoreCase) || GruppeService.BinIch(m.Name)) continue;   // mich nicht doppelt
             andere++;
             var (x, y) = SphericalMercator.FromLonLat(m.Lng, m.Lat);
-            string farbe = m.AlterS < 90 ? "#f59e0b" : "#94a3b8";   // frisch orange, veraltet grau
+            string farbe = m.AlterS >= 90 ? "#94a3b8" : farben.GetValueOrDefault(m.Name, "#f59e0b");
             var f = new GeometryFeature { Geometry = new NetTopologySuite.Geometries.Point(x, y) };
             f.Styles.Add(new SymbolStyle
             {

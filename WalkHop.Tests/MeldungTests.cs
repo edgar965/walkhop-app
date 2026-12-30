@@ -54,6 +54,8 @@ public class MeldungTests
         {
             Meldung.Nebenbei("Testfehler-N", new TaskCanceledException("zu langsam"));
             Meldung.Nebenbei("Testfehler-N", new HttpRequestException("kein Netz"));
+            Meldung.Nebenbei("Testfehler-N", new System.Net.WebException("Failed to connect"));   // so meldet es Android
+            Meldung.Nebenbei("Testfehler-N", new HttpIOException(HttpRequestError.ResponseEnded, "abgerissen"));
             Assert.Equal(0, anzeigen);
             Assert.Equal("NETZ", notiz);
             Meldung.Nebenbei("Testfehler-N", new HttpRequestException("kaputt", null, System.Net.HttpStatusCode.InternalServerError));

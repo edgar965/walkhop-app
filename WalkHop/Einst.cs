@@ -278,10 +278,61 @@ public static class Einst
         set => Preferences.Set("gruppe_titel", value);
     }
 
+    /// <summary>Gewählter Name der Gruppe („Strandrunde“); leer, wenn keiner gesetzt ist. Der eigene Name darin
+    /// steht in <see cref="GruppenName"/>.</summary>
+    public static string GruppenBezeichnung
+    {
+        get => Preferences.Get("gruppe_bezeichnung", "");
+        set => Preferences.Set("gruppe_bezeichnung", value);
+    }
+
     /// <summary>Anzeigename in der Gruppe (Default: Konto-Name, sonst „Wanderer").</summary>
     public static string GruppenName
     {
         get => Preferences.Get("gruppe_name", "");
         set => Preferences.Set("gruppe_name", value);
+    }
+
+    // ---- Gruppenspur (Klasse GruppenSpur) ----------------------------------
+    /// <summary>Geheimer Schlüssel aus dem Beitritt; leer, solange der Server das Handy noch nicht aufgenommen hat.</summary>
+    public static string GruppenSchluessel
+    {
+        get => Preferences.Get("gruppe_schluessel", "");
+        set => Preferences.Set("gruppe_schluessel", value);
+    }
+
+    /// <summary>Code der Gruppe, in der der Nutzer dem Teilen seines Weges zugestimmt hat.</summary>
+    public static string GruppenZustimmung
+    {
+        get => Preferences.Get("gruppe_zustimmung", "");
+        set => Preferences.Set("gruppe_zustimmung", value);
+    }
+
+    /// <summary>Code der Gruppe, für die nach dem App-Update schon einmal nachgefragt wurde.</summary>
+    public static string GruppenGefragt
+    {
+        get => Preferences.Get("gruppe_gefragt", "");
+        set => Preferences.Set("gruppe_gefragt", value);
+    }
+
+    /// <summary>Teilen angehalten, Weg und Live-Position.</summary>
+    public static bool GruppenPause
+    {
+        get => Preferences.Get("gruppe_pause", false);
+        set => Preferences.Set("gruppe_pause", value);
+    }
+
+    /// <summary>Eigener Name, wie ihn der Server zuletzt bekommen hat.</summary>
+    public static string GruppenNameGemeldet
+    {
+        get => Preferences.Get("gruppe_name_gemeldet", "");
+        set => Preferences.Set("gruppe_name_gemeldet", value);
+    }
+
+    /// <summary>Austritte, die der Server noch nicht bestätigt hat: „code|schluessel;“ hintereinander.</summary>
+    public static string OffeneAbmeldungen
+    {
+        get => Preferences.Get("gruppe_abmeldungen", "");
+        set => Preferences.Set("gruppe_abmeldungen", value);
     }
 }

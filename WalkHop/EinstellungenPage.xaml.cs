@@ -74,6 +74,7 @@ public partial class EinstellungenPage : ContentPage
         GruppeLive.Geaendert -= GruppeGeaendert;
         GruppeLive.Geaendert += GruppeGeaendert;
         GruppeAnzeigen();
+        _ = GruppeLive.NameAktualisierenAsync();
         CacheGroesseAnzeigen();
         StandardPunktAnzeigen();
         ProtokollGroesseAnzeigen();
@@ -105,7 +106,7 @@ public partial class EinstellungenPage : ContentPage
         SegSet(SegGruppe, LblGruppe, name == "gruppe");
         SegSet(SegKonto, LblKonto, name == "anmeldung");
         SegSet(SegOberflaeche, LblOberflaeche, name == "oberflaeche");
-        if (name == "gruppe") GruppeAnzeigen();
+        if (name == "gruppe") { GruppeAnzeigen(); _ = GruppeLive.NameAktualisierenAsync(); _ = Spur.LadenAsync(); }
     }
 
     // Aktives Segment: weißer Pill + grüner, fetter Text; inaktiv: transparent + schwarz (Grau war kaum lesbar).

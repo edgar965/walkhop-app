@@ -447,14 +447,19 @@
                                     BackgroundColor="#16a34a" TextColor="White" CornerRadius="10" />
                             <Button x:Name="GruppeBeitretenBtn" AutomationId="gruppe_beitreten" Text="{loc:Translate einst_gruppe_beitreten}" Clicked="OnGruppeBeitreten"
                                     BackgroundColor="#0d9488" TextColor="White" CornerRadius="10" />
-                            <!-- Mit aktiver Gruppe: einladen, Namen ändern, verlassen -->
+                            <!-- Mit aktiver Gruppe: einladen, Gruppe umbenennen, eigenen Namen ändern, verlassen -->
                             <Button x:Name="GruppeTeilenBtn" AutomationId="gruppe_teilen" Text="{loc:Translate gruppe_teilen}" Clicked="OnGruppeTeilen"
                                     BackgroundColor="#0c4a6e" TextColor="White" CornerRadius="10" IsVisible="False" />
+                            <Button x:Name="GruppeUmbenennenBtn" AutomationId="gruppe_umbenennen" Text="{loc:Translate gruppe_umbenennen}" Clicked="OnGruppeUmbenennen"
+                                    BackgroundColor="#64748b" TextColor="White" CornerRadius="10" IsVisible="False" />
                             <Button x:Name="GruppeNameBtn" AutomationId="gruppe_name" Text="{loc:Translate gruppe_name_aendern}" Clicked="OnGruppeNameAendern"
                                     BackgroundColor="#64748b" TextColor="White" CornerRadius="10" IsVisible="False" />
                             <Button x:Name="GruppeVerlassenBtn" AutomationId="gruppe_verlassen" Text="{loc:Translate gruppe_verlassen}" Clicked="OnGruppeVerlassen"
                                     BackgroundColor="#e2231a" TextColor="White" CornerRadius="10" IsVisible="False" />
                         </VerticalStackLayout>
+                    </Border>
+                    <Border x:Name="SpurRahmen" Style="{StaticResource Card}" IsVisible="False">
+                        <loc:SpurEinstellungen x:Name="Spur" />
                     </Border>
                 </VerticalStackLayout>
 

@@ -40,6 +40,35 @@ public static class GruppeService
         catch (Exception ex) { System.Diagnostics.Debug.WriteLine(ex); Meldung.Nebenbei("Position in Gruppe teilen", ex); return false; }
     }
 
+    private static string NameAdresse(string code)
+        => AppConfig.ApiBase + $"/navi/gruppe/{GruppenCode.Saeubern(code)}/name.json";
+
+    /// <summary>Gewählter Name der Gruppe; "" = keiner gesetzt, null = Server nicht erreichbar.</summary>
+    public static async Task<string?> NameHolenAsync(string code)
+    {
+        try { return NameAus(await _http.GetStringAsync(NameAdresse(code))); }
+        catch (Exception ex) { Meldung.Notiz("GRUPPE", "Gruppenname nicht geladen: " + ex.GetType().Name); return null; }
+    }
+
+    /// <summary>Setzt den Namen für alle in der Gruppe. Liefert ihn, wie der Server ihn gespeichert hat; null = nicht gespeichert.</summary>
+    public static async Task<string?> NameSetzenAsync(string code, string name)
+    {
+        try
+        {
+            using var inhalt = new StringContent(JsonSerializer.Serialize(new { name }), Encoding.UTF8, "application/json");
+            using var resp = await _http.PostAsync(NameAdresse(code), inhalt);
+            resp.EnsureSuccessStatusCode();
+            return NameAus(await resp.Content.ReadAsStringAsync());
+        }
+        catch (Exception ex) { Meldung.Notiz("GRUPPE", "Gruppenname nicht gespeichert: " + ex.GetType().Name); return null; }
+    }
+
+    private static string NameAus(string roh)
+    {
+        using var doc = JsonDocument.Parse(roh);
+        return doc.RootElement.GetProperty("name").GetString() ?? "";
+    }
+
     /// <summary>Holt die aktuellen Mitglieder-Positionen der Gruppe (GET). Leere Liste bei Fehler.</summary>
     public static async Task<List<GruppenMitglied>> HoleAsync(string code)
     {

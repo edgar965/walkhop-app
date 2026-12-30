@@ -6,17 +6,18 @@ namespace WalkHop;
 /// <summary>Gemeinsamer Handler für Custom-Scheme-Deep-Links <c>walkhop://g/&lt;code&gt;</c>.
 /// Die Web-/WhatsApp-Seite verlinkt auf <c>walkhop://g/{code}</c> („In der WalkHop-App öffnen").
 /// Beide Plattformen (Android <c>MainActivity</c>, iOS <c>SceneDelegate</c>) reichen die rohe URL an
-/// <see cref="Behandeln"/> weiter. Der Code wird geparst, gesäubert, der Gruppe wird beigetreten
-/// und zur Übersichtskarte (<c>//start</c>) navigiert.
+/// <see cref="Behandeln"/> weiter. Der Code wird geparst und gesäubert. Stimmt der Nutzer zu, tritt die App der Gruppe bei
+/// und zeigt die Übersichtskarte (<c>//start</c>).
 ///
 /// Cold-Start (App durch den Link gestartet): die Shell ist evtl. noch nicht bereit. Dann wird der
 /// Code in <see cref="_ausstehenderCode"/> zwischengespeichert; <see cref="App"/> ruft beim ersten
-/// Erscheinen/Resume <see cref="AusstehendAnwenden"/> nach. Warm-Start (App läuft schon): die Shell
-/// ist bereit, der Beitritt erfolgt sofort.</summary>
+/// Erscheinen/Resume <see cref="AusstehendAnwendenAsync"/> nach. Warm-Start (App läuft schon): die Shell
+/// ist bereit, die Frage kommt sofort.</summary>
 public static class DeepLink
 {
     // Zwischengespeicherter Code, falls die Shell beim Cold-Start noch nicht bereit ist.
     private static string? _ausstehenderCode;
+    private static Task _lauf = Task.CompletedTask;
 
     /// <summary>Einstiegspunkt aus dem Plattform-Code (Android-Intent / iOS-SceneDelegate). Parst die URL,
     /// merkt den Code vor und wendet ihn auf dem Main-Thread an. Ungültige/leere URLs werden ignoriert.</summary>
@@ -25,27 +26,36 @@ public static class DeepLink
         var code = CodeAusUri(uri);
         if (string.IsNullOrEmpty(code)) return;   // leerer/ungültiger Code → nichts tun
         _ausstehenderCode = code;
-        MainThread.BeginInvokeOnMainThread(AusstehendAnwenden);
+        MainThread.BeginInvokeOnMainThread(() => _ = AusstehendAnwendenAsync());
     }
 
-    /// <summary>Wendet einen zwischengespeicherten Beitritt an: tritt der Gruppe bei (persistiert den
-    /// Code + startet Polling) und navigiert zur Übersichtskarte. Ist die Shell noch nicht bereit,
-    /// bleibt der Code ausstehend und <see cref="App"/> ruft die Methode später erneut. Idempotent –
-    /// gefahrlos mehrfach aufrufbar (auch ohne ausstehenden Code).</summary>
-    public static void AusstehendAnwenden()
+    /// <summary>Fragt zu einem zwischengespeicherten Link nach der Zustimmung und tritt dann bei. Gibt es noch keine
+    /// Seite, bleibt der Code ausstehend und <see cref="App"/> ruft später erneut auf. Start, Resume und Link rufen das
+    /// kurz nacheinander auf: Läuft die Frage schon, warten alle auf dieselbe. Nur auf dem Main-Thread.</summary>
+    public static Task AusstehendAnwendenAsync()
     {
-        var code = _ausstehenderCode;
-        if (string.IsNullOrEmpty(code)) return;
+        if (_lauf.IsCompleted) _lauf = AnwendenAsync();
+        return _lauf;
+    }
 
-        // Beitritt persistieren (überlebt auch, falls die Navigation unten noch warten muss):
-        GruppeLive.Beitreten(code, GruppeLive.StandardName());
-
-        var shell = Shell.Current;
-        if (shell == null) return;   // Shell noch nicht bereit → bleibt ausstehend (App holt es nach)
-
-        _ausstehenderCode = null;
-        // Zur Übersichtskarte (zeigt die Gruppen-Marker); harmlos, falls schon dort.
-        _ = shell.GoToAsync("//start");
+    private static async Task AnwendenAsync()
+    {
+        try
+        {
+            while (_ausstehenderCode is { Length: > 0 } code)
+            {
+                if (await AktuelleSeite.WartenAsync() is not { } seite || Shell.Current is not { } shell) return;
+                _ausstehenderCode = null;
+                if (GruppenCode.Saeubern(code) != GruppeLive.Code || !GruppenSpur.Zugestimmt)
+                {
+                    var gruppe = await GruppeService.NameHolenAsync(code);
+                    if (!await GruppenZustimmung.FragenAsync(seite, string.IsNullOrEmpty(gruppe) ? code : gruppe)) continue;
+                    GruppeLive.Beitreten(code, GruppeLive.Anzeigename());
+                }
+                await shell.GoToAsync("//start");   // zeigt die Gruppe; harmlos, falls schon dort
+            }
+        }
+        catch (Exception ex) { Meldung.Fehler("Einladung öffnen", ex); }
     }
 
     /// <summary>Extrahiert den Gruppen-Code aus einer Deep-Link-URL. Robust gegenüber den Formen

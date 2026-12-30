@@ -66,7 +66,6 @@ public partial class MainPage : ContentPage
     // Gruppen-Position: eigene Live-Position teilen + Mitglieder als Marker zeigen (Code-basiert).
     private MemoryLayer _gruppeLayer = null!;
     private string _gruppeCode = "";              // aktiver Gruppen-Code (leer = nicht in einer Gruppe)
-    private long _letztGruppeSendeMs = -100000;   // letzte gesendete eigene Position (Drosselung)
     private IDispatcherTimer? _gruppeTimer;       // pollt die Mitglieder-Positionen
     private double _gezeichnetHeading = -999;     // zuletzt gezeichnete Blickrichtung (Redraw-Drosselung)
     private double _gedrehtHeading = -999;        // zuletzt gedrehte Kartenrichtung (RotateTo-Drosselung)
@@ -288,6 +287,9 @@ public partial class MainPage : ContentPage
         // geteilten GruppeLive-Poller hier pausieren, sonst liefen beide Timer parallel (doppelter Abruf).
         GruppeLive.Pausieren();
         _gruppeCode = Einst.GruppenCode;
+        TeilZeile.Anzeigen();
+        GruppeLive.Geaendert -= GruppeGewechselt;
+        GruppeLive.Geaendert += GruppeGewechselt;
         GruppeIconAktualisieren();
         if (_gruppeCode.Length > 0) GruppeStart(); else GruppeStop();
 
@@ -324,6 +326,7 @@ public partial class MainPage : ContentPage
         _seiteLebt = false;  // ab hier dürfen fire-and-forget-Fortsetzungen die UI nicht mehr berühren
         SensorenStoppen();   // Lifecycle-Gegenstück zu OnAppearing: Akku/Leaks vermeiden
         GruppeStop();        // Gruppen-Polling pausieren (Code bleibt erhalten)
+        GruppeLive.Geaendert -= GruppeGewechselt;
     }
 
     /// <summary>Beendet eine laufende Navigation + stoppt Sensoren (für Logout).</summary>

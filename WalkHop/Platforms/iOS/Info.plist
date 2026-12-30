@@ -8,9 +8,9 @@
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
 	<key>NSLocationWhenInUseUsageDescription</key>
-	<string>Für die Navigation wird dein Standort benötigt, um deine Position auf der Karte zu zeigen.</string>
+	<string>WalkHop zeigt deinen Standort auf der Karte und führt dich zum Ziel. Trittst du einer Gruppe bei, sehen ihre Mitglieder deinen Standort und deinen letzten Weg, auch bei gesperrtem Bildschirm.</string>
 	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
-	<string>Für die Navigation wird dein Standort benötigt, um deine Position auf der Karte zu zeigen.</string>
+	<string>WalkHop zeigt deinen Standort auf der Karte und führt dich zum Ziel. Trittst du einer Gruppe bei, sehen ihre Mitglieder deinen Standort und deinen letzten Weg, auch bei gesperrtem Bildschirm.</string>
 	<key>NSMotionUsageDescription</key>
 	<string>Der Kompass (Fahrtrichtung) nutzt die Bewegungssensoren, um die Karte auszurichten.</string>
 	<!-- Hintergrund-Standort: damit die Turn-by-Turn-Navigation NICHT abbricht, wenn der Bildschirm

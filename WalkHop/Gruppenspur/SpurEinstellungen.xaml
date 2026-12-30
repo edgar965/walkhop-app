@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Einstellungen → Gruppe: wer dabei ist, eigenen Weg anhalten oder löschen. Sichtbar nur in einer Gruppe. -->
+<VerticalStackLayout xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+                     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+                     xmlns:loc="clr-namespace:WalkHop"
+                     x:Class="WalkHop.SpurEinstellungen"
+                     Spacing="12">
+    <Label x:Name="StandLabel" AutomationId="spur_stand" FontSize="13" TextColor="#475569" />
+    <Button x:Name="ZustimmenBtn" AutomationId="spur_zustimmen" Text="{loc:Translate spur_zustimmen}" Clicked="OnZustimmen"
+            BackgroundColor="#16a34a" TextColor="White" CornerRadius="10" IsVisible="False" />
+    <Label x:Name="MitgliederTitel" Text="{loc:Translate spur_mitglieder}" FontSize="13" FontAttributes="Bold" TextColor="#475569" />
+    <VerticalStackLayout x:Name="MitgliederBox" AutomationId="spur_mitglieder" Spacing="4" />
+    <Button x:Name="PauseBtn" AutomationId="spur_pause" Clicked="OnPause"
+            BackgroundColor="#64748b" TextColor="White" CornerRadius="10" />
+    <Button x:Name="LoeschenBtn" AutomationId="spur_loeschen" Text="{loc:Translate spur_loeschen}" Clicked="OnLoeschen"
+            BackgroundColor="#e2231a" TextColor="White" CornerRadius="10" />
+</VerticalStackLayout>

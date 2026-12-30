@@ -32,6 +32,9 @@ internal static class GpsSpeicher
             if (ueberlauf) Task.Run(Rotiere);   // Kürzen nicht auf dem (evtl. UI-)Thread
         }
         catch (Exception e) { System.Diagnostics.Debug.WriteLine(e); }
+        // Hier kommt jede Messung vorbei, auf dem iPhone auch die bei gesperrtem Bildschirm.
+        try { GruppenSpur.Neu(lat, lon, genauigkeit, zeit); }
+        catch (Exception e) { Meldung.Notiz("GRUPPE", $"Messung: {e.GetType().Name} {e.Message}"); }
     }
 
     private static void Rotiere()

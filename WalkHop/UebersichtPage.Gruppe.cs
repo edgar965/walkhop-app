@@ -10,11 +10,10 @@ public partial class UebersichtPage
     // Diese Seite ist nur noch KONSUMENT der geteilten GruppeLive-Komponente: sie zeichnet die
     // Mitglieder als Marker und räumt sie beim Verlassen wieder ab.
 
-    // Mitglieder als beschriftete Marker zeichnen (mich selbst auslassen; frisch=orange, alt=grau).
+    // Mitglieder mit ihrem letzten Weg zeichnen (mich selbst auslassen).
     private void GruppeMarkerZeichnen(List<GruppenMitglied> mitglieder)
     {
-        var (feats, _) = KarteHelfer.GruppenMarker(mitglieder, GruppeLive.Anzeigename());
-        _gruppeLayer.Features = feats;
+        _gruppeLayer.Features = SpurZeichner.Gruppe(mitglieder);
         _gruppeLayer.DataHasChanged();
         _map.RefreshGraphics();
     }

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Schmale Zeile unter der Kopfleiste beider Kartenseiten: Wer seinen Weg teilt, soll es immer sehen und mit einem Tipp
+     anhalten können. Eine eigene Zeile statt einer Pille auf der Karte, weil oben schon Abbiege-Box, Status und Knöpfe liegen. -->
+<Grid xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+      xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+      xmlns:loc="clr-namespace:WalkHop"
+      x:Class="WalkHop.TeilHinweis"
+      SafeAreaEdges="Container,None,Container,None"
+      AutomationId="teil_hinweis"
+      IsVisible="False"
+      Padding="14,0,6,0"
+      ColumnDefinitions="*,Auto"
+      ColumnSpacing="8"
+      BackgroundColor="#ede9fe">
+    <Label x:Name="Text" AutomationId="teil_text" FontSize="13" TextColor="#4c1d95" VerticalOptions="Center"
+           LineBreakMode="TailTruncation" />
+    <Button x:Name="Knopf" Grid.Column="1" AutomationId="teil_pause" Clicked="OnPause" FontSize="13" FontAttributes="Bold"
+            TextColor="#4c1d95" BackgroundColor="Transparent" BorderWidth="0" Padding="12,0" HeightRequest="44" MinimumHeightRequest="44" />
+</Grid>

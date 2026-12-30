@@ -373,6 +373,7 @@ public partial class UebersichtPage
     {
         _vollbild = !_vollbild;
         Kopf.IsVisible = !_vollbild;
+        TeilZeile.Vollbild = _vollbild;
         Statusleiste.ObenFrei(Inhalt, _vollbild);
         StartSheet.IsVisible = !_vollbild;
         // Aktiv: roter Knopf + weißes Icon.

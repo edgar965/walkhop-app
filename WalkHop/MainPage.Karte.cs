@@ -442,6 +442,7 @@ public partial class MainPage
         // Vollbild blendet die Kopfleiste + Overlays aus, damit mehr Karte
         // sichtbar ist. Die rechte Steuerleiste bleibt, damit man Vollbild wieder verlassen kann.
         Kopf.IsVisible = !_vollbild;
+        TeilZeile.Vollbild = _vollbild;
         Statusleiste.ObenFrei(Inhalt, _vollbild);
         bool routeDa = _navPunkte != null;             // Route vorhanden (Vorschau ODER Lauf)
         NaviPanel.IsVisible = !_vollbild && routeDa;

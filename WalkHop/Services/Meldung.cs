@@ -43,9 +43,11 @@ public static class Meldung
         else Fehler(kontext, ex);
     }
 
-    /// <summary>Zeitüberschreitung oder keine Verbindung. Eine Fehlerantwort des Servers zählt nicht dazu.</summary>
+    /// <summary>Zeitüberschreitung, keine oder abgerissene Verbindung. Eine Fehlerantwort des Servers zählt nicht dazu.
+    /// Android meldet fehlendes Netz als WebException, iOS und Windows als HttpRequestException.</summary>
     public static bool IstFunkloch(Exception ex)
-        => ex is TaskCanceledException or TimeoutException or HttpRequestException { StatusCode: null };
+        => ex is TaskCanceledException or TimeoutException or HttpRequestException { StatusCode: null }
+            or System.Net.WebException { Response: null } or HttpIOException;
 
     /// <summary>Protokolliert ein Ereignis (Kategorie + Text) NUR in die Log-Datei – kein Dialog.
     /// Für Ablauf-Diagnose (z. B. „Navigation gestartet/beendet"). Nie werfend.</summary>

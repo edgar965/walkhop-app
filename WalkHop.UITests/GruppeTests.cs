@@ -18,6 +18,9 @@ namespace WalkHop.UITests;
 public class GruppeTests : AppBasis
 {
     // ---- Sprach-Varianten der nativen Dialog-/Sheet-Texte (de aus Texte.cs, en parallel) ----
+    private static readonly string[] Einverstanden_Knopf = { "Einverstanden", "Agree" };
+    private static readonly string[] Verlassen_Knopf = { "Gruppe verlassen", "Leave group" };
+    private static readonly string[] Weiter_Knopf = { "Weiter", "Next" };
     private static readonly string[] Erstellen_Knopf = { "Erstellen", "Create" };
     private static readonly string[] Nein            = { "Nein", "No" };
 
@@ -52,8 +55,12 @@ public class GruppeTests : AppBasis
         GruppeTabOeffnen();
         Assert.That(Da(ResId("gruppe_erstellen"), 3000), Is.True, "Knopf 'gruppe_erstellen' nicht bereit");
         Tap(ResId("gruppe_erstellen"));
+        Warte(1000);
+        Assert.That(TippEines(Einverstanden_Knopf), Is.True, "Rückfrage vor dem Teilen fehlt („Einverstanden“/„Agree“)");
         Warte(1300);   // nativer Namens-Dialog erscheint
-        Assert.That(TippEines(Erstellen_Knopf), Is.True, "Knopf 'Erstellen'/'Create' im Namens-Dialog fehlt");
+        Assert.That(TippEines(Weiter_Knopf), Is.True, "Knopf 'Weiter'/'Next' im Dialog für den eigenen Namen fehlt");
+        Warte(3500);   // die Ortssuche darf bis zu 3 s dauern
+        Assert.That(TippEines(Erstellen_Knopf), Is.True, "Knopf 'Erstellen'/'Create' im Dialog für den Gruppennamen fehlt");
         Warte(1800);   // Beitritt aktiv → App teilt automatisch (natives Share-Sheet)
         ShareSheetSchliessen();
 
@@ -68,8 +75,7 @@ public class GruppeTests : AppBasis
         GruppeTabOeffnen();
         if (Da(ResId("gruppe_verlassen"), 1500))
         {
-            Tap(ResId("gruppe_verlassen"));
-            Warte(1000);
+            Verlassen();
         }
         Assert.That(Da(ResId("gruppe_erstellen"), 2500), Is.True,
             "Nach dem Verlassen ist der 'Erstellen'-Knopf nicht wieder sichtbar");
@@ -98,6 +104,16 @@ public class GruppeTests : AppBasis
             }
         }
         return false;
+    }
+
+    /// <summary>Verlassen antippen und die Rückfrage bestätigen. Deren Knopf ist ein Android-Dialogknopf; der gleich
+    /// beschriftete Knopf der Seite liegt darunter.</summary>
+    private void Verlassen()
+    {
+        Tap(ResId("gruppe_verlassen"));
+        Warte(800);
+        TippEines(Verlassen_Knopf);
+        Warte(800);
     }
 
     /// <summary>Geräte-Zurück (schließt native Dialoge/Sheets ohne App-Neustart).</summary>
@@ -147,8 +163,7 @@ public class GruppeTests : AppBasis
         GruppeTabOeffnen();
         if (Da(ResId("gruppe_verlassen"), 1200))
         {
-            Tap(ResId("gruppe_verlassen"));
-            Warte(1000);
+            Verlassen();
         }
     }
 }

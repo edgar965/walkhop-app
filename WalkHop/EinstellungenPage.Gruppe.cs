@@ -18,23 +18,33 @@ public partial class EinstellungenPage
     private void GruppeAnzeigen()
     {
         bool aktiv = GruppeLive.Aktiv;
-        GruppeStatusLabel.Text = aktiv ? L.T("einst_gruppe_aktiv", GruppeLive.Titel) : L.T("einst_gruppe_inaktiv");
+        GruppeStatusLabel.Text = !aktiv ? L.T("einst_gruppe_inaktiv")
+            : GruppeLive.Name.Length == 0 ? L.T("einst_gruppe_aktiv", GruppeLive.Titel)
+            : L.T("einst_gruppe_aktiv", GruppeLive.Name) + "\n" + L.T("einst_gruppe_code", GruppeLive.Titel);
         GruppeErstellenBtn.IsVisible = !aktiv;
         GruppeBeitretenBtn.IsVisible = !aktiv;
         GruppeTeilenBtn.IsVisible = aktiv;
+        GruppeUmbenennenBtn.IsVisible = aktiv;
         GruppeNameBtn.IsVisible = aktiv;
         GruppeVerlassenBtn.IsVisible = aktiv;
+        SpurRahmen.IsVisible = aktiv;
+        Spur.Anzeigen();
     }
 
     private async void OnGruppeErstellen(object? sender, EventArgs e)
     {
+        if (!await GruppenZustimmung.FragenAsync(this, "")) return;
         var ortSuche = new GruppenOrt();   // läuft, während der Name eingegeben wird
         string vorgabe = GruppeLive.Anzeigename();
         string name = await DisplayPromptAsync(L.T("gruppe_name_titel"), L.T("gruppe_name_msg"),
-            L.T("gruppe_erstellen_btn"), L.T("abbrechen"), null, maxLength: 40, initialValue: vorgabe);
+            L.T("weiter"), L.T("abbrechen"), null, maxLength: 40, initialValue: vorgabe);
         if (name == null) return;   // abgebrochen
         var ort = await ortSuche.ErgebnisAsync(TimeSpan.FromSeconds(3));
-        GruppeLive.Beitreten(GruppenCode.Neu(ort), string.IsNullOrWhiteSpace(name) ? vorgabe : name.Trim());
+        string gruppe = await DisplayPromptAsync(L.T("gruppe_bezeichnung_titel"), L.T("gruppe_bezeichnung_msg"),
+            L.T("gruppe_erstellen_btn"), L.T("abbrechen"), null, maxLength: 40, initialValue: ort ?? "");
+        if (gruppe == null) return;   // abgebrochen
+        gruppe = gruppe.Trim();
+        GruppeLive.Beitreten(GruppenCode.Neu(gruppe), string.IsNullOrWhiteSpace(name) ? vorgabe : name.Trim(), gruppe);
         GruppeAnzeigen();
         _ = EigenePositionSendenAsync();   // sofort die eigene Position teilen → Eingeladene sehen gleich einen Marker
         await GruppeTeilen();   // direkt den Einladungs-Link teilen
@@ -49,6 +59,8 @@ public partial class EinstellungenPage
         string name = await DisplayPromptAsync(L.T("gruppe_name_titel"), L.T("gruppe_name_msg"),
             L.T("gruppe_beitreten_btn"), L.T("abbrechen"), null, maxLength: 40, initialValue: vorgabe);
         if (name == null) return;   // abgebrochen
+        var gruppe = await GruppeService.NameHolenAsync(code);
+        if (!await GruppenZustimmung.FragenAsync(this, string.IsNullOrEmpty(gruppe) ? GruppenCode.Lesbar(code) : gruppe)) return;
         GruppeLive.Beitreten(code, string.IsNullOrWhiteSpace(name) ? vorgabe : name.Trim());
         GruppeAnzeigen();
         _ = EigenePositionSendenAsync();   // sofort die eigene Position teilen → die anderen sehen mich gleich
@@ -85,6 +97,15 @@ public partial class EinstellungenPage
         catch (Exception ex) { Debug.WriteLine(ex); Meldung.Fehler("Einladung teilen", ex); }
     }
 
+    private async void OnGruppeUmbenennen(object? sender, EventArgs e)
+    {
+        string gruppe = await DisplayPromptAsync(L.T("gruppe_bezeichnung_titel"), L.T("gruppe_bezeichnung_msg"),
+            L.T("ok"), L.T("abbrechen"), null, maxLength: 40, initialValue: GruppeLive.Name);
+        if (string.IsNullOrWhiteSpace(gruppe)) return;
+        if (!await GruppeLive.UmbenennenAsync(gruppe.Trim()))
+            await DisplayAlertAsync(L.T("fehler_titel"), L.T("gruppe_umbenennen_fehler"), L.T("ok"));
+    }
+
     private async void OnGruppeNameAendern(object? sender, EventArgs e)
     {
         string vorgabe = GruppeLive.Anzeigename();
@@ -92,11 +113,13 @@ public partial class EinstellungenPage
             L.T("ok"), L.T("abbrechen"), null, maxLength: 40, initialValue: vorgabe);
         if (string.IsNullOrWhiteSpace(name)) return;
         Einst.GruppenName = name.Trim();
+        GruppenSpur.Anstossen();   // den neuen Namen gleich melden
         GruppeAnzeigen();
     }
 
-    private void OnGruppeVerlassen(object? sender, EventArgs e)
+    private async void OnGruppeVerlassen(object? sender, EventArgs e)
     {
+        if (!await DisplayAlertAsync(L.T("gruppe_verlassen"), L.T("gruppe_verlassen_frage"), L.T("gruppe_verlassen"), L.T("abbrechen"))) return;
         GruppeLive.Verlassen();
         GruppeAnzeigen();
     }

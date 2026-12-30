@@ -179,12 +179,7 @@ public partial class MainPage
         }
         else _letzteKursGeo = (loc.Latitude, loc.Longitude);
         _letzteGeo = (loc.Latitude, loc.Longitude);
-        // Gruppen-Sharing: eigene Position (gedrosselt ~6 s) in die Gruppe schreiben (fire-and-forget).
-        if (_gruppeCode.Length > 0 && Environment.TickCount64 - _letztGruppeSendeMs > 6000)
-        {
-            _letztGruppeSendeMs = Environment.TickCount64;
-            _ = GruppeService.SendePositionAsync(_gruppeCode, GruppenAnzeigename(), loc.Latitude, loc.Longitude);
-        }
+        GruppeLive.Sende(loc.Latitude, loc.Longitude);   // eigene Position in die Gruppe (gedrosselt, wenn aktiv)
         if (_aufnahme) lock (_trackLock) _track.Add((loc.Latitude, loc.Longitude));
         var (x, y) = ZuMercator(loc.Latitude, loc.Longitude);
         _letztePos = new MPoint(x, y);

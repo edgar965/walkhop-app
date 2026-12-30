@@ -181,6 +181,7 @@ public partial class UebersichtPage : ContentPage
         GruppeLive.Mitglieder += GruppeMarkerZeichnen;
         GruppeLive.Geaendert += GruppeIconAktualisieren;
         GruppeIconAktualisieren();
+        TeilZeile.Anzeigen();
         GruppeLive.Starten();
         if (_geladen) return;
         _geladen = true;

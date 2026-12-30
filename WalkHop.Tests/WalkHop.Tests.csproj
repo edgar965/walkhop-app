@@ -22,6 +22,11 @@
     <Compile Include="..\WalkHop\Services\Sicherung.cs" />
     <Compile Include="..\WalkHop\Services\GruppenCode.cs" />
     <Compile Include="..\WalkHop\Services\GpsFilter.cs" />
+    <Compile Include="..\WalkHop\Gruppenspur\SpurPunkt.cs" />
+    <Compile Include="..\WalkHop\Gruppenspur\WegSammler.cs" />
+    <Compile Include="..\WalkHop\Gruppenspur\WegVorrat.cs" />
+    <Compile Include="..\WalkHop\Gruppenspur\SpurStand.cs" />
+    <Compile Include="..\WalkHop\Gruppenspur\SpurDienst.cs" />
     <Compile Include="..\WalkHop\Services\Polyline.cs" />
     <Compile Include="..\WalkHop\Services\RouteService.cs" />
     <Compile Include="..\WalkHop\Services\GeraeteRouting.cs" />

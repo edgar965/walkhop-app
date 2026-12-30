@@ -26,13 +26,14 @@ public partial class App : Application
 			Nutzung.Starten();    // Nutzungs-Heartbeat (Zeit-Budget + Tracking), nur im Vordergrund
 			await AufnahmeService.UploadeAusstehendAsync();
 			// Cold-Start: ein evtl. beim Start eingegangener Deep-Link (walkhop://g/<code>) wird
-			// jetzt angewandt – die Shell ist nun bereit (Beitritt + Navigation zur Karte).
-			DeepLink.AusstehendAnwenden();
+			// jetzt angewandt – die Shell ist nun bereit (Frage + Beitritt + Navigation zur Karte).
+			await DeepLink.AusstehendAnwendenAsync();
 			// Erststart-Abfrage (einmalig nach Installation): Sprachansagen + Abbiege-Töne abfragen.
-			await ErstkonfigAbfragenAsync(window);
+			await ErstkonfigAbfragenAsync();
+			await GruppenZustimmung.NachfragenAsync();   // Gruppe aus einer älteren Fassung: einmal nach dem Weg fragen
 		};
 		// Beim Wiederkehren aus dem Hintergrund: Deep-Link nachholen + Heartbeat wieder starten.
-		window.Activated += (_, _) => { HaengerWache.AppImVordergrund(); KartenWaechter.AppImVordergrund(); ProtokollVersand.Anstossen(); DeepLink.AusstehendAnwenden(); Nutzung.Starten(); };
+		window.Activated += (_, _) => { HaengerWache.AppImVordergrund(); KartenWaechter.AppImVordergrund(); ProtokollVersand.Anstossen(); GruppenSpur.Anstossen(); _ = DeepLink.AusstehendAnwendenAsync(); Nutzung.Starten(); };
 		// Beim App-Ende/Hintergrund: Heartbeat stoppen (Restzeit melden), Auto-Aufnahme sichern, Tracks hochladen.
 		window.Stopped += async (_, _) =>
 		{
@@ -67,19 +68,11 @@ public partial class App : Application
 	// Bewusst hier in App und nicht in der ersten Seite, weil die Startseite (UebersichtPage) nicht
 	// angefasst werden soll. Robust gegen „Shell/Seite noch nicht bereit": wartet kurz auf eine
 	// anzeigebereite Seite, bevor die Dialoge erscheinen.
-	private static async Task ErstkonfigAbfragenAsync(Window window)
+	private static async Task ErstkonfigAbfragenAsync()
 	{
 		if (Einst.ErstkonfigErledigt) return;
 
-		// Auf eine anzeigebereite Seite warten (DisplayAlert braucht eine realisierte Page).
-		Page? seite = null;
-		for (int i = 0; i < 60; i++)
-		{
-			seite = Shell.Current?.CurrentPage ?? window.Page;
-			if (seite is { Handler: not null }) break;
-			seite = null;
-			await Task.Delay(100);
-		}
+		var seite = await AktuelleSeite.WartenAsync();
 		if (seite == null) return;   // Seite kam nicht zustande – beim nächsten Start erneut versuchen
 
 		try

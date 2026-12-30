@@ -7,11 +7,12 @@
              Shell.NavBarIsVisible="False"
              Title="{loc:Translate nav_navigation}">
 
-    <Grid RowDefinitions="Auto,*" SafeAreaEdges="None" BackgroundColor="{DynamicResource KopfGrund}">
+    <Grid RowDefinitions="Auto,Auto,*" SafeAreaEdges="None" BackgroundColor="{DynamicResource KopfGrund}">
     <loc:Kopfleiste x:Name="Kopf" Titel="{loc:Translate nav_navigation}" />
+    <loc:TeilHinweis x:Name="TeilZeile" Grid.Row="1" />
     <!-- SafeAreaEdges ohne oben: Den Abstand zur Statusleiste hält schon die Kopfleiste; sonst steht nach einem
          Seitenwechsel ein zweiter, leerer Streifen darunter (Android, 30.12.2026). -->
-    <Grid x:Name="Inhalt" Grid.Row="1" SafeAreaEdges="Container,None,Container,Container">
+    <Grid x:Name="Inhalt" Grid.Row="2" SafeAreaEdges="Container,None,Container,Container">
         <!-- Den Abstand zu den Systemleisten hält allein dieses Grid. MAUI gibt ihn beim Drehen sonst auch den
              Layouts darin: Der Griff der Schublade rutschte 24 dp tiefer unter den Systembalken (Android, 30.12.2026). -->
         <Grid.Resources>
