@@ -17,6 +17,9 @@ public static class GpsFilter
     /// ab der die Route neu vom korrigierten Standort berechnet wird.</summary>
     public const double VorschauNeuMeter = 80;
 
+    /// <summary>Bleibt ein neuer Fix aus (im Stand möglich), gilt der letzte noch so lange als aktueller Standort.</summary>
+    public static bool NochGueltig(TimeSpan alter) => alter < TimeSpan.FromMinutes(2);
+
     /// <summary>Große Positionssprünge (Rekalibrierung/Lücke) NICHT als Breadcrumb-Linie verbinden.</summary>
     public static bool SpurTrennen(double sprungMeter) => sprungMeter > SpurTrennMeter;
 

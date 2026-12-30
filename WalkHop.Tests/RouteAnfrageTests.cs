@@ -6,10 +6,22 @@ namespace WalkHop.Tests;
 public class RouteAnfrageTests
 {
     [Fact]
-    public void CostingOptionen_Fuss_Neutral_ist_leer()
+    public void CostingOptionen_Fuss_Neutral_erlaubt_nur_Bergwandern()
     {
         var o = RouteService.CostingOptionen("pedestrian", "neutral", true, true, true);
-        Assert.Empty(o);
+        Assert.Equal(RouteService.WanderStufe, Assert.Single(o, kv => kv.Key == "max_hiking_difficulty").Value);
+        Assert.Single(o);
+    }
+
+    [Theory]
+    [InlineData("pedestrian", true)]
+    [InlineData("bicycle", false)]
+    public void TraceJson_erlaubt_zu_Fuss_dieselben_Bergwege_wie_die_Route(string costing, bool mitStufe)
+    {
+        using var doc = JsonDocument.Parse(GeraeteRouting.TraceJson([(28.1, -16.1), (28.2, -16.2)], costing, "de-DE"));
+        Assert.Equal(mitStufe, doc.RootElement.TryGetProperty("costing_options", out var opt));
+        if (mitStufe)
+            Assert.Equal(RouteService.WanderStufe, opt.GetProperty(costing).GetProperty("max_hiking_difficulty").GetInt32());
     }
 
     [Fact]
@@ -55,7 +67,8 @@ public class RouteAnfrageTests
 
         // 0 % Offroad = unverändertes Verhalten (Rückwärtskompatibilität).
         var neutral0 = RouteService.CostingOptionen("pedestrian", "neutral", true, true, true, 0);
-        Assert.Empty(neutral0);
+        Assert.Equal(new[] { "max_hiking_difficulty" }, neutral0.Keys);
+        Assert.False(fest.ContainsKey("max_hiking_difficulty"));   // „befestigt" bleibt auf leichten Wegen
     }
 
     [Fact]

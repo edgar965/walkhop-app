@@ -18,7 +18,7 @@ public partial class EinstellungenPage
     private void GruppeAnzeigen()
     {
         bool aktiv = GruppeLive.Aktiv;
-        GruppeStatusLabel.Text = aktiv ? L.T("einst_gruppe_aktiv", GruppeLive.Code) : L.T("einst_gruppe_inaktiv");
+        GruppeStatusLabel.Text = aktiv ? L.T("einst_gruppe_aktiv", GruppeLive.Titel) : L.T("einst_gruppe_inaktiv");
         GruppeErstellenBtn.IsVisible = !aktiv;
         GruppeBeitretenBtn.IsVisible = !aktiv;
         GruppeTeilenBtn.IsVisible = aktiv;
@@ -28,11 +28,13 @@ public partial class EinstellungenPage
 
     private async void OnGruppeErstellen(object? sender, EventArgs e)
     {
+        var ortSuche = new GruppenOrt();   // läuft, während der Name eingegeben wird
         string vorgabe = GruppeLive.Anzeigename();
         string name = await DisplayPromptAsync(L.T("gruppe_name_titel"), L.T("gruppe_name_msg"),
             L.T("gruppe_erstellen_btn"), L.T("abbrechen"), null, maxLength: 40, initialValue: vorgabe);
         if (name == null) return;   // abgebrochen
-        GruppeLive.Beitreten(GruppeLive.NeuerCode(), string.IsNullOrWhiteSpace(name) ? vorgabe : name.Trim());
+        var ort = await ortSuche.ErgebnisAsync(TimeSpan.FromSeconds(3));
+        GruppeLive.Beitreten(GruppenCode.Neu(ort), string.IsNullOrWhiteSpace(name) ? vorgabe : name.Trim());
         GruppeAnzeigen();
         _ = EigenePositionSendenAsync();   // sofort die eigene Position teilen → Eingeladene sehen gleich einen Marker
         await GruppeTeilen();   // direkt den Einladungs-Link teilen
@@ -42,8 +44,7 @@ public partial class EinstellungenPage
     {
         string code = await DisplayPromptAsync(L.T("gruppe_titel"), L.T("gruppe_code_msg"),
             L.T("gruppe_beitreten_btn"), L.T("abbrechen"), L.T("gruppe_code_placeholder"), maxLength: 32);
-        code = GruppeService.CodeSaeubern(code);
-        if (code.Length == 0) return;   // abgebrochen oder leer
+        if (GruppenCode.Saeubern(code).Length == 0) return;   // abgebrochen oder leer
         string vorgabe = GruppeLive.Anzeigename();
         string name = await DisplayPromptAsync(L.T("gruppe_name_titel"), L.T("gruppe_name_msg"),
             L.T("gruppe_beitreten_btn"), L.T("abbrechen"), null, maxLength: 40, initialValue: vorgabe);
@@ -61,8 +62,8 @@ public partial class EinstellungenPage
         if (!GruppeLive.Aktiv) return;
         try
         {
-            var loc = await Geolocation.GetLastKnownLocationAsync()
-                      ?? await Geolocation.GetLocationAsync(new GeolocationRequest(GeolocationAccuracy.Medium, TimeSpan.FromSeconds(8)));
+            var loc = await Ortung.LetzterAsync()
+                      ?? await Ortung.HolenAsync(TimeSpan.FromSeconds(8));
             if (loc != null) GruppeLive.Sende(loc.Latitude, loc.Longitude);
         }
         catch (Exception ex) { Debug.WriteLine(ex); }
@@ -78,7 +79,7 @@ public partial class EinstellungenPage
             await Share.Default.RequestAsync(new ShareTextRequest
             {
                 Title = L.T("gruppe_titel"),
-                Text = L.T("gruppe_teilen_text", GruppeLive.TeilenLink(GruppeLive.Code)),
+                Text = L.T("gruppe_teilen_text", GruppeLive.TeilenLink()),
             });
         }
         catch (Exception ex) { Debug.WriteLine(ex); Meldung.Fehler("Einladung teilen", ex); }

@@ -27,11 +27,18 @@ public static class TourService
         catch { _laden = null; throw; }   // fehlgeschlagenen Ladevorgang NICHT behalten → nächster Aufruf lädt neu
     }
 
+    /// <summary>Kopie der Tourenliste für den Start ohne Netz (setzt die App beim Start; in Tests null).</summary>
+    public static Sicherung? Sicherung { get; set; }
+
     private static async Task<List<TourInfo>> LadenInternAsync()
     {
-        var roh = await _http.GetStringAsync(AppConfig.ApiBase + "/ausfluege/routen.json");
-        _cache = await Task.Run(() => ParseTouren(roh));   // 1,8 MB nicht auf dem UI-Thread parsen
-        return _cache;
+        string adresse = AppConfig.ApiBase + "/ausfluege/routen.json";
+        var (roh, ausKopie) = Sicherung != null
+            ? await Sicherung.HolenAsync(_http, adresse) : (await _http.GetStringAsync(adresse), false);
+        var touren = await Task.Run(() => ParseTouren(roh));   // 1,8 MB nicht auf dem UI-Thread parsen
+        if (ausKopie) { _laden = null; return touren; }        // nicht behalten: der nächste Aufruf fragt wieder den Server
+        if (touren.Count > 0 && Sicherung is { } kopie) await Task.Run(() => kopie.Merken(roh));
+        return _cache = touren;
     }
 
     public static List<TourInfo> ParseTouren(string roh)

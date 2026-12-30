@@ -105,6 +105,20 @@ internal static class ProtokollVersand
         });
     }
 
+    /// <summary>Schickt das Protokoll ohne Sammelpause, solange die App noch lebt (Hänger: iOS beendet sie nach
+    /// 10 bis 20 s). Ging in der letzten Minute schon eins raus, gilt der normale Abstand.</summary>
+    internal static void Sofort()
+    {
+        long jetzt = Environment.TickCount64;
+        if (jetzt - Interlocked.Read(ref _letzterFehlerVersandMs) < MindestabstandMs) { NachFehler(); return; }
+        Interlocked.Exchange(ref _letzterFehlerVersandMs, jetzt);
+        _ = Task.Run(async () =>
+        {
+            try { await SendenAsync(); }
+            catch (Exception e) { Debug.WriteLine(e); }
+        });
+    }
+
     /// <summary>Schickt das laufende Protokoll und alles, was noch wartet. true, wenn alles angekommen ist.
     /// Sonst bleibt der Rest auf dem Handy und geht von selbst raus.</summary>
     internal static async Task<bool> SendenAsync()

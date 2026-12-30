@@ -136,7 +136,7 @@ public partial class UebersichtPage
             foreach (var p in pois.Take(12))
                 DlgPois.Add(PoiZeile(p));
         }
-        catch (Exception ex) { Debug.WriteLine(ex); Meldung.Fehler("Sehenswürdigkeiten laden", ex); }
+        catch (Exception ex) { Debug.WriteLine(ex); Meldung.Nebenbei("Sehenswürdigkeiten laden", ex); }
     }
 
     // Eine Sehenswürdigkeit-Zeile: Foto-Thumbnail (44×44, abgerundet) links neben Name + Distanz,

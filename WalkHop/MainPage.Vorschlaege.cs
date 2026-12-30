@@ -108,6 +108,7 @@ public partial class MainPage
     private void KameraAufPunkte(List<(double lat, double lon)> pts)
     {
         if (pts.Count < 2) return;
+        if (_anfrageStart is { } von) pts = [von, .. pts];   // die gepunktete Linie gehört mit ins Bild
         double minx = double.MaxValue, miny = double.MaxValue, maxx = double.MinValue, maxy = double.MinValue;
         foreach (var p in pts)
         {

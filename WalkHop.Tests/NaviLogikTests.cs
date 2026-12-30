@@ -120,6 +120,38 @@ public class NaviLogikTests
         Assert.Equal(0, next);   // kum[^1]=200 > 50 → voraus
     }
 
+    // ---- ZielErreicht (Radius 25 m, Abseits-Schwelle 50 m) ----
+    [Theory]
+    [InlineData(10, 5, 12, true)]      // auf der Route, kurz vor dem Ende
+    [InlineData(80, 5, 20, false)]     // Serpentine: Ziel nah, aber noch 80 m Weg
+    [InlineData(0, 158, 160, false)]   // abseits, Projektion fällt aufs Routenende
+    [InlineData(0, 90, 10, true)]      // Ziel liegt neben dem Weg, querfeldein erreicht
+    public void ZielErreicht_zaehlt_abseits_nur_die_Luftlinie(double rest, double abstand, double direkt, bool erwartet)
+        => Assert.Equal(erwartet, NaviLogik.ZielErreicht(rest, abstand, direkt, 25, 50));
+
+    // ---- Rundweg mit wenigen Stützpunkten (43 der 1.226 Touren haben höchstens 61, 30.12.2026) ----
+    // Quadrat mit gut 1 km Seitenlänge; das Ende liegt etwa 30 m neben dem Anfang.
+    private static readonly List<(double lat, double lon)> _rund = new()
+        { (52.4400, 13.0400), (52.4500, 13.0400), (52.4500, 13.0560), (52.4400, 13.0560), (52.4400, 13.0405) };
+
+    [Fact]
+    public void Rundweg_am_Start_liegt_die_Position_am_Anfang()
+    {
+        var kum = NavGeo.Kumulativ(_rund);
+        var (_, entlang, _) = NavGeo.Projektion(52.4400, 13.0405, _rund, kum, 0);   // genau am Endpunkt
+        Assert.True(entlang < 100, $"entlang {entlang:0} m von {kum[^1]:0} m");
+    }
+
+    [Fact]
+    public void Rundweg_wird_erkannt_eine_Strecke_nicht()
+    {
+        Assert.True(NaviLogik.IstRundweg(_rund, NavGeo.Kumulativ(_rund)[^1]));
+        var strecke = _rund.Take(3).ToList();
+        Assert.False(NaviLogik.IstRundweg(strecke, NavGeo.Kumulativ(strecke)[^1]));
+        var kurz = new List<(double lat, double lon)> { (52.4400, 13.0400), (52.4404, 13.0400) };   // 44 m bis zum Ziel
+        Assert.False(NaviLogik.IstRundweg(kurz, NavGeo.Kumulativ(kurz)[^1]));
+    }
+
     // ---- DistanzBisManoever (Meter bis zum Manöver-Stützpunkt, nie negativ) ----
     [Fact]
     public void DistanzBisManoever_misst_ab_zurueckgelegter_Strecke()

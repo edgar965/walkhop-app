@@ -82,7 +82,7 @@ public partial class EinstellungenPage
         foreach (var p in pakete)
             OfflinePaketeBox.Children.Add(Kartenzeile((p.IstTour ? "🥾 " : "🗺 ") + p.Name,
                 p.Unvollstaendig && p.Kacheln == 0 ? L.T("offline_paket_angefangen")
-                    : L.T("offline_paket_detail", p.Kacheln, p.Fotos) + $" · {p.Bytes / 1024.0 / 1024.0:0} MB",
+                    : L.T("offline_paket_detail", p.Kacheln, p.Fotos) + $" · ~{Math.Max(1, p.Bytes / 1024.0 / 1024.0):0} MB",
                 p.Unvollstaendig ? KartenStand.Unvollstaendig : KartenStand.Geladen,
                 null, () => _ = KarteLoeschenAsync(p.Id, p.Name)));
     }
@@ -91,10 +91,12 @@ public partial class EinstellungenPage
     {
         if (_laedtOffline) return;
         _laedtOffline = true;   // kein Download und kein zweites Löschen gleichzeitig
+        bool ja = false;
         try
         {
-            if (!await DisplayAlertAsync(L.T("offline_loeschen_titel"), L.T("offline_loeschen_frage", name),
-                    L.T("offline_loeschen_ja"), L.T("abbrechen"))) return;
+            ja = await DisplayAlertAsync(L.T("offline_loeschen_titel"), L.T("offline_loeschen_frage", name),
+                L.T("offline_loeschen_ja"), L.T("abbrechen"));
+            if (!ja) return;
             if (!await OfflineLoeschen.LoeschenAsync(id, region))
                 await DisplayAlertAsync(name, L.T("offline_loeschen_netz"), L.T("ok"));
         }
@@ -102,8 +104,11 @@ public partial class EinstellungenPage
         finally
         {
             _laedtOffline = false;
-            CacheGroesseAnzeigen();
-            if (RegionenBox.IsVisible) await RegionenAnzeigenAsync();
+            if (ja)   // nach „Abbrechen“ hat sich nichts geändert
+            {
+                CacheGroesseAnzeigen();
+                if (RegionenBox.IsVisible) await RegionenAnzeigenAsync();
+            }
         }
     }
 }

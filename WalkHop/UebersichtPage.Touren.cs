@@ -23,11 +23,16 @@ public partial class UebersichtPage
             if (_fotoAn && _fotos.Count == 0)              // Fotos beim Start aktiviert → vor dem Zeichnen laden
             {
                 try { _fotos = await FotoService.LadeAsync(); }
-                catch (Exception ex) { Debug.WriteLine(ex); Meldung.Fehler("Fotos laden", ex); }
+                catch (Exception ex) { Debug.WriteLine(ex); Meldung.Nebenbei("Fotos laden", ex); }
             }
             Anwenden();                                    // Filtern + Zeichnen ebenfalls off-thread
         }
-        catch (Exception ex) { Debug.WriteLine(ex); Status(L.T("ue_st_touren_fehler")); }
+        catch (Exception ex)
+        {
+            Debug.WriteLine(ex);
+            StatusKurz(L.T("ue_st_touren_fehler"));
+            _geladen = false;   // beim nächsten Öffnen der Seite noch einmal versuchen
+        }
     }
 
     // ---- Filter / Zeichnen ----------------------------------------------------
@@ -119,7 +124,8 @@ public partial class UebersichtPage
         var f = new GeometryFeature { Geometry = new Polygon(new LinearRing(ring)) };
         f.Styles.Add(new VectorStyle
         {
-            Line = new Pen(Mapsui.Styles.Color.FromString("#1a56db"), 2) { PenStyle = PenStyle.Dash },
+            // Flächen zeichnet Mapsui mit Outline, Line gilt nur für Linien (sonst grauer Vorgaberand).
+            Outline = new Pen(Mapsui.Styles.Color.FromString("#1a56db"), 2) { PenStyle = PenStyle.Dash },
             Fill = new Mapsui.Styles.Brush(Mapsui.Styles.Color.FromArgb(15, 26, 86, 219)),
         });
         _kreisLayer.Features = new List<IFeature> { f };
@@ -272,76 +278,6 @@ public partial class UebersichtPage
         StatusKurz(L.T("ue_gen_geloescht"), 3);
     }
 
-    // Dediziertes Orts-Eingabefeld (im aufgeklappten Fenster).
-    private void OnOrtSuche(object? sender, EventArgs e) => _ = OrtSuchen((OrtEntry.Text ?? "").Trim());
-
-    // Enter/Such-Knopf im HAUPT-Suchfeld: findet jetzt auch ORTE, nicht nur Tour-Namen. Gibt es
-    // Touren mit diesem Namen, bleibt es eine Namenssuche (der Live-Filter über OnSuche greift bereits).
-    // Sonst wird der Text als Ort/Adresse interpretiert (Geocoding) und die Karte springt dorthin –
-    // der Namensfilter wird gelöst, damit die Touren im Umkreis des Orts sichtbar werden.
-    private async void OnSuchfeldOrt(object? sender, EventArgs e)
-    {
-        Suchfeld.Unfocus();   // Tastatur einklappen, damit Karte und Treffer zu sehen sind
-        string q = (Suchfeld.Text ?? "").Trim();
-        if (q.Length < 2) return;
-        if (_alle.Any(t => t.Name.Contains(q, StringComparison.OrdinalIgnoreCase))) return;   // Namenstreffer → Filter behalten
-        // Namensfilter lösen (Umkreis-Touren nach dem Sprung zeigen). Schlägt die Ortssuche fehl,
-        // den vorherigen Filter zurücksetzen – so passen Suchfeld-Text und angezeigte Liste weiter zusammen.
-        string alterFilter = _suche;
-        _suche = "";
-        if (!await OrtSuchen(q)) _suche = alterFilter;
-    }
-
-    // Ortssuche (Geocoding) → Karte dorthin zentrieren, Umkreis-Mittelpunkt setzen, Touren neu filtern.
-    // Gibt true zurück, wenn ein Ort gefunden und angesprungen wurde.
-    private async Task<bool> OrtSuchen(string q)
-    {
-        if (string.IsNullOrWhiteSpace(q)) return false;
-        Status(L.T("ue_st_ort_suchen"));
-        try
-        {
-            var treffer = await GeocodeService.SucheAsync(q);
-            if (treffer.Count == 0) { Status(L.T("ue_st_ort_nicht_gefunden")); return false; }
-            var o = treffer[0];
-            var (x, y) = SphericalMercator.FromLonLat(o.Lon, o.Lat);
-            _folgen = false;   // Sprung zum Ort NICHT von der GPS-Folge-Schleife zurückzentrieren lassen
-            KompassIconAktualisieren();
-            _map.Navigator.CenterOnAndZoomTo(new MPoint(x, y), Aufloesung(12));
-            _zentrum = (o.Lat, o.Lon);
-            MittelpunktSetzen(o.Name);
-            UmkreisCheck.IsChecked = true;   // aktiviert Umkreis (CheckedChanged → Anwenden)
-            Anwenden(L.T("ue_ort_gefunden", o.Name, _radiusKm));   // Status erst NACH dem Zeichnen setzen (kein Überschreiben)
-            return true;
-        }
-        catch (Exception ex) { Debug.WriteLine(ex); Status(L.T("ue_st_ortssuche_fehlgeschlagen")); return false; }
-    }
-
-    // ---- Suchzeile ------------------------------------------------------------
-    private void OnSuche(object? sender, TextChangedEventArgs e)
-    {
-        _suche = (e.NewTextValue ?? "").Trim();
-        var meins = _suche;   // Debounce: erst nach 280 ms ohne weitere Eingabe filtern/zeichnen
-        Dispatcher.DispatchDelayed(TimeSpan.FromMilliseconds(280), () => { if (_suche == meins) Anwenden(); });
-    }
-
-    // Kompakter Suchmodus (Einst.KompakteSuche): ist er aktiv, zeigt der Peek statt des dauerhaft
-    // sichtbaren Suchfelds nur ein Such-Symbol; ein Tipp darauf blendet das Suchfeld ein. Wird beim
-    // Erscheinen der Seite angewandt, damit eine Änderung in den Einstellungen sofort greift.
-    private void KompakteSucheAnwenden()
-    {
-        bool kompakt = Einst.KompakteSuche;
-        Suchfeld.IsVisible = !kompakt;
-        KompaktSuchBtn.IsVisible = kompakt;
-    }
-
-    // Tipp auf das Such-Symbol: Suchfeld einblenden (und fokussieren), Symbol ausblenden.
-    private void OnKompaktSuche(object? sender, EventArgs e)
-    {
-        KompaktSuchBtn.IsVisible = false;
-        Suchfeld.IsVisible = true;
-        try { Suchfeld.Focus(); } catch (Exception ex) { Debug.WriteLine(ex); }
-    }
-
     // ---- Chips ----------------------------------------------------------------
     private void ChipsBauen()
     {
@@ -404,7 +340,8 @@ public partial class UebersichtPage
 
     private void MittelpunktSetzen(string name)
     {
-        if (MittelpunktLabel != null) MittelpunktLabel.Text = L.T("mittelpunkt_label", name);
+        MittelpunktLabel.Text = L.T("mittelpunkt_label", name);
+        MittelpunktLabel.IsVisible = true;
     }
 
     // ---- Aufklapp-Fenster (maps.me-Stil): halbhoch, Griff tippen = zu/auf, wischen = ziehen ----

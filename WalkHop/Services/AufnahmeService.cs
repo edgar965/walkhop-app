@@ -70,7 +70,7 @@ public static class AufnahmeService
                     var json = File.ReadAllText(f);
                     if (await Auth.SendeAufnahmeAsync(json)) { File.Delete(f); n++; }
                 }
-                catch (Exception ex) { Debug.WriteLine(ex); Meldung.Fehler("Aufnahme hochladen", ex); }
+                catch (Exception ex) { Debug.WriteLine(ex); Meldung.Nebenbei("Aufnahme hochladen", ex); }
             }
         }
         catch (Exception ex) { Debug.WriteLine(ex); Meldung.Fehler("Aufnahmen-Upload", ex); }

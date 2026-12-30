@@ -30,16 +30,15 @@ internal static class DauerGps
     {
         try
         {
-            var s = await Permissions.CheckStatusAsync<Permissions.LocationWhenInUse>();
-            if (s != PermissionStatus.Granted) await Permissions.RequestAsync<Permissions.LocationWhenInUse>();
+            var s = await Ortung.ErlaubnisAsync();
+            if (s != PermissionStatus.Granted) await Ortung.AnfragenAsync();
         }
         catch (Exception ex) { System.Diagnostics.Debug.WriteLine(ex); }
         while (_laeuft)
         {
             try
             {
-                var loc = await Geolocation.Default.GetLocationAsync(
-                    new GeolocationRequest(GeolocationAccuracy.Medium, TimeSpan.FromSeconds(10)));
+                var loc = await Ortung.HolenAsync(TimeSpan.FromSeconds(10));
                 if (loc != null) GpsSpeicher.Speichere(loc.Latitude, loc.Longitude, loc.Accuracy ?? 0, loc.Timestamp);
             }
             catch (Exception ex) { System.Diagnostics.Debug.WriteLine(ex); }

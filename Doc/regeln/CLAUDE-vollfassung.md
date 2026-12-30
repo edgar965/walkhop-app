@@ -112,6 +112,16 @@ die eigene Position gedrosselt; Seiten abonnieren `Mitglieder`/`Geaendert`. Bedi
   ohne `UIBackgroundModes=location` (Info.plist) + eigenen `CLLocationManager`
   (`Platforms/iOS/HintergrundStandort.cs`) suspendiert iOS die App im Hintergrund
   (= „Navigation bricht ab"). App-weit gestartet über `DauerGps` (in `App.xaml.cs`).
+- **CoreLocation nie auf dem Hauptfaden:** Seiten und Services rufen nur `Services/Ortung.cs` auf.
+  - Warum so: Am 30.12.2026 schickte Apple sieben Absturzberichte, alle Watchdog `0x8BADF00D`. Der Hauptfaden wartete
+    10–20 s in einem synchronen CoreLocation-Aufruf, bei 0,57–0,86 s eigener Rechenzeit (Stapel:
+    `A:/WalkHop/_wegwerf/stapel30.txt`). MAUI fragt den Dienst synchron und legt je Fix einen neuen
+    `CLLocationManager` an.
+  - Warum nicht anders: MAUIs Aufrufe in `Task.Run` reichen nicht, ein `CLLocationManager` braucht einen Faden mit
+    laufender Runloop.
+  - Wo im Code: `Platforms/iOS/StandortFaden.cs`, `HintergrundStandort.cs`, `KompassIos.cs`. Braucht der Dienst länger
+    als 1 s, steht im App-Protokoll eine Notiz `ORTUNG`.
+- **Wanderstufe:** `RouteService.WanderStufe`; Messwerte stehen dort im Kommentar.
 
 ### Lokalisierung (`Lokalisierung/`)
 `Texte.cs` = de-/en-Wörterbücher, im XAML via `{loc:Translate key}` (`TranslateExtension`),
@@ -122,6 +132,15 @@ im Code `L.T("key", args…)`; Laufzeitwechsel über `Lokalisierung.Instanz` + `
 - **`Protokoll.cs`** – festplattenpersistentes Diagnose-Protokoll; fängt
   `AppDomain.UnhandledException`/`TaskScheduler.UnobservedTaskException` und **schickt bei
   Fehlern automatisch an den Server** (Debounce/Ratelimit). Abruf: `/opt/walkhop/logs/applogs/`.
+- **`HaengerWache.cs`/`HaengerMesser.cs`/`Bedienung.cs`** – Hänger und Bedienschritte im Protokoll.
+  - Warum so: Edgar am 30.12.2026: „Wie können wir den Code ändern, so dass du die Hänge auch erkennst?“ Bis dahin kam
+    nur Apples Bericht, und der erst beim nächsten Start. Die Wache läuft auf einem eigenen Faden und sendet, während
+    der Hauptfaden steht.
+  - Gemessen am 30.12.2026 im Android-Emulator, künstlicher Hänger 9 s: Bericht nach 3,5 s auf dem Testserver
+    (`A:/WalkHop/_wegwerf/apptest/p41_haenger.py`). Auf iOS noch nicht gemessen.
+  - Grenze: Ohne Netz geht der Bericht erst später hinaus.
+  - Wo im Code: Berührungen kommen aus `Platforms/iOS/WalkHopAnwendung.cs` und `Platforms/Android/Beruehrung.cs`. Was
+    erfasst wird, steht in der Datenschutzerklärung; beides zusammen ändern.
 
 ## Konventionen & Fallen (repo-spezifisch)
 

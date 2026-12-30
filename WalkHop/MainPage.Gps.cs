@@ -26,6 +26,9 @@ public partial class MainPage
     {
         if (_gpsLaeuft) return;
         GpsLog("GpsStart");
+#if IOS
+        _gpsLaeuft = true;   // jeden Fix bringt die PositionsSchleife (Ortung, eigener Faden)
+#else
         try
         {
             Geolocation.Default.LocationChanged -= AufPosition;
@@ -37,6 +40,7 @@ public partial class MainPage
             _gpsLaeuft = true;
         }
         catch (Exception ex) { Debug.WriteLine(ex); Status(L.T("st_gps_nicht_verfuegbar"), autoAus: true); }
+#endif
 
         // WICHTIG: Foreground-Listening liefert auf Android wegen eines 50-m-Distanzfilters erst
         // NACH spürbarer Bewegung ein Update – im Stand (Testen!) käme nie eine Position, dann
@@ -54,7 +58,7 @@ public partial class MainPage
     {
         try
         {
-            var letzte = await Geolocation.Default.GetLastKnownLocationAsync();
+            var letzte = await Ortung.LetzterAsync();
             GpsLog($"LastKnown = {(letzte == null ? "NULL" : $"{letzte.Latitude:F5},{letzte.Longitude:F5}")}");
             Meldung.Notiz("GPS", letzte == null ? "LastKnown = NULL"
                 : $"LastKnown {letzte.Latitude:F5},{letzte.Longitude:F5} acc={letzte.Accuracy:0}m alter={(DateTimeOffset.UtcNow - letzte.Timestamp).TotalMinutes:0.0}min");
@@ -84,8 +88,7 @@ public partial class MainPage
                 try
                 {
                     // Medium (Fused-/Netzwerk-fähig) statt Best (GPS-only) → auch drinnen schnell ein Fix.
-                    var loc = await Geolocation.Default.GetLocationAsync(
-                        new GeolocationRequest(GeolocationAccuracy.Medium, TimeSpan.FromSeconds(10)));
+                    var loc = await Ortung.HolenAsync(TimeSpan.FromSeconds(10));
                     GpsLog($"Live-Fix = {(loc == null ? "NULL (Timeout)" : $"{loc.Latitude:F5},{loc.Longitude:F5}")}");
                     if (loc != null) { VerarbeitePosition(loc); ok = true; }
                 }
@@ -122,15 +125,19 @@ public partial class MainPage
     {
         _gpsLaeuft = false;   // beendet die Live-Positions-Schleife (nur Anzeige; das app-weite Dauer-GPS läuft weiter)
         _breadcrumbTimer?.Stop();   // ausstehende verzögerte Breadcrumb-Zeichnung abbrechen
+#if !IOS
         try { Geolocation.Default.StopListeningForeground(); } catch (Exception ex) { Debug.WriteLine(ex); }
         Geolocation.Default.LocationChanged -= AufPosition;
-        try { Compass.Default.Stop(); } catch (Exception ex) { Debug.WriteLine(ex); }
-        Compass.Default.ReadingChanged -= AufKompass;
+#endif
+        try { Ortung.Kompass.Stop(); } catch (Exception ex) { Debug.WriteLine(ex); }
+        Ortung.Kompass.ReadingChanged -= AufKompass;
         _kompassLaeuft = false;
         try { DeviceDisplay.Current.KeepScreenOn = false; } catch (Exception ex) { Debug.WriteLine(ex); }
     }
 
+#if !IOS
     private void AufPosition(object? sender, GeolocationLocationChangedEventArgs e) => VerarbeitePosition(e.Location);
+#endif
 
     /// <summary>Verarbeitet einen Standort – egal ob aus Foreground-Listening, Erst-Fix oder Poll.</summary>
     private void VerarbeitePosition(Microsoft.Maui.Devices.Sensors.Location loc)
@@ -150,7 +157,7 @@ public partial class MainPage
             // mem = verwalteter Heap (steigt er über die Zeit stetig → Speicherleck als Crash-Ursache);
             // komp = Kompass hat Wert / Sensor läuft (bestätigt aus der Ferne, ob Bug „Karte dreht nicht" gefixt ist).
             long memMb = GC.GetTotalMemory(false) / (1024 * 1024);
-            bool kompMon = false; try { kompMon = Compass.Default.IsMonitoring; } catch (Exception ex) { Debug.WriteLine(ex); }
+            bool kompMon = false; try { kompMon = Ortung.Kompass.IsMonitoring; } catch (Exception ex) { Debug.WriteLine(ex); }
             Meldung.Notiz("GPS", $"Fix {loc.Latitude:F5},{loc.Longitude:F5} acc={loc.Accuracy:0}m alter={alter.TotalMinutes:0.0}min mem={memMb}MB komp={(_kompassHatWert ? "ja" : "nein")}/{(kompMon ? "an" : "aus")} → {(verwerfen ? "VERWORFEN" : "ok")}");
         }
         if (verwerfen) { GpsLog($"Fix verworfen (veraltet {alter.TotalMinutes:0} min)"); return; }
@@ -238,7 +245,7 @@ public partial class MainPage
             {
                 _letztVorschauNeuMs = Environment.TickCount64;
                 Meldung.Notiz("NAV", "Standort in Vorschau korrigiert → Route neu berechnen");
-                _ = RouteZu(ziel.lat, ziel.lon);
+                _ = RouteZu(ziel.lat, ziel.lon, folge: true);
             }
             if (_navPunkte != null) AktualisiereNav(loc.Latitude, loc.Longitude);
         });
@@ -250,9 +257,9 @@ public partial class MainPage
         if (_kompassLaeuft) return;
         try
         {
-            Compass.Default.ReadingChanged -= AufKompass;
-            Compass.Default.ReadingChanged += AufKompass;
-            if (!Compass.Default.IsMonitoring) Compass.Default.Start(SensorSpeed.UI);
+            Ortung.Kompass.ReadingChanged -= AufKompass;
+            Ortung.Kompass.ReadingChanged += AufKompass;
+            if (!Ortung.Kompass.IsMonitoring) Ortung.Kompass.Start(SensorSpeed.UI);
             _kompassLaeuft = true;
         }
         catch (FeatureNotSupportedException) { _kompassMoeglich = false; Meldung.Notiz("KOMPASS", "Gerät hat keinen Kompass-Sensor"); }
@@ -272,10 +279,10 @@ public partial class MainPage
         if (!_seiteLebt || !_kompassMoeglich) return;
         try
         {
-            if (Compass.Default.IsMonitoring) return;   // läuft bereits → Normalfall, nichts tun
-            Compass.Default.ReadingChanged -= AufKompass;
-            Compass.Default.ReadingChanged += AufKompass;
-            Compass.Default.Start(SensorSpeed.UI);
+            if (Ortung.Kompass.IsMonitoring) return;   // läuft bereits → Normalfall, nichts tun
+            Ortung.Kompass.ReadingChanged -= AufKompass;
+            Ortung.Kompass.ReadingChanged += AufKompass;
+            Ortung.Kompass.Start(SensorSpeed.UI);
             _kompassLaeuft = true;
             Meldung.Notiz("KOMPASS", "Monitoring war aus → neu gestartet");
         }

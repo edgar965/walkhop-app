@@ -30,10 +30,10 @@ public partial class EinstellungenPage
                 RegionStatusLabel.Text = L.T("region_liste_laedt");
                 _regionen = await RegionenService.LadeAsync();
             }
-            RegionenBox.Children.Clear();
             if (_regionen.Count == 0)
             {
-                RegionStatusLabel.Text = L.T("region_keine");
+                RegionStatusLabel.Text = L.T(RegionenService.Erreicht ? "region_keine" : "region_kein_netz");
+                RegionenBox.Children.Clear();
                 RegionenBox.Children.Add(Kartenzeile(L.T("region_nochmal"), "", KartenStand.NichtGeladen,
                     () => _ = RegionenAnzeigenAsync(), null));
                 return;
@@ -45,6 +45,7 @@ public partial class EinstellungenPage
             // Nur eingetragene Regionen haben etwas geladen; einzelne Kacheln stammen sonst vom Ansehen der Karte.
             var staende = await Task.Run(() => regionen.Where(r => GeladeneStufe(r) != null)
                 .ToDictionary(r => r.Id, r => RegionStand.Pruefen(r, GeladeneStufe(r)!.Value, quelle)));
+            var zeilen = new List<IView>();
             foreach (var r in _regionen.OrderBy(r => Enthaelt(r, lat, lon) ? 0 : 1).ThenBy(r => Abstand(r, lat, lon)))
             {
                 bool etwasDa = staende.TryGetValue(r.Id, out var stand);
@@ -56,10 +57,14 @@ public partial class EinstellungenPage
                 // Auch in einer anderen Kartenart Geladenes lässt sich hier löschen.
                 if (etwasDa && zustand == KartenStand.NichtGeladen)
                     unter += "\n" + L.T("region_andere_art", L.T("km_" + Einst.Karte.ToString().ToLowerInvariant()));
-                RegionenBox.Children.Add(Kartenzeile(zeichen + " " + r.Name, unter, zustand,
+                zeilen.Add(Kartenzeile(zeichen + " " + r.Name, unter, zustand,
                     zustand == KartenStand.Geladen && !feiner ? null : () => _ = RegionLadenAsync(r),
                     etwasDa ? () => _ = KarteLoeschenAsync(OfflinePaket.RegionPraefix + r.Id, r.Name, r) : null));
             }
+            // Erst jetzt und in einem Zug tauschen: Eine zwischendurch leere Liste macht die Seite kürzer, und
+            // sie springt von „Meine Offline-Karten“ nach oben weg (im Emulator gesehen, 30.12.2026).
+            RegionenBox.Children.Clear();
+            foreach (var z in zeilen) RegionenBox.Children.Add(z);
         }
         catch (Exception ex) { Debug.WriteLine(ex); RegionStatusLabel.Text = L.T("region_keine"); }
         finally { _regionenLaden = false; }
@@ -103,7 +108,7 @@ public partial class EinstellungenPage
     {
         try
         {
-            var loc = await Geolocation.GetLastKnownLocationAsync();
+            var loc = await Ortung.LetzterAsync();
             if (loc != null) return (loc.Latitude, loc.Longitude);
         }
         catch (Exception ex) { Debug.WriteLine(ex); }

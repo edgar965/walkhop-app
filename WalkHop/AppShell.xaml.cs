@@ -16,6 +16,7 @@ public partial class AppShell : Shell
 		// nicht zuverlässig live, daher imperativ + bei Sprachwechsel neu setzen).
 		TexteSetzen();
 		L.Geaendert += TexteSetzen;
+		Navigated += (_, e) => Bedienung.SeiteGeoeffnet(e.Current.Location.OriginalString);
 
 #if DEBUG
 		// Selbsttest (WebView-Testlauf) ist im Release gar nicht erst kompiliert (csproj).
@@ -63,6 +64,14 @@ public partial class AppShell : Shell
 		}
 	}
 #endif
+
+	// Android: Die Zurück-Taste schließt zuerst das offene Menü; ohne das verließ sie die App (30.12.2026).
+	protected override bool OnBackButtonPressed()
+	{
+		if (!FlyoutIsPresented) return base.OnBackButtonPressed();
+		FlyoutIsPresented = false;
+		return true;
+	}
 
 	private async void OnLogout(object? sender, EventArgs e)
 	{

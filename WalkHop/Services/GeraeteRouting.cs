@@ -64,14 +64,19 @@ public static class GeraeteRouting
     public static string TraceJson(IReadOnlyList<(double lat, double lon)> spur, string costing, string sprache)
     {
         var duenn = Ausduennen(spur);
-        return JsonSerializer.Serialize(new Dictionary<string, object>
+        var body = new Dictionary<string, object>
         {
             ["shape"] = duenn.Select(p => new { p.lat, p.lon }).ToArray(),
             ["costing"] = costing,
             ["shape_match"] = "map_snap",
             ["language"] = sprache,
             ["units"] = "kilometers",
-        });
+        };
+        // Dieselben Wege wie beim Routen erlauben. Gemessen am 30.12.2026 (_wegwerf/trace_stufe.txt): Ohne Angabe zerfiel
+        // eine Spur über den Risco de Famara in 4 Teile mit 0,88 von 2,39 km, mit Stufe 2 blieb sie ganz.
+        if (costing == "pedestrian")
+            body["costing_options"] = new { pedestrian = new { max_hiking_difficulty = RouteService.WanderStufe } };
+        return JsonSerializer.Serialize(body);
     }
 
     /// <summary>Vergisst den offenen Rechner, bevor sein Straßennetz ersetzt oder gelöscht wird.</summary>

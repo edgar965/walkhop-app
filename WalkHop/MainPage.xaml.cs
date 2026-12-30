@@ -80,6 +80,7 @@ public partial class MainPage : ContentPage
     private readonly HoehenProfil _hoehe = new();
     private MPoint? _letztePos;
     private (double lat, double lon)? _letzteGeo;
+    private readonly Wegfortschritt _weg = new();   // auf einem Rundweg schon losgegangen?
     private (double lat, double lon)? _startUeberschreibung;   // „Von hier starten"
     private (double lat, double lon)? _navStartGeo;            // Position, aus der die Vorschau-Route berechnet wurde (nur bei GPS-Start)
     private long _letztVorschauNeuMs = -100000;               // Drosselung der Vorschau-Neuberechnung bei Standort-Korrektur
@@ -120,7 +121,8 @@ public partial class MainPage : ContentPage
     private bool _zielAngesagt;
     // Auto-Reroute + Tour-Zustand
     private bool _istTour, _reroutLaeuft;
-    private List<(double lat, double lon)>? _tourOriginal;
+    private List<(double lat, double lon)>? _tourOriginal;   // was gerade gefahren wird: nach einer Umleitung nur Anfahrt + Rest
+    private List<(double lat, double lon)>? _tourGanz;       // die ganze Tour in Gehrichtung, für „Zum Startpunkt"
     private (double lat, double lon)? _navZiel;
     private double _navMinuten;
     // Reroute-Drosselung über eine MONOTONE Uhr (Environment.TickCount64, ms seit Systemstart),
@@ -134,8 +136,6 @@ public partial class MainPage : ContentPage
     private readonly object _trackLock = new();
     // Alternativrouten
     private List<RouteErgebnis> _alternativen = new();
-    // Routenplan (mehrere Wegpunkte)
-    private readonly List<(double lat, double lon)> _plan = new();
 
     /// <summary>Von der Startseite gewählte Tour, die beim Erscheinen gestartet wird.</summary>
     public static TourInfo? GeplanteTour { get; set; }
@@ -164,16 +164,17 @@ public partial class MainPage : ContentPage
         _map.Layers.Add(_wanderLayer);
         _modusJetzt = startModus; _profilJetzt = Einst.Profil;   // Ausgangszustand für den Einstellungs-Abgleich
         // Tour-Routen-Overlay (unter der aktiven Route): dezent, antippbar zum „Abwandern".
-        _tourLayer = new MemoryLayer("Touren");
+        _tourLayer = new MemoryLayer("Touren") { Style = null };
         _map.Layers.Add(_tourLayer);
         // Breadcrumb-Spur (zurückgelegter Weg): dezent, liegt ÜBER dem Tour-Overlay, aber
         // UNTER der aktiven Route und dem Positionsmarker. Style = null: kein Layer-Default-Symbol.
         _breadcrumbLayer = new MemoryLayer("Breadcrumb") { Style = null };
         _map.Layers.Add(_breadcrumbLayer);
-        _routeLayer = new MemoryLayer("Route");
+        _routeLayer = new MemoryLayer("Route") { Style = null };
         _map.Layers.Add(_routeLayer);
+        _map.Layers.Add(AnmarschEbene());   // gepunktete Linie bis zum Anfang der Route
         // Richtungspfeil (Routenfarbe): liegt ÜBER der (blauen) Route, aber UNTER dem Positionsmarker.
-        _richtungLayer = new MemoryLayer("Richtung");
+        _richtungLayer = new MemoryLayer("Richtung") { Style = null };
         _map.Layers.Add(_richtungLayer);
         // Gruppen-Mitglieder (Live-Marker): über der Route/dem Richtungspfeil, aber UNTER dem
         // eigenen Positions-Beam. Style = null: jedes Feature bringt seinen eigenen Style mit.
@@ -274,8 +275,8 @@ public partial class MainPage : ContentPage
             _berechtigungGeprueft = true;
             try
             {
-                var s = await Permissions.CheckStatusAsync<Permissions.LocationWhenInUse>();
-                if (s != PermissionStatus.Granted) await Permissions.RequestAsync<Permissions.LocationWhenInUse>();
+                var s = await Ortung.ErlaubnisAsync();
+                if (s != PermissionStatus.Granted) await Ortung.AnfragenAsync();
             }
             catch (Exception ex) { Debug.WriteLine(ex); Meldung.Fehler("Standortberechtigung prüfen", ex); }
         }
@@ -298,6 +299,11 @@ public partial class MainPage : ContentPage
             Status(L.T("st_aufnahme_laeuft"), autoAus: true);
         }
 
+        if (GeplanteTour != null || GeplantesZiel != null)
+        {
+            await GroesseAbwarten();
+            if (!_seiteLebt) return;
+        }
         if (GeplanteTour is { } tour)   // von der Startseite übergebene Tour starten
         {
             GeplanteTour = null;

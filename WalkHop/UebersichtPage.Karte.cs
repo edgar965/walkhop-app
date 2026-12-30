@@ -133,16 +133,17 @@ public partial class UebersichtPage
     {
         try
         {
-            var st = await Permissions.CheckStatusAsync<Permissions.LocationWhenInUse>();
-            if (st != PermissionStatus.Granted) st = await Permissions.RequestAsync<Permissions.LocationWhenInUse>();
-            var loc = await Geolocation.Default.GetLocationAsync(new GeolocationRequest(GeolocationAccuracy.Medium));
-            if (loc == null) { Status(L.T("ue_st_kein_standort")); return; }
+            var st = await Ortung.ErlaubnisAsync();
+            if (st != PermissionStatus.Granted) st = await Ortung.AnfragenAsync();
+            var loc = await Ortung.HolenAsync(TimeSpan.FromSeconds(20));
+            if (loc == null) { StatusKurz(L.T("ue_st_kein_standort")); return; }
             var (x, y) = SphericalMercator.FromLonLat(loc.Longitude, loc.Latitude);
             _map.Navigator.CenterOnAndZoomTo(new MPoint(x, y), Aufloesung(12));
             _zentrum = (loc.Latitude, loc.Longitude);
+            MittelpunktSetzen(L.T("mittelpunkt_standort"));
             if (_umkreis) Anwenden();
         }
-        catch (Exception ex) { Debug.WriteLine(ex); Status(L.T("ue_st_standort_nicht_verfuegbar")); }
+        catch (Exception ex) { Debug.WriteLine(ex); StatusKurz(L.T("ue_st_standort_nicht_verfuegbar")); }
     }
 
     // ---- Live-Standort (Beam) + Kompass --------------------------------------
@@ -150,8 +151,8 @@ public partial class UebersichtPage
     {
         try
         {
-            var st = await Permissions.CheckStatusAsync<Permissions.LocationWhenInUse>();
-            if (st != PermissionStatus.Granted) await Permissions.RequestAsync<Permissions.LocationWhenInUse>();
+            var st = await Ortung.ErlaubnisAsync();
+            if (st != PermissionStatus.Granted) await Ortung.AnfragenAsync();
         }
         catch (Exception ex) { Debug.WriteLine(ex); }
         await GpsStart();
@@ -161,8 +162,8 @@ public partial class UebersichtPage
     private void SensorenStoppen()
     {
         _gpsLaeuft = false;   // beendet die Live-Positions-Schleife
-        try { Compass.Default.Stop(); } catch (Exception ex) { Debug.WriteLine(ex); }
-        Compass.Default.ReadingChanged -= AufKompass;
+        try { Ortung.Kompass.Stop(); } catch (Exception ex) { Debug.WriteLine(ex); }
+        Ortung.Kompass.ReadingChanged -= AufKompass;
         _kompassLaeuft = false;
     }
 
@@ -181,7 +182,7 @@ public partial class UebersichtPage
     {
         try
         {
-            var letzte = await Geolocation.Default.GetLastKnownLocationAsync();
+            var letzte = await Ortung.LetzterAsync();
             if (letzte != null && _letztePos == null) VerarbeitePosition(letzte);
         }
         catch (Exception ex) { Debug.WriteLine(ex); }
@@ -201,8 +202,7 @@ public partial class UebersichtPage
                 try
                 {
                     // Medium (Fused-/Netzwerk-fähig) statt Best (GPS-only) → auch drinnen schnell ein Fix.
-                    var loc = await Geolocation.Default.GetLocationAsync(
-                        new GeolocationRequest(GeolocationAccuracy.Medium, TimeSpan.FromSeconds(10)));
+                    var loc = await Ortung.HolenAsync(TimeSpan.FromSeconds(10));
                     if (loc != null) VerarbeitePosition(loc);
                 }
                 catch (Exception ex) { Debug.WriteLine(ex); }
@@ -264,9 +264,9 @@ public partial class UebersichtPage
         if (_kompassLaeuft) return;
         try
         {
-            Compass.Default.ReadingChanged -= AufKompass;
-            Compass.Default.ReadingChanged += AufKompass;
-            if (!Compass.Default.IsMonitoring) Compass.Default.Start(SensorSpeed.UI);
+            Ortung.Kompass.ReadingChanged -= AufKompass;
+            Ortung.Kompass.ReadingChanged += AufKompass;
+            if (!Ortung.Kompass.IsMonitoring) Ortung.Kompass.Start(SensorSpeed.UI);
             _kompassLaeuft = true;
         }
         catch (FeatureNotSupportedException) { _kompassMoeglich = false; }
@@ -282,10 +282,10 @@ public partial class UebersichtPage
         if (!_gpsLaeuft || !_kompassMoeglich) return;   // Seite verlassen (SensorenStoppen setzt _gpsLaeuft=false) → nicht neu starten
         try
         {
-            if (Compass.Default.IsMonitoring) return;
-            Compass.Default.ReadingChanged -= AufKompass;
-            Compass.Default.ReadingChanged += AufKompass;
-            Compass.Default.Start(SensorSpeed.UI);
+            if (Ortung.Kompass.IsMonitoring) return;
+            Ortung.Kompass.ReadingChanged -= AufKompass;
+            Ortung.Kompass.ReadingChanged += AufKompass;
+            Ortung.Kompass.Start(SensorSpeed.UI);
             _kompassLaeuft = true;
         }
         catch (FeatureNotSupportedException) { _kompassMoeglich = false; }
@@ -332,12 +332,12 @@ public partial class UebersichtPage
         if (_letztePos != null)
         {
             _map.Navigator.CenterOnAndZoomTo(_letztePos, Aufloesung(ZentrierZoom));
-            _map.Navigator.RotateTo(_fahrtrichtung ? -_heading : 0);
+            _map.Navigator.RotateTo(_fahrtrichtung ? -(_kompassHatWert ? _heading : _gpsKurs) : 0);
         }
         else
         {
             _zentrierenNaechsterFix = true;   // sobald der erste Fix kommt, dorthin zentrieren
-            Status(L.T("st_warte_gps"));
+            StatusKurz(L.T("st_warte_gps"));   // blendet sich aus; Status() bliebe auch nach dem Fix stehen
         }
         // Norden-Modus: Karten-Drehung sperren (dreht sich nicht). Kompass-Modus: entsperrt (App dreht).
         try { _map.Navigator.RotationLock = !_fahrtrichtung; } catch (Exception ex) { Debug.WriteLine(ex); }
@@ -346,7 +346,7 @@ public partial class UebersichtPage
         if (_fahrtrichtung)
         {
             bool kompass = false;
-            try { kompass = Compass.Default.IsSupported; } catch (Exception ex) { Debug.WriteLine(ex); }
+            try { kompass = Ortung.Kompass.IsSupported; } catch (Exception ex) { Debug.WriteLine(ex); }
             if (!kompass) StatusKurz(L.T("ue_kein_kompass"), 6);
         }
     }
@@ -373,6 +373,7 @@ public partial class UebersichtPage
     {
         _vollbild = !_vollbild;
         Kopf.IsVisible = !_vollbild;
+        Statusleiste.ObenFrei(Inhalt, _vollbild);
         StartSheet.IsVisible = !_vollbild;
         // Aktiv: roter Knopf + weißes Icon.
         VollBorder.BackgroundColor = _vollbild

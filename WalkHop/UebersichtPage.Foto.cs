@@ -113,7 +113,14 @@ public partial class UebersichtPage
         {
             Status(L.T("ue_st_fotos_laden"));
             try { _fotos = await FotoService.LadeAsync(); Status(null); }
-            catch (Exception ex) { Debug.WriteLine(ex); Status(L.T("ue_st_fotos_nicht_verfuegbar")); }
+            catch (Exception ex)
+            {
+                // Ohne Fotos ist die Ebene nicht an: Knopf zurück, der nächste Tipp versucht es neu.
+                _fotoAn = false;
+                FotoKnopfAnzeigen();
+                Meldung.Nebenbei("Fotos laden", ex);
+                StatusKurz(L.T("ue_st_fotos_nicht_verfuegbar"));
+            }
         }
         FotoFilterAnwenden();
     }

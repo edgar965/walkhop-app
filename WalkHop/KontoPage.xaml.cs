@@ -13,6 +13,7 @@ public partial class KontoPage : ContentPage
     {
         base.OnAppearing();
         L.Geaendert += Anzeigen;   // bei Sprachwechsel die imperativ gesetzten Status-Texte neu rendern
+        Anzeigen();   // sofort der gemerkte Stand: Bei schlechtem Netz stand hier solange „Testkonto“ mit Anmeldefeldern
         await Auth.AktualisiereAsync();
         Anzeigen();
     }
@@ -36,6 +37,15 @@ public partial class KontoPage : ContentPage
             ? L.T("konto_kontingent_unbegrenzt")
             : L.T("konto_kontingent_genutzt", Auth.RoutenHeute, Auth.GratisProTag, Auth.CreditsRouten, Auth.OfflineGekauft);
 
+        // Das Limit setzt der Server; ein fester Text widersprach der Zeile darüber („0/1“ gegen „2“).
+        // Bei Vollzugriff meldet er das Limit der eigenen Stufe, nicht das der Gratis-Stufe.
+        int gratis = Auth.Vollzugriff ? 0 : Auth.GratisProTag;
+        TarifGratis.Text = gratis switch
+        {
+            1 => L.T("konto_tarif_gratis_1"),
+            > 1 => L.T("konto_tarif_gratis", gratis),
+            _ => L.T("konto_tarif_gratis_offen"),
+        };
         AuthCard.IsVisible = !angemeldet;
         AbmeldenBtn.IsVisible = angemeldet;
         KaufenBtn.IsVisible = !Auth.Vollzugriff;   // „Premium freischalten" NUR ohne Vollzugriff

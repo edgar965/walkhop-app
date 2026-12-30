@@ -16,22 +16,18 @@ public static class GruppeService
     // Anfrage VOR dem nächsten Tick ab, statt dass sich überlappende Anfragen stauen.
     private static readonly HttpClient _http = new() { Timeout = TimeSpan.FromSeconds(4) };
 
-    /// <summary>Gruppen-Code wie der Server säubern: nur ASCII-Alphanumerik, klein, max. 32 Zeichen.
-    /// So ist der Code ein sicherer URL-/Cache-Bestandteil und stimmt mit der Server-Normalisierung überein.</summary>
-    public static string CodeSaeubern(string? roh)
-    {
-        if (string.IsNullOrEmpty(roh)) return "";
-        var sb = new StringBuilder(32);
-        foreach (var c in roh)
-            if (c < 128 && char.IsLetterOrDigit(c)) { sb.Append(char.ToLowerInvariant(c)); if (sb.Length >= 32) break; }
-        return sb.ToString();
-    }
+    // Der Server führt Mitglieder nach Namen: Nach dem Umbenennen steht der alte Name dort noch eine Weile.
+    private static readonly HashSet<string> _eigeneNamen = new(StringComparer.OrdinalIgnoreCase);
+
+    /// <summary>True, wenn dieses Gerät seit dem App-Start unter dem Namen gesendet hat.</summary>
+    public static bool BinIch(string name) => _eigeneNamen.Contains(name);
 
     /// <summary>Teilt die eigene Position in der Gruppe (POST). True bei Erfolg.</summary>
     public static async Task<bool> SendePositionAsync(string code, string name, double lat, double lng)
     {
-        code = CodeSaeubern(code);
+        code = GruppenCode.Saeubern(code);
         if (code.Length == 0) return false;
+        _eigeneNamen.Add(name);
         try
         {
             var body = JsonSerializer.Serialize(new { gruppe = code, name, lat, lng });
@@ -41,14 +37,14 @@ public static class GruppeService
             using var resp = await _http.SendAsync(req);
             return resp.IsSuccessStatusCode;
         }
-        catch (Exception ex) { System.Diagnostics.Debug.WriteLine(ex); Meldung.Fehler("Position in Gruppe teilen", ex); return false; }
+        catch (Exception ex) { System.Diagnostics.Debug.WriteLine(ex); Meldung.Nebenbei("Position in Gruppe teilen", ex); return false; }
     }
 
     /// <summary>Holt die aktuellen Mitglieder-Positionen der Gruppe (GET). Leere Liste bei Fehler.</summary>
     public static async Task<List<GruppenMitglied>> HoleAsync(string code)
     {
         var liste = new List<GruppenMitglied>();
-        code = CodeSaeubern(code);
+        code = GruppenCode.Saeubern(code);
         if (code.Length == 0) return liste;
         try
         {
@@ -69,7 +65,7 @@ public static class GruppeService
                 liste.Add(new GruppenMitglied(name, la.GetDouble(), ln.GetDouble(), alter));
             }
         }
-        catch (Exception ex) { System.Diagnostics.Debug.WriteLine(ex); Meldung.Fehler("Gruppenmitglieder laden", ex); }
+        catch (Exception ex) { System.Diagnostics.Debug.WriteLine(ex); Meldung.Nebenbei("Gruppenmitglieder laden", ex); }
         return liste;
     }
 }

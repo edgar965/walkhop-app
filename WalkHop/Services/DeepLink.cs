@@ -50,8 +50,8 @@ public static class DeepLink
 
     /// <summary>Extrahiert den Gruppen-Code aus einer Deep-Link-URL. Robust gegenüber den Formen
     /// <c>walkhop://g/&lt;code&gt;</c>, <c>walkhop:///g/&lt;code&gt;</c> und Varianten mit/ohne Slash
-    /// sowie angehängtem <c>?query</c>/<c>#fragment</c>. Liefert den gesäuberten Code
-    /// (<see cref="GruppeService.CodeSaeubern"/>) oder <c>null</c>, wenn keiner enthalten ist.</summary>
+    /// sowie angehängtem <c>?query</c>/<c>#fragment</c>. Liefert den lesbaren Code
+    /// (<see cref="GruppenCode.Lesbar"/>) oder <c>null</c>, wenn keiner enthalten ist.</summary>
     public static string? CodeAusUri(string? uri)
     {
         if (string.IsNullOrWhiteSpace(uri)) return null;
@@ -75,7 +75,7 @@ public static class DeepLink
         int schnitt = roh.IndexOfAny(new[] { '?', '#' });
         if (schnitt >= 0) roh = roh.Substring(0, schnitt);
 
-        var code = GruppeService.CodeSaeubern(roh);
+        var code = GruppenCode.Lesbar(roh);
         return code.Length > 0 ? code : null;
     }
 }

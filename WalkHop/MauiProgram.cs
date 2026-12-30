@@ -11,6 +11,7 @@ public static class MauiProgram
 	public static MauiApp CreateMauiApp()
 	{
 		Protokoll.Registrieren();   // Logging/Crash-Handler sicher initialisieren (ModuleInitializer ist auf Android unzuverlässig)
+		HaengerWache.Starten();     // vor allem anderen, was hängen kann
 		RoutingSpeicher.Registrieren();   // heruntergeladene Straßennetze und Ortslisten
 #if IOS
 		AbsturzMelder.Registrieren();     // Absturzberichte, die iOS selbst schreibt

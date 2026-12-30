@@ -80,6 +80,8 @@ public static class NavGeo
     /// <summary>Nächster Segmentindex + zurückgelegte Strecke (Meter) + Abstand zur Route (Meter).
     /// Mit <paramref name="letzterIdx"/> &gt;= 0 wird nur ein Fenster um den letzten Index
     /// durchsucht (O(1) im GPS-Takt statt O(n)); bei großer Abweichung folgt ein Vollscan.</summary>
+    private const double FensterMeter = 500;   // so weit kommt zwischen zwei GPS-Punkten niemand
+
     public static (int idx, double entlang, double abstand) Projektion(
         double lat, double lon, List<(double lat, double lon)> pts, double[] kum, int letzterIdx = -1)
     {
@@ -88,6 +90,9 @@ public static class NavGeo
 
         int von = Math.Max(0, letzterIdx - 10);
         int bis = Math.Min(pts.Count - 1, letzterIdx + 60);
+        // Bei wenigen Stützpunkten reichen 60 davon bis ans Routenende: Am Start eines Rundwegs läge die Position
+        // dann auf dem letzten Stück. Abschnitte, die weiter als FensterMeter voraus beginnen, zählen darum nicht.
+        while (bis > letzterIdx + 1 && kum[bis - 1] - kum[letzterIdx] > FensterMeter) bis--;
         var fenster = ProjektionBereich(lat, lon, pts, kum, von, bis);
         if (fenster.abstand <= 60) return fenster;                 // sicher auf der Route → Fenster reicht
         var voll = ProjektionBereich(lat, lon, pts, kum, 0, pts.Count - 1);

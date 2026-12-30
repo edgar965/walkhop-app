@@ -39,6 +39,31 @@ public static class OfflineOrte
             .Take(MaxTreffer).Select(t => t.ort).ToList();
     }
 
+    // Kleiner ist größer; Ortsteile und Weiler zählen nur, wenn es keine Stadt und kein Dorf gibt.
+    // Einwohnerzahlen stehen nicht in den Listen: Bei gleicher Art gewinnt der nähere Ort.
+    private static readonly string[] _ortsarten = { "city", "town", "village", "suburb", "hamlet" };
+
+    /// <summary>Größter Ort im Umkreis (Stadt vor Dorf vor Ortsteil) oder null.</summary>
+    public static string? Groesster(IEnumerable<string> listen, double lat, double lon, double umkreisKm)
+    {
+        (int art, double km, string name)? beste = null;
+        foreach (var liste in listen)
+        {
+            using var doc = JsonDocument.Parse(liste);
+            foreach (var e in doc.RootElement.EnumerateArray())
+            {
+                int art = Array.IndexOf(_ortsarten, e[1].GetString());
+                if (art < 0) continue;
+                double nord = (e[3].GetDouble() - lat) * 111.2;
+                double ost = (e[4].GetDouble() - lon) * 111.2 * Math.Cos(lat * Math.PI / 180);
+                double km = Math.Sqrt(nord * nord + ost * ost);
+                if (km > umkreisKm || (beste is { } b && (b.art, b.km).CompareTo((art, km)) <= 0)) continue;
+                beste = (art, km, e[0].GetString() ?? "");
+            }
+        }
+        return beste?.name;
+    }
+
     // „Haria" findet „Haría": Akzente weg, Satzzeichen zu Leerzeichen, klein.
     private static string Normal(string text)
     {

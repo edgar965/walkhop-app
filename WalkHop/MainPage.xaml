@@ -9,7 +9,14 @@
 
     <Grid RowDefinitions="Auto,*" SafeAreaEdges="None" BackgroundColor="{DynamicResource KopfGrund}">
     <loc:Kopfleiste x:Name="Kopf" Titel="{loc:Translate nav_navigation}" />
-    <Grid Grid.Row="1">
+    <!-- SafeAreaEdges ohne oben: Den Abstand zur Statusleiste hält schon die Kopfleiste; sonst steht nach einem
+         Seitenwechsel ein zweiter, leerer Streifen darunter (Android, 30.12.2026). -->
+    <Grid x:Name="Inhalt" Grid.Row="1" SafeAreaEdges="Container,None,Container,Container">
+        <!-- Den Abstand zu den Systemleisten hält allein dieses Grid. MAUI gibt ihn beim Drehen sonst auch den
+             Layouts darin: Der Griff der Schublade rutschte 24 dp tiefer unter den Systembalken (Android, 30.12.2026). -->
+        <Grid.Resources>
+            <Style TargetType="Layout" ApplyToDerivedTypes="True"><Setter Property="SafeAreaEdges" Value="None" /></Style>
+        </Grid.Resources>
         <!-- Native OSM-Karte (Mapsui) -->
         <mapsui:MapControl x:Name="MapCtrl" />
 
@@ -117,15 +124,6 @@
                 VerticalOptions="Start" Margin="0,92,0,0" BackgroundColor="#475569" TextColor="White"
                 CornerRadius="20" Padding="14,4" FontSize="13" />
 
-        <!-- Routenplan-Chip (mehrere Wegpunkte) -->
-        <HorizontalStackLayout x:Name="PlanChip" IsVisible="False" HorizontalOptions="Center" VerticalOptions="Start"
-                               Margin="0,52,0,0" Spacing="6">
-            <Button x:Name="PlanLos" Clicked="OnPlanNavigieren" BackgroundColor="#0d9488" TextColor="White"
-                    CornerRadius="20" Padding="14,4" FontSize="13" />
-            <Button Text="✕" Clicked="OnPlanLeeren" BackgroundColor="#e2231a" TextColor="White"
-                    CornerRadius="20" Padding="12,4" FontSize="13" />
-        </HorizontalStackLayout>
-
         <!-- Navi-Panel unten (maps.me-Stil): Griff zeigt Distanz zum Ziel · Restzeit · Ankunft;
              aufklappbar mit Routendetails, Höhenprofil und „Navigation beenden". -->
         <Border x:Name="NaviPanel" AutomationId="navi_panel" IsVisible="False" HorizontalOptions="Fill" VerticalOptions="End"
@@ -138,7 +136,7 @@
                         <TapGestureRecognizer Tapped="OnNaviPanel" />
                         <PanGestureRecognizer PanUpdated="OnNaviPanelPan" />
                     </Grid.GestureRecognizers>
-                    <BoxView WidthRequest="44" HeightRequest="5" CornerRadius="3" Color="#cbd5e1" HorizontalOptions="Center" />
+                    <BoxView WidthRequest="44" HeightRequest="5" CornerRadius="3" Color="#cbd5e1" BackgroundColor="Transparent" HorizontalOptions="Center" />
                 </Grid>
 
                 <ScrollView Grid.Row="1">

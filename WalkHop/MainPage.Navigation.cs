@@ -35,7 +35,7 @@ public partial class MainPage
         catch (Exception ex) { Debug.WriteLine(ex); }
         var punkte = erg != null && erg.Punkte.Count >= 2 ? erg.Punkte : tour.Route;
         var man = erg?.Manoever ?? new List<Manoever>();
-        _istTour = true; _tourOriginal = punkte; _navZiel = punkte[^1];
+        _istTour = true; _tourOriginal = _tourGanz = punkte; _navZiel = punkte[^1]; _anfrageStart = null;
         double dauer = erg != null && erg.Minuten > 0 ? erg.Minuten : tour.DauerMin;
         _navMinuten = dauer;
         var ank = DateTime.Now.AddMinutes(dauer).ToString("HH:mm");
@@ -45,7 +45,9 @@ public partial class MainPage
         NaviAktivieren();   // aus dem Tour-Dialog gestartet → sofort aktiv (keine Vorschau mit „Start")
     }
 
-    private async Task RouteZu(double zielLat, double zielLon, string? zielName = null)
+    /// <summary>Plant die Route und zeigt sie als Vorschau; false = keine neue Route, die alte Anzeige bleibt.
+    /// <paramref name="folge"/>: von der App selbst ausgelöst → zählt nicht als neue Route.</summary>
+    private async Task<bool> RouteZu(double zielLat, double zielLon, string? zielName = null, bool folge = false)
     {
         var start = _startUeberschreibung ?? _letzteGeo;
         if (start == null)   // kurz auf den ersten GPS-Fix warten (Race beim Seitenwechsel/Kaltstart)
@@ -78,10 +80,11 @@ public partial class MainPage
                 Einst.VermeideAutobahn, Einst.VermeideUnbefestigt, Einst.VermeideSchlechteOberflaeche,
                 Einst.OffroadProzent);
             var (haupt, alternativen) = await RouteService.RouteVollAsync(start.Value.lat, start.Value.lon,
-                zielLat, zielLon, Einst.Profil, opt, Einst.NaviLocale, 2);
-            if (haupt == null || haupt.Punkte.Count < 2) { Status(L.T("st_keine_route"), autoAus: true); return; }
+                zielLat, zielLon, Einst.Profil, opt, Einst.NaviLocale, 2, folge);
+            if (haupt == null || haupt.Punkte.Count < 2) { Status(L.T("st_keine_route"), autoAus: true); return false; }
             _startUeberschreibung = null;
-            _istTour = false; _tourOriginal = null; _navZiel = (zielLat, zielLon);
+            _istTour = false; _tourOriginal = _tourGanz = null; _navZiel = (zielLat, zielLon);
+            _anfrageStart = start;
             _navStartGeo = gpsStart ? start : null;   // Basis für die Vorschau-Neuberechnung bei GPS-Korrektur
             _alternativen = new();          // Vorschläge ersetzen die früheren (grauen) Alternativen
             _vorschlaege = VorschlaegeAusRoute(haupt, alternativen);
@@ -90,9 +93,11 @@ public partial class MainPage
             Status(null);
             _ = ZielMerkenMitName(zielLat, zielLon, zielName);   // Name ggf. per Reverse-Geocoding (Hintergrund)
             _ = Auth.AktualisiereAsync();   // Tageszähler im Konto aktualisieren
+            return true;
         }
         catch (PaywallException) { await Paywall(); }
         catch (Exception ex) { Debug.WriteLine(ex); Status(L.T("st_routing_nicht_erreichbar"), autoAus: true); }
+        return false;
     }
 
     private async Task Paywall(string? text = null)
@@ -115,7 +120,13 @@ public partial class MainPage
         // (imLauf) darf NICHT in die Vorschau zurückwerfen – sonst poppt der „Start"-Knopf auf, die
         // Turn-by-Turn-Führung stoppt und es wird nicht mehr automatisch neu geroutet. Dann bleibt
         // _navAktiv==true und die Route wird nur ausgetauscht (mit frischer Reroute-Schonfrist).
-        if (!imLauf) _navAktiv = false;
+        if (!imLauf)
+        {
+            _navAktiv = false;
+            // Der Pfeil der bisherigen Navigation muss mit weg: In der Vorschau zeichnet ihn beim Zoomen
+            // niemand mehr nach, er bliebe in alter Größe liegen und wüchse mit der Karte (30.12.2026).
+            RichtungAus();
+        }
         else _navStartMs = Environment.TickCount64;
         // vorschlagModus: mehrere farbige Varianten zeichnen (gewählte hervorgehoben). Jeder ANDERE Flow
         // (Tour, Plan, Umkehr, Reroute …) verwirft alte Vorschläge und zeichnet die eine Route normal.
@@ -123,6 +134,7 @@ public partial class MainPage
         else { VorschlaegeVerwerfen(); ZeichneRoute(punkte, fitKamera); }
         _navPunkte = punkte;
         _navKum = NavGeo.Kumulativ(punkte);
+        AnmarschBeginnen(punkte);
         _navManoever = manoever;
         _navManoeverBegin = manoever.Select(m => m.BeginIndex).ToArray();   // 1× vorberechnet für NaviLogik.NaechstesManoever
         _navGesamt = _navKum[^1];
@@ -131,6 +143,7 @@ public partial class MainPage
         _vorabGesprochen = -1;
         _tonManoever = -1;
         _navIdx = 0;
+        _weg.Neu();
         _zielAngesagt = false;
         _pfeilEntlangGezeichnet = -1;   // neue Route-Geometrie → Richtungspfeil beim nächsten Fix neu bauen (nicht am alten Verlauf hängen)
         NaviPanel.IsVisible = true;
@@ -162,6 +175,9 @@ public partial class MainPage
         StopBtnPeek.IsVisible = _navAktiv;   // einziger Stop, im immer sichtbaren Peek
         ZurueckBtn.IsVisible = !_navAktiv;   // „Zurück" zur Start-Seite nur in der Vorschau (vor Start / nach Stop)
         AnweisungBox.IsVisible = _navAktiv;
+        // In der Vorschau mittig; unterwegs steht links das grüne Feld, dann rückt „Richtung" neben die Kartenknöpfe.
+        RichtungBtn.HorizontalOptions = _navAktiv ? LayoutOptions.End : LayoutOptions.Center;
+        RichtungBtn.Margin = new Thickness(0, 10, _navAktiv ? 64 : 0, 0);
         TourAktionen.IsVisible = _istTour;   // Tour-Aktionen nur bei aktiver Tour (im Navi-Panel)
         if (_navAktiv) AltChip.IsVisible = false;   // nach Start keine graue Alternativ-Anzeige
     }
@@ -182,6 +198,12 @@ public partial class MainPage
     private void NaviAktivieren()
     {
         if (_navPunkte == null || _navPunkte.Count < 2) return;
+        if (SchonAmZiel())
+        {
+            // Z. B. nach „Richtung" am alten Startpunkt: Sonst wäre die Fahrt im selben Moment zu Ende und die Route weg.
+            Status(L.T("st_schon_am_ziel"), autoAus: true);
+            return;
+        }
         _navAktiv = true;
         Meldung.Notiz("NAV", $"Navigation aktiviert (Start), {_navPunkte.Count} Pkt");
         // Ab Start nur noch die gewählte Route (normal blau) zeigen – die anderen Vorschläge verwerfen.
@@ -204,25 +226,54 @@ public partial class MainPage
     private async void OnVorschauProfil(object? sender, TappedEventArgs e)
     {
         var profil = e.Parameter as string ?? "pedestrian";
-        if (profil == Einst.Profil) return;
+        var vorher = Einst.Profil;
+        if (profil == vorher) return;
         Einst.Profil = profil;
         TabsMarkieren();
         if (_istTour && _tourOriginal != null) await NavStartGetracet(_tourOriginal, NaviInfoLabel.Text, _ankunftText, fit: false);
-        else if (_navZiel is { } z) await RouteZu(z.lat, z.lon);
+        else if (_navZiel is { } z && !await RouteZu(z.lat, z.lon) && Einst.Profil == profil)
+        {
+            Einst.Profil = vorher;   // die alte Route steht noch da → ihr Verkehrsmittel muss markiert bleiben
+            TabsMarkieren();
+        }
+    }
+
+    // Rundwege nicht: Dort steht man am Start immer auch am Ziel.
+    private bool SchonAmZiel()
+    {
+        if (_letzteGeo is not { } geo || _navPunkte == null || _navKum == null) return false;
+        if (NaviLogik.IstRundweg(_navPunkte, _navGesamt)) return false;
+        var (_, entlang, abstand) = NavGeo.Projektion(geo.lat, geo.lon, _navPunkte, _navKum);
+        return AmZiel(geo.lat, geo.lon, NaviLogik.Reststrecke(_navGesamt, entlang), abstand);
+    }
+
+    private bool AmZiel(double lat, double lon, double rest, double abstand)
+    {
+        double direkt = _navZiel is { } nz ? NavGeo.Haversine(lat, lon, nz.lat, nz.lon) : double.MaxValue;
+        return NaviLogik.ZielErreicht(rest, abstand, direkt, ZielRadiusMeter, RerouteSchwelleMeter);
     }
 
     private void AktualisiereNav(double lat, double lon)
     {
         if (!_navAktiv || _navPunkte == null || _navKum == null) return;   // in der Vorschau noch keine Turn-by-Turn-Updates
-        var (idx, entlang, abstand) = NavGeo.Projektion(lat, lon, _navPunkte, _navKum, _navIdx);
+        // Am Start eines Rundwegs liegt auch das Ende: Bis zum Losgehen zählt dort der Anfang.
+        bool rundweg = NaviLogik.IstRundweg(_navPunkte, _navGesamt);
+        bool amStart = rundweg && !_weg.Losgegangen
+            && NavGeo.Haversine(lat, lon, _navPunkte[0].lat, _navPunkte[0].lon) < RerouteSchwelleMeter;
+        var (idx, entlang, abstand) = NavGeo.Projektion(lat, lon, _navPunkte, _navKum, amStart ? 0 : _navIdx);
         _navIdx = idx;   // Fenster-Hinweis für den nächsten Tick (O(1) statt O(n))
+        _weg.Melden(entlang);
         double rest = NaviLogik.Reststrecke(_navGesamt, entlang);
         RichtungPfeilAktualisieren(entlang);   // Richtungspfeil (Routenfarbe) voraus mitführen
 
         // Auto-Reroute bei Abweichung von der Route (>50 m), gedrosselt. Schonfrist nach Start/Reroute
         // (10 s): verhindert den spurious Sofort-Reroute am (Rundtour-)Start, der die volle Tour durch
         // ein Fragment ersetzt + zurück in die „Start"-Vorschau springt, bevor der Nutzer auf der Route ist.
-        if (NaviLogik.IstAbseitsRoute(abstand, RerouteSchwelleMeter) && !_reroutLaeuft
+        // Auf der gepunkteten Strecke bis zum Anfang der Route ist man immer abseits (Anmarsch): Dort nur neu rechnen,
+        // wenn man sich entfernt.
+        bool neuRechnen = _anmarsch.Laeuft ? _anmarsch.Entfernt(abstand) : NaviLogik.IstAbseitsRoute(abstand, RerouteSchwelleMeter);
+        AnmarschZeichnen(lat, lon);
+        if (neuRechnen && !_reroutLaeuft
             && Environment.TickCount64 - _letztRerouteMs > 6000 && Environment.TickCount64 - _navStartMs > 10000)
         {
             _letztRerouteMs = Environment.TickCount64;
@@ -236,7 +287,8 @@ public partial class MainPage
         ZeitLabel.Text = FmtZeit(restMin);
         AnkunftLabel.Text = DateTime.Now.AddMinutes(restMin).ToString("HH:mm");
 
-        if (rest < ZielRadiusMeter)
+        // Ein Rundweg ist erst geschafft, wenn man auch losgegangen ist.
+        if ((_weg.Losgegangen || !rundweg) && AmZiel(lat, lon, rest, abstand))
         {
             // Ziel erreicht: einmal ansagen und die Navigation BEENDEN – sonst bliebe der
             // Turn-by-Turn-/Auto-Reroute-Lauf scharf (jede weitere Bewegung würde eine neue
@@ -308,6 +360,7 @@ public partial class MainPage
     private async Task Reroute(double lat, double lon)
     {
         _reroutLaeuft = true;
+        var fahrt = _navPunkte;   // wird während der Anfrage gestoppt oder neu geplant, gilt die Antwort nicht mehr
         Meldung.Notiz("NAV", $"Reroute start (istTour={_istTour})");
         try
         {
@@ -322,12 +375,12 @@ public partial class MainPage
                 var rest = _tourOriginal.GetRange(ein, _tourOriginal.Count - ein);
                 var r = await RouteService.RouteAsync(lat, lon, _tourOriginal[ein].lat, _tourOriginal[ein].lon,
                     Einst.Profil, opt, Einst.NaviLocale, folge: true);
-                if (_seiteLebt && _navPunkte != null && r != null && r.Punkte.Count >= 2)   // Seite + Sitzung noch aktiv?
+                if (_seiteLebt && _navAktiv && ReferenceEquals(_navPunkte, fahrt) && r != null && r.Punkte.Count >= 2)   // noch dieselbe Fahrt?
                 {
                     var komb = new List<(double lat, double lon)>(r.Punkte);
                     komb.AddRange(rest);
                     // imLauf: Route im Lauf austauschen, OHNE in die „Start"-Vorschau zu fallen (bleibt aktiv).
-                    await NavStartGetracet(komb, "", _ankunftText, fit: false, imLauf: true);
+                    await NavStartGetracet(komb, "", _ankunftText, fit: false, imLauf: true, von: (lat, lon));
                     Status(L.T("st_route_neu"), autoAus: true);
                     if (Einst.Benachrichtigungstoene) NaviNotif.Signalton();   // Hinweis-Ton bei „Route neu"
                 }
@@ -335,9 +388,9 @@ public partial class MainPage
             else if (_navZiel is { } z)
             {
                 var (r, alt) = await RouteService.RouteVollAsync(lat, lon, z.lat, z.lon, Einst.Profil, opt, Einst.NaviLocale, 2, folge: true);
-                if (_seiteLebt && _navPunkte != null && r != null && r.Punkte.Count >= 2)   // Seite + Sitzung noch aktiv?
+                if (_seiteLebt && _navAktiv && ReferenceEquals(_navPunkte, fahrt) && r != null && r.Punkte.Count >= 2)   // noch dieselbe Fahrt?
                 {
-                    _alternativen = alt; _navMinuten = r.Minuten;
+                    _alternativen = alt; _navMinuten = r.Minuten; _anfrageStart = (lat, lon);
                     var ank = DateTime.Now.AddMinutes(r.Minuten).ToString("HH:mm");
                     // imLauf: Route im Lauf austauschen, OHNE in die „Start"-Vorschau zu fallen (bleibt aktiv).
                     NavStart(r.Punkte, r.Manoever, L.T("route_zusammenfassung", FmtKmVon(r.Km), r.Minuten), ank, fitKamera: false, imLauf: true);
@@ -346,7 +399,12 @@ public partial class MainPage
                 }
             }
         }
-        catch (Exception ex) { Debug.WriteLine(ex); Meldung.Fehler("Route neu berechnen", ex); }
+        catch (Exception ex)
+        {
+            Debug.WriteLine(ex);
+            Meldung.Nebenbei("Route neu berechnen", ex);
+            Status(L.T("st_routing_nicht_erreichbar"), autoAus: true);
+        }
         finally { _reroutLaeuft = false; _letztRerouteMs = Environment.TickCount64; }   // auch nach Fehler 6 s Ruhe
     }
 
@@ -354,9 +412,14 @@ public partial class MainPage
     private static string Saubere(string anw) => anw.Replace("Radeln", "Fahren").Replace("radeln", "fahren");
 
     /// <summary>Setzt eine Geometrie als Tour-Route, holt echte Manöver per Trace.
-    /// <paramref name="imLauf"/>: Reroute während aktiver Navigation → aktiv bleiben (keine Vorschau).</summary>
-    private async Task NavStartGetracet(List<(double lat, double lon)> punkte, string info, string ank, bool fit, bool imLauf = false)
+    /// <paramref name="imLauf"/>: Reroute während aktiver Navigation → aktiv bleiben (keine Vorschau).
+    /// <paramref name="von"/>: Standort, von dem aus eine Anfahrt vorangestellt ist (gepunktete Linie bis zu ihrem Anfang).</summary>
+    private async Task NavStartGetracet(List<(double lat, double lon)> punkte, string info, string ank, bool fit, bool imLauf = false,
+        (double lat, double lon)? von = null)
     {
+        // Feste Route (Tour, umgekehrt): Sie beginnt nicht mehr am Standort. Sonst plante die GPS-Korrektur der Vorschau
+        // neu – nach „Richtung" vom Standort zum alten Start, also 0 m (Emulator, 30.12.2026).
+        _navStartGeo = null;
         string costing = Einst.Profil is "auto" or "bicycle" ? Einst.Profil : "pedestrian";
         RouteErgebnis? tr = null;
         try { tr = await RouteService.TraceAsync(punkte, costing, Einst.NaviLocale, folge: true); }   // Folge (Tour zählt schon)
@@ -365,6 +428,7 @@ public partial class MainPage
         var man = tr?.Manoever ?? new List<Manoever>();
         _istTour = true; _tourOriginal = pts; _navZiel = pts[^1]; _alternativen.Clear();
         _navMinuten = tr?.Minuten ?? _navMinuten;
+        _anfrageStart = von;
         NavStart(pts, man, info, ank, fit, imLauf);
     }
 
@@ -373,7 +437,7 @@ public partial class MainPage
         try
         {
             var profil = await HoeheService.ProfilAsync(pts);
-            if (!_seiteLebt || _navPunkte == null) return;   // Seite verlassen / Navigation zwischenzeitlich beendet
+            if (!_seiteLebt || !ReferenceEquals(_navPunkte, pts)) return;   // Seite verlassen, beendet oder andere Route gewählt
             _hoehe.Daten = profil;
             HoeheView.Invalidate();
             if (profil.Count > 1)
@@ -407,6 +471,14 @@ public partial class MainPage
             NaviPanel.HeightRequest = _sheetHoehe;
             if (!_sheetOffen) NaviPanel.TranslationY = _sheetHoehe - SheetPeek;   // eingeklappt halten
         }
+    }
+
+    /// <summary>Beim ersten Öffnen ist die Seite noch nicht vermessen: Die Schublade bliebe offen stehen, und die
+    /// Karte könnte nicht auf die Route zoomen (Tourstart im Flugmodus, Emulator, 30.12.2026). Höchstens 2 s.</summary>
+    private async Task GroesseAbwarten()
+    {
+        for (int i = 0; i < 40 && (_sheetHoehe <= 0 || MapCtrl.Map?.Navigator.Viewport.Width is not > 0); i++)
+            await Task.Delay(50);
     }
 
     private void SheetSetzen(bool offen, bool animiert = true)
@@ -511,6 +583,7 @@ public partial class MainPage
         _navAktiv = false;
         _routeLayer.Features = new List<IFeature>();
         _routeLayer.DataHasChanged();
+        AnmarschEnde();
         RichtungAus();   // Richtungspfeil entfernen
         AnweisungBox.IsVisible = false;
         RichtungBtn.IsVisible = false;   // ohne Route kein Richtungs-Umkehr-Knopf
@@ -544,6 +617,7 @@ public partial class MainPage
         Meldung.Notiz("NAV", $"Navigationsrichtung umkehren ({_navPunkte.Count} Pkt, warAktiv={_navAktiv})");
         var umgekehrt = new List<(double lat, double lon)>(_navPunkte);
         umgekehrt.Reverse();
+        _tourGanz = _tourGanz == null ? umgekehrt : Enumerable.Reverse(_tourGanz).ToList();
         // Landet bewusst in der VORSCHAU (Start-Knopf): die umgekehrte Route wird neu getracet (korrekte
         // Rückwärts-Manöver) und kann dann in der Gegenrichtung gestartet werden – für Ziel-Routen wie Touren.
         await NavStartGetracet(umgekehrt, L.T("mp_route_umgekehrt"), _ankunftText, fit: true);
@@ -553,54 +627,9 @@ public partial class MainPage
     // Tour-Anfahrt: zum Startpunkt der Tour …
     private async void OnZumStart(object? sender, EventArgs e)
     {
-        var tour = _tourOriginal ?? _navPunkte;
+        var tour = _tourGanz ?? _navPunkte;
         if (tour == null || tour.Count == 0) return;
         await AnfahrtUndTour(tour[0].lat, tour[0].lon, new List<(double lat, double lon)>(tour));
-    }
-
-    // ---- Routenplan (mehrere Wegpunkte) ------------------------------------
-    private void PlanAnzeigen()
-    {
-        if (_plan.Count > 0) { PlanChip.IsVisible = true; PlanLos.Text = L.T("plan_los", _plan.Count); }
-        else PlanChip.IsVisible = false;
-    }
-
-    private void OnPlanLeeren(object? sender, EventArgs e) { _plan.Clear(); PlanAnzeigen(); }
-
-    private async void OnPlanNavigieren(object? sender, EventArgs e)
-    {
-        if (_letzteGeo == null || _plan.Count == 0) return;
-        Status(L.T("st_plan_berechnet"));
-        try
-        {
-            // Von der Position über alle Wegpunkte routen (segmentweise verkettet).
-            var stationen = new List<(double lat, double lon)> { _letzteGeo.Value };
-            stationen.AddRange(_plan);
-            var opt = RouteService.CostingOptionen(Einst.Profil, Einst.Wegtyp,
-                Einst.VermeideAutobahn, Einst.VermeideUnbefestigt, Einst.VermeideSchlechteOberflaeche,
-                Einst.OffroadProzent);
-            var alle = new List<(double lat, double lon)>();
-            var manAll = new List<Manoever>();
-            double kmSum = 0, minSum = 0;
-            for (int i = 0; i < stationen.Count - 1; i++)
-            {
-                var r = await RouteService.RouteAsync(stationen[i].lat, stationen[i].lon,
-                    stationen[i + 1].lat, stationen[i + 1].lon, Einst.Profil, opt, Einst.NaviLocale, folge: i > 0);
-                if (r == null || r.Punkte.Count < 2) continue;
-                int off = alle.Count;
-                foreach (var m in r.Manoever)
-                    manAll.Add(m with { BeginIndex = m.BeginIndex + off });
-                alle.AddRange(r.Punkte);
-                kmSum += r.Km; minSum += r.Minuten;
-            }
-            if (alle.Count < 2) { Status(L.T("st_kein_plan"), autoAus: true); return; }
-            _istTour = false; _tourOriginal = null; _navZiel = alle[^1]; _alternativen.Clear(); _navMinuten = minSum;
-            var ank = DateTime.Now.AddMinutes(minSum).ToString("HH:mm");
-            NavStart(alle, manAll, L.T("route_zusammenfassung", FmtKmVon(kmSum), minSum), ank);
-            _plan.Clear(); PlanAnzeigen();
-            Status(null);
-        }
-        catch (Exception ex) { Debug.WriteLine(ex); Status(L.T("st_plan_nicht_erreichbar"), autoAus: true); }
     }
 
     // ---- Letzte Ziele (lokal, ohne Login) ----------------------------------
@@ -664,13 +693,14 @@ public partial class MainPage
             var opt = RouteService.CostingOptionen(Einst.Profil, Einst.Wegtyp,
                 Einst.VermeideAutobahn, Einst.VermeideUnbefestigt, Einst.VermeideSchlechteOberflaeche,
                 Einst.OffroadProzent);
-            var r = await RouteService.RouteAsync(_letzteGeo.Value.lat, _letzteGeo.Value.lon, zlat, zlon,
+            var von = _letzteGeo.Value;
+            var r = await RouteService.RouteAsync(von.lat, von.lon, zlat, zlon,
                 Einst.Profil, opt, Einst.NaviLocale, folge: true);
             if (r == null || r.Punkte.Count < 2) { Status(L.T("st_keine_anfahrt"), autoAus: true); return; }
             var komb = new List<(double lat, double lon)>(r.Punkte);
             komb.AddRange(rest);
             var ank = DateTime.Now.AddMinutes(r.Minuten).ToString("HH:mm");
-            await NavStartGetracet(komb, L.T("mp_anfahrt_tour"), ank, fit: true);   // echte Manöver der ganzen Strecke
+            await NavStartGetracet(komb, L.T("mp_anfahrt_tour"), ank, fit: true, von: von);   // echte Manöver der ganzen Strecke
             Status(null);
         }
         catch (Exception ex) { Debug.WriteLine(ex); Status(L.T("st_anfahrt_nicht_erreichbar"), autoAus: true); }

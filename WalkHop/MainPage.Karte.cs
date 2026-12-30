@@ -25,7 +25,7 @@ public partial class MainPage
         if (_tourenGezeichnet) return;
         _tourenGezeichnet = true;
         try { _touren = await TourService.LadeTourenAsync(); }
-        catch (Exception ex) { Debug.WriteLine(ex); Meldung.Fehler("Touren laden", ex); _tourenGezeichnet = false; return; }
+        catch (Exception ex) { Debug.WriteLine(ex); Meldung.Nebenbei("Touren laden", ex); _tourenGezeichnet = false; return; }
         var features = await Task.Run(() => BaueTourFeatures(_touren));
         _tourLayer.Features = features;
         _tourLayer.DataHasChanged();
@@ -87,8 +87,8 @@ public partial class MainPage
     // Kontextmenü „Was möchtest du tun?" – per kurzem Tipp (Map.Info) UND per Langdruck (Android) aufrufbar.
     private async Task KontextmenueZeigen(double lat, double lon)
     {
-        string hierhin = L.T("ktx_hierhin"), vonHier = L.T("ktx_von_hier"), zumPlan = L.T("ktx_zum_plan");
-        var optionen = new List<string> { hierhin, vonHier, zumPlan };
+        string hierhin = L.T("ktx_hierhin"), vonHier = L.T("ktx_von_hier");
+        var optionen = new List<string> { hierhin, vonHier };
         optionen.Add(Standort.EntfernungZeile(lat, lon, _letzteGeo));   // Info-Zeile vor „Abbrechen"
         // „Bereich offline laden" ist in Einstellungen → Karte umgezogen (dort als „Umgebung offline laden").
         string wahl = await DisplayActionSheetAsync(null, L.T("abbrechen"), null, optionen.ToArray());
@@ -109,7 +109,6 @@ public partial class MainPage
                 Status(L.T("st_start_gesetzt"), autoAus: true);
             }
         }
-        else if (wahl == zumPlan) { _plan.Add((lat, lon)); PlanAnzeigen(); }
     }
 
     private void ZeichneRoute(List<(double lat, double lon)> pts, bool fitKamera = true)
@@ -257,6 +256,7 @@ public partial class MainPage
         {
             _vektorenVerborgen = true;
             _routeLayer.Enabled = false;
+            _anmarschLayer.Enabled = false;
             _richtungLayer.Enabled = false;
             _tourLayer.Enabled = false;
             _breadcrumbLayer.Enabled = false;
@@ -276,6 +276,7 @@ public partial class MainPage
     {
         _vektorenVerborgen = false;
         _routeLayer.Enabled = true;
+        _anmarschLayer.Enabled = true;
         _richtungLayer.Enabled = true;
         _tourLayer.Enabled = true;
         _breadcrumbLayer.Enabled = true;
@@ -318,7 +319,7 @@ public partial class MainPage
         if (_letztePos != null)
         {
             _map.Navigator.CenterOnAndZoomTo(_letztePos, Aufloesung(ZentrierZoom));
-            _map.Navigator.RotateTo(_fahrtrichtung ? -_heading : 0);
+            _map.Navigator.RotateTo(_fahrtrichtung ? -(_kompassHatWert ? _heading : _gpsKurs) : 0);
         }
         else
         {
@@ -386,14 +387,11 @@ public partial class MainPage
         if (ziele.Count > 0)
         {
             string suchen = L.T("poi_nach_name");
-            var optionen = ziele.Select(z => "📍 " + z.name).Append(suchen).ToArray();
-            string wahl = await DisplayActionSheetAsync(L.T("poi_wohin"), L.T("abbrechen"), null, optionen);
+            var texte = AuswahlTexte(ziele.Select(z => ("📍 " + z.name, z.lat, z.lon)));
+            string wahl = await DisplayActionSheetAsync(L.T("poi_wohin"), L.T("abbrechen"), null, texte.Append(suchen).ToArray());
             if (string.IsNullOrEmpty(wahl) || wahl == L.T("abbrechen")) return;
-            if (wahl != suchen)
-            {
-                var z = ziele.FirstOrDefault(x => "📍 " + x.name == wahl);
-                if (z.name != null) { await RouteZu(z.lat, z.lon, z.name); return; }
-            }
+            int nr = Array.IndexOf(texte, wahl);
+            if (nr >= 0) { await RouteZu(ziele[nr].lat, ziele[nr].lon, ziele[nr].name); return; }
         }
         string q = await DisplayPromptAsync(L.T("poi_orte_suchen_titel"), L.T("poi_orte_suchen_msg"), L.T("poi_suchen_btn"), L.T("abbrechen"), L.T("poi_placeholder"));
         if (string.IsNullOrWhiteSpace(q)) return;
@@ -407,10 +405,11 @@ public partial class MainPage
             var treffer = await PoiService.SucheAsync(w, s, o, n, q);
             if (treffer.Count == 0) { Status(L.T("st_nichts_gefunden"), autoAus: true); return; }
             Status(null);
-            var namen = treffer.Take(10).Select(t => t.Name).ToArray();
+            var namen = AuswahlTexte(treffer.Take(10).Select(t => (t.Name, t.Lat, t.Lon)));
             string wahl = await DisplayActionSheetAsync(L.T("poi_treffer", treffer.Count), L.T("abbrechen"), null, namen);
-            var p = treffer.FirstOrDefault(t => t.Name == wahl);
-            if (p == null) return;
+            int nr = Array.IndexOf(namen, wahl);
+            if (nr < 0) return;
+            var p = treffer[nr];
             var (px, py) = ZuMercator(p.Lat, p.Lon);
             _folgen = false;
             _map.Navigator.CenterOnAndZoomTo(new MPoint(px, py), Aufloesung(ZentrierZoom));
@@ -425,6 +424,15 @@ public partial class MainPage
         catch (Exception ex) { Debug.WriteLine(ex); Status(L.T("st_suche_fehlgeschlagen"), autoAus: true); }
     }
 
+    // Entfernung gleichnamiger Einträge vom Standort, ohne GPS von der Kartenmitte.
+    private string[] AuswahlTexte(IEnumerable<(string name, double lat, double lon)> orte)
+    {
+        var (mLon, mLat) = ZuGeo(_map.Navigator.Viewport.CenterX, _map.Navigator.Viewport.CenterY);
+        var (lat, lon) = _letzteGeo is { } geo ? (geo.lat, geo.lon) : (mLat, mLon);
+        return Auswahlliste.Eindeutig(orte.Select(o => (o.name, NavGeo.Haversine(lat, lon, o.lat, o.lon))).ToList(),
+            Einst.Einheiten == "imperial");
+    }
+
     private void OnVollbild(object? sender, EventArgs e)
     {
         _vollbild = !_vollbild;
@@ -434,6 +442,7 @@ public partial class MainPage
         // Vollbild blendet die Kopfleiste + Overlays aus, damit mehr Karte
         // sichtbar ist. Die rechte Steuerleiste bleibt, damit man Vollbild wieder verlassen kann.
         Kopf.IsVisible = !_vollbild;
+        Statusleiste.ObenFrei(Inhalt, _vollbild);
         bool routeDa = _navPunkte != null;             // Route vorhanden (Vorschau ODER Lauf)
         NaviPanel.IsVisible = !_vollbild && routeDa;
         // Die Abbiege-Box gehört nur in die AKTIVE Navigation, nicht in die Vorschau.
@@ -467,7 +476,7 @@ public partial class MainPage
                 Einst.OfflineAnzahl++;        // erfolgreich geladenen Bereich aufs Kontingent anrechnen
                 OfflineManager.AusschnittEintragen(bereich, von, bis, OfflineMaxKacheln, n);
             }
-            Status(L.T("st_offline_gespeichert", n), autoAus: true);
+            Status(n > 0 ? L.T("st_offline_gespeichert", n) : L.T("offline_nichts_geladen"), autoAus: true);
         }
         catch (Exception ex) { Debug.WriteLine(ex); Status(L.T("st_offline_fehler"), autoAus: true); }
     }

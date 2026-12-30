@@ -340,19 +340,28 @@ public partial class EinstellungenPage : ContentPage
 
     private void OnDrehung(object? sender, ToggledEventArgs e) { if (!_laedt) Einst.ManuelleDrehung = e.Value; }
 
-    private void CacheGroesseAnzeigen()
+    private int _cacheZaehlung;
+
+    // Gezählt wird im Hintergrund: Die größte Region hat mit Stufe 15 73.289 Kacheln, also ebenso viele Dateien.
+    private async void CacheGroesseAnzeigen()
     {
+        PaketeAnzeigen();   // gespeicherte Offline-Pakete mit aktualisieren
+        int nr = ++_cacheZaehlung;
+        string text;
         try
         {
-            long bytes = 0; int dateien = 0;
-            if (Directory.Exists(OfflineKarte.CacheDir))
-                foreach (var f in Directory.EnumerateFiles(OfflineKarte.CacheDir, "*", SearchOption.AllDirectories))
-                { bytes += new FileInfo(f).Length; dateien++; }
-            CacheLabel.Text = dateien == 0 ? L.T("cache_leer")
-                : L.T("cache_info", dateien, bytes / 1024.0 / 1024.0);
+            var (dateien, bytes) = await Task.Run(() =>
+            {
+                long b = 0; int n = 0;
+                if (Directory.Exists(OfflineKarte.CacheDir))
+                    foreach (var f in Directory.EnumerateFiles(OfflineKarte.CacheDir, "*", SearchOption.AllDirectories))
+                    { b += new FileInfo(f).Length; n++; }
+                return (n, b);
+            });
+            text = dateien == 0 ? L.T("cache_leer") : L.T("cache_info", dateien, bytes / 1024.0 / 1024.0);
         }
-        catch (Exception ex) { Debug.WriteLine(ex); CacheLabel.Text = L.T("cache_strich"); }
-        PaketeAnzeigen();   // gespeicherte Offline-Pakete mit aktualisieren
+        catch (Exception ex) { Debug.WriteLine(ex); text = L.T("cache_strich"); }
+        if (nr == _cacheZaehlung && !_laedtOffline) CacheLabel.Text = text;   // überholte Zählung nicht mehr zeigen
     }
 
     // Lädt die Kacheln rund um den aktuellen Standort (~3 km) offline vor. In den Einstellungen
@@ -371,8 +380,8 @@ public partial class EinstellungenPage : ContentPage
         Location? loc = null;
         try
         {
-            loc = await Geolocation.GetLastKnownLocationAsync()
-                  ?? await Geolocation.GetLocationAsync(new GeolocationRequest(GeolocationAccuracy.Medium, TimeSpan.FromSeconds(8)));
+            loc = await Ortung.LetzterAsync()
+                  ?? await Ortung.HolenAsync(TimeSpan.FromSeconds(8));
         }
         catch (Exception ex) { Debug.WriteLine(ex); }
         if (loc == null)
@@ -397,7 +406,7 @@ public partial class EinstellungenPage : ContentPage
                 Einst.OfflineAnzahl++;
                 OfflineManager.AusschnittEintragen(bereich, 13, 15, 400, n);
             }
-            await DisplayAlertAsync(L.T("offline_titel"), L.T("offline_gespeichert", n), L.T("ok"));
+            await DisplayAlertAsync(L.T("offline_titel"), n > 0 ? L.T("offline_gespeichert", n) : L.T("offline_nichts_geladen"), L.T("ok"));
         }
         catch (Exception ex) { Debug.WriteLine(ex); await DisplayAlertAsync(L.T("offline_laden_titel"), L.T("offline_fehler"), L.T("ok")); }
         finally
@@ -423,9 +432,9 @@ public partial class EinstellungenPage : ContentPage
         try
         {
             // Berechtigung AKTIV anfordern (nicht still verschlucken): erst prüfen, bei Bedarf anfragen.
-            var status = await Permissions.CheckStatusAsync<Permissions.LocationWhenInUse>();
+            var status = await Ortung.ErlaubnisAsync();
             if (status != PermissionStatus.Granted)
-                status = await Permissions.RequestAsync<Permissions.LocationWhenInUse>();
+                status = await Ortung.AnfragenAsync();
             if (status != PermissionStatus.Granted)
             {
                 await DisplayAlertAsync(L.T("standardpunkt_titel"), L.T("standort_keine_berechtigung"), L.T("ok"));
@@ -434,8 +443,8 @@ public partial class EinstellungenPage : ContentPage
 
             // Erst die zuletzt bekannte Position (sofort), sonst frischen Fix anfordern. Medium ist
             // Netzwerk-/Fused-fähig (NICHT nur GPS) + längeres Timeout → liefert auch drinnen einen Wert.
-            var loc = await Geolocation.GetLastKnownLocationAsync()
-                      ?? await Geolocation.GetLocationAsync(new GeolocationRequest(GeolocationAccuracy.Medium, TimeSpan.FromSeconds(20)));
+            var loc = await Ortung.LetzterAsync()
+                      ?? await Ortung.HolenAsync(TimeSpan.FromSeconds(20));
             if (loc != null)
             {
                 Einst.StandardLat = loc.Latitude;

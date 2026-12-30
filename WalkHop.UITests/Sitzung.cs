@@ -34,11 +34,11 @@ public class Sitzung
         var url = new Uri(Environment.GetEnvironmentVariable("APPIUM_URL") ?? "http://127.0.0.1:4723/");
         Driver = new AndroidDriver(url, o, TimeSpan.FromSeconds(300));
         Driver.Manage().Timeouts().ImplicitWait = TimeSpan.FromSeconds(3);
-        // Warm-up: warten, bis die Shell-UI bereit ist (Hamburger da), sonst rasen die ersten Tests los.
+        // Warm-up: warten, bis die Shell-UI bereit ist (Menüknopf da), sonst rasen die ersten Tests los.
         var ende = DateTime.UtcNow.AddSeconds(40);
         while (DateTime.UtcNow < ende)
         {
-            try { if (Driver.FindElements(MobileBy.AccessibilityId("Open navigation drawer")).Count > 0) break; }
+            try { if (Driver.FindElements(MobileBy.Id($"{Paket}:id/kopf_menue")).Count > 0) break; }
             catch { }
             Thread.Sleep(700);
         }

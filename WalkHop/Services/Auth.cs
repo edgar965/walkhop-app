@@ -80,7 +80,7 @@ public static class Auth
                 new StringContent("{}", Encoding.UTF8, "application/json"));
             if (resp.IsSuccessStatusCode) await StatusUebernehmen(await resp.Content.ReadAsStringAsync());
         }
-        catch (Exception ex) { Debug.WriteLine(ex); Meldung.Fehler("Geräte-Konto anlegen", ex); }
+        catch (Exception ex) { Debug.WriteLine(ex); Meldung.Nebenbei("Geräte-Konto anlegen", ex); }
     }
 
     public static async Task AktualisiereAsync()

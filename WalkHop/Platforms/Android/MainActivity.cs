@@ -29,6 +29,12 @@ public class MainActivity : MauiAppCompatActivity
         DeepLinkVerarbeiten(intent);
     }
 
+    public override bool DispatchTouchEvent(Android.Views.MotionEvent? e)
+    {
+        Beruehrung.Mitschreiben(e, Window?.DecorView);   // vorher: Die Zeile soll auch stehen, wenn der Tipp die App aufhängt
+        return base.DispatchTouchEvent(e);
+    }
+
     // Liest die Deep-Link-URL aus dem VIEW-Intent und reicht sie an den gemeinsamen Handler weiter.
     private static void DeepLinkVerarbeiten(Intent? intent)
     {

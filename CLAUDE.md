@@ -53,12 +53,17 @@ dotnet test WalkHop.Tests/WalkHop.Tests.csproj [--filter "FullyQualifiedName~Geo
 - **Live-Gruppe:** `GruppeLive` (statisch) hält Code und Namen (`Einst.GruppenCode`), fragt die Mitglieder ab und sendet
   die eigene Position gedrosselt. Bedienung unter Einstellungen → „Gruppe“. Deep-Link `walkhop://g/<code>` →
   `DeepLink.cs`. (`MainPage.Gruppe.cs` fragt noch selbst ab.)
+- **Standort, Standort-Erlaubnis und Kompass nur über `Services/Ortung.cs`,** nie über MAUIs `Geolocation`, `Compass` oder
+  `Permissions.LocationWhenInUse`: Auf iOS blockieren die den Hauptfaden, dann beendet iOS die App. CoreLocation läuft
+  dort nur auf `Platforms/iOS/StandortFaden.cs`.
 - **iOS-Hintergrund-GPS:** MAUI setzt `AllowsBackgroundLocationUpdates` nicht. Darum `UIBackgroundModes=location` und
   ein eigener `CLLocationManager` (`Platforms/iOS/HintergrundStandort.cs`), gestartet über `DauerGps` — sonst bricht die
   Navigation im Hintergrund ab.
 - Texte: `Lokalisierung/Texte.cs` (de/en), im XAML `{loc:Translate key}`, im Code `L.T("key", …)`.
 - `Einst.cs` speichert die Einstellungen. `Protokoll.cs` schreibt ein Diagnoseprotokoll, fängt unbehandelte Fehler und
   schickt sie an den Server (`/opt/walkhop/logs/applogs/`).
+- `HaengerWache.cs` meldet Hänger ab 3 s sofort (`[STILLSTAND]`), `Bedienung.cs` schreibt Seiten und Berührungen mit
+  (`[BEDIENUNG]`): nur Kennungen und Knopftexte, nie Eingaben oder Gruppen-Codes.
 
 ## Fallen
 - **`WalkHop.Tests.csproj` bindet Service-Dateien einzeln ein** (`<Compile Include="..\WalkHop\Services\X.cs" />`). Einen

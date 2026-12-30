@@ -55,7 +55,7 @@ public partial class UebersichtPage : ContentPage
     private string _suche = "";
     private bool _umkreis, _fotoAn, _geladen, _nurBahnhof;
     private (double lat, double lon)? _zentrum;
-    private int _radiusKm = 20;
+    private int _radiusKm = 15;   // muss in RadiusPresets stehen, sonst ist kein Knopf markiert
     private Kartenmodus _modus = Kartenmodus.Wandern;
     private TourInfo? _gewaehlt;
 
@@ -94,20 +94,20 @@ public partial class UebersichtPage : ContentPage
         _map.Layers.Add(EuropaKarte.Ebene(_modus));   // grobe Grundkarte, auch ohne Internet
         _basisLayer = new TileLayer(MapQuellen.Quelle(_modus)) { Name = "Basis" };
         _map.Layers.Add(_basisLayer);
-        _kreisLayer = new MemoryLayer("Umkreis");
+        // Überall Style = null: Die Vorgabe von Mapsui malt Flächen deckend weiß (die Umkreis-Suche verdeckte so
+        // die ganze Karte), Linien mit schwarzer Haarlinie und Punkte mit weißem Kreis. Jedes Feature hat eigene Stile.
+        _kreisLayer = new MemoryLayer("Umkreis") { Style = null };
         _map.Layers.Add(_kreisLayer);
-        _tourLayer = new MemoryLayer("Touren");
+        _tourLayer = new MemoryLayer("Touren") { Style = null };
         _map.Layers.Add(_tourLayer);
-        _fotoLayer = new MemoryLayer("Fotos");
+        _fotoLayer = new MemoryLayer("Fotos") { Style = null };
         _map.Layers.Add(_fotoLayer);
-        _markerLayer = new MemoryLayer("Marker");
+        _markerLayer = new MemoryLayer("Marker") { Style = null };
         _map.Layers.Add(_markerLayer);
-        _genLayer = new MemoryLayer("GenWanderungen");   // generierte Rundwanderungen (über den Touren)
+        _genLayer = new MemoryLayer("GenWanderungen") { Style = null };   // generierte Rundwanderungen (über den Touren)
         _map.Layers.Add(_genLayer);
         _gruppeLayer = new MemoryLayer("GruppeLive") { Style = null };   // Live-Marker der Gruppenmitglieder
         _map.Layers.Add(_gruppeLayer);
-        // Style = null: KEIN Layer-Default-Symbol (Mapsui zeichnet sonst einen grau/weißen Kreis
-        // hinter jedes Punkt-Feature). Die Position bekommt ihren Style allein über das Feature.
         _posLayer = new MemoryLayer("Position") { Style = null };   // Live-Standort-Beam ganz oben
         _map.Layers.Add(_posLayer);
         var (bx, by) = SphericalMercator.FromLonLat(13.405, 52.52);
@@ -204,6 +204,7 @@ public partial class UebersichtPage : ContentPage
     // ---- Status ---------------------------------------------------------------
     private void Status(string? text)
     {
+        _statusTimer?.Stop();   // ein alter Timer darf die neue Meldung nicht vorzeitig löschen
         UeStatus.Text = text ?? "";
         UeStatusPille.IsVisible = !string.IsNullOrEmpty(text);
     }

@@ -1,5 +1,4 @@
 using System.Security.Cryptography;
-using System.Text;
 using Microsoft.Maui.Controls;
 using Microsoft.Maui.Dispatching;
 
@@ -14,8 +13,6 @@ public static class GruppeLive
 {
     private const int PollSekunden = 5;     // Mitglieder-Positionen alle 5 s laden
     private const long SendeDrosselMs = 6000;   // eigene Position höchstens alle 6 s senden
-    // Verwechslungsarme Basis (ohne 0/o/1/l) für gut teilbare, schwer ratbare Codes.
-    private const string CodeAbc = "abcdefghijkmnpqrstuvwxyz23456789";
 
     /// <summary>Mitglieder-Positionen frisch gepollt (auf dem UI-Thread).</summary>
     public static event Action<List<GruppenMitglied>>? Mitglieder;
@@ -27,6 +24,9 @@ public static class GruppeLive
 
     public static string Code => Einst.GruppenCode;
     public static bool Aktiv => Code.Length > 0;
+
+    /// <summary>Lesbarer Code für Anzeige und Link; bei Gruppen aus älteren Fassungen der Code selbst.</summary>
+    public static string Titel => GruppenCode.Saeubern(Einst.GruppenTitel) == Code ? Einst.GruppenTitel : Code;
 
     private static string? _fantasieName;
 
@@ -43,25 +43,17 @@ public static class GruppeLive
         return _fantasieName ??= "Wandie" + RandomNumberGenerator.GetInt32(10, 100);
     }
 
-    /// <summary>Neuer zufälliger, schwer ratbarer Gruppen-Code (8 Zeichen).</summary>
-    public static string NeuerCode()
-    {
-        var bytes = RandomNumberGenerator.GetBytes(8);
-        var sb = new StringBuilder(8);
-        foreach (var b in bytes) sb.Append(CodeAbc[b % CodeAbc.Length]);
-        return sb.ToString();
-    }
-
     /// <summary>Teil-Link für WhatsApp & Co. – öffnet die App (Deep-Link) bzw. die Web-Gruppenseite.</summary>
-    public static string TeilenLink(string code) => "https://walkhop.com/g/" + GruppeService.CodeSaeubern(code);
+    public static string TeilenLink() => "https://walkhop.com/g/" + Titel;
 
     /// <summary>Einer Gruppe beitreten (Code säubern, Name merken) und Polling starten.</summary>
     public static void Beitreten(string code, string name)
     {
-        var sauber = GruppeService.CodeSaeubern(code);
+        var sauber = GruppenCode.Saeubern(code);
         if (sauber.Length == 0) return;
         if (!string.IsNullOrWhiteSpace(name)) Einst.GruppenName = name.Trim();
         Einst.GruppenCode = sauber;
+        Einst.GruppenTitel = GruppenCode.Lesbar(code);
         Geaendert?.Invoke();
         Starten();
     }

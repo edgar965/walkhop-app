@@ -26,14 +26,14 @@ public class NaviNeuTests : AppBasis
     }
 }
 
-/// <summary>Offline-Karten: neuer „Region offline speichern"-Knopf + Pakete-Liste im Tab „Karte".</summary>
+/// <summary>Offline-Karten: Knopf „Region laden“ (seit 27.12.2026, vorher „Region offline speichern“) + Pakete-Liste im Tab „Karte".</summary>
 [TestFixture]
 public class EinstOfflineRegionTests : AppBasis
 {
     [OneTimeSetUp]
     public void Auf() { Neustart(); EinstTab("Karte"); }
 
-    [TestCase("Region offline speichern")]
+    [TestCase("Region laden")]
     [TestCase("Meine Offline-Karten")]
     public void Karte_zeigt_Offline_Region(string label)
         => Assert.That(DaText(label), Is.True, $"'{label}' fehlt im Tab Karte");

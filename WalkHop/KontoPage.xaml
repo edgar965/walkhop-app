@@ -9,7 +9,9 @@
              BackgroundColor="#f1f5f9">
     <Grid RowDefinitions="Auto,*" SafeAreaEdges="None">
     <loc:Kopfleiste x:Name="Kopf" Titel="{loc:Translate nav_konto}" />
-    <ScrollView Grid.Row="1">
+    <!-- SafeAreaEdges ohne oben: Den Abstand zur Statusleiste hält schon die Kopfleiste; sonst steht nach einem
+         Seitenwechsel ein zweiter, leerer Streifen darunter (Android, 30.12.2026). -->
+    <ScrollView Grid.Row="1" SafeAreaEdges="Container,None,Container,Container">
         <VerticalStackLayout Padding="16" Spacing="14">
 
             <!-- Status -->
@@ -46,7 +48,7 @@
             <Border StrokeThickness="0" BackgroundColor="White" StrokeShape="RoundRectangle 14" Padding="16">
                 <VerticalStackLayout Spacing="8">
                     <Label Text="{loc:Translate konto_tarife_titel}" FontSize="16" FontAttributes="Bold" TextColor="#0f172a" />
-                    <Label FontSize="13" TextColor="#334155" Text="{loc:Translate konto_tarif_gratis}" />
+                    <Label x:Name="TarifGratis" FontSize="13" TextColor="#334155" />
                     <Label FontSize="13" TextColor="#334155" Text="{loc:Translate konto_tarif_einzel}" />
                     <Label FontSize="13" TextColor="#334155" Text="{loc:Translate konto_tarif_offline}" />
                     <Label FontSize="13" TextColor="#334155" Text="{loc:Translate konto_tarif_premium5}" />

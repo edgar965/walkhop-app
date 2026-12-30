@@ -12,7 +12,11 @@ public partial class Kopfleiste : Grid
         set => SetValue(TitelProperty, value);
     }
 
-    public Kopfleiste() => InitializeComponent();
+    public Kopfleiste()
+    {
+        InitializeComponent();
+        Statusleiste.AbstandHalten(this);
+    }
 
     private void OnMenue(object? sender, EventArgs e) => Shell.Current.FlyoutIsPresented = true;
 }

@@ -27,6 +27,17 @@ public static class NaviLogik
     public static bool IstAbseitsRoute(double abstand, double schwelleMeter)
         => abstand > schwelleMeter;
 
+    /// <summary>Ziel erreicht? Auf der Route zählt die Reststrecke. Wer abseits ist, dessen Projektion fällt oft
+    /// aufs Routenende (Rest 0), obwohl das Ziel noch weit weg ist – dort zählt nur die Luftlinie
+    /// <paramref name="direkt"/>. Gemessen am Emulator, 30.12.2026: 158 m neben der Route beendete die App die
+    /// Fahrt mit „Ziel erreicht“.</summary>
+    public static bool ZielErreicht(double rest, double abstand, double direkt, double radius, double schwelleMeter)
+        => IstAbseitsRoute(abstand, schwelleMeter) ? direkt < radius : rest < radius;
+
+    /// <summary>Endet die Route dort, wo sie beginnt? Am Start eines Rundwegs steht man zugleich am Ziel.</summary>
+    public static bool IstRundweg(List<(double lat, double lon)> pts, double gesamt)
+        => gesamt > 500 && NavGeo.Haversine(pts[0].lat, pts[0].lon, pts[^1].lat, pts[^1].lon) < 100;
+
     /// <summary>Kompasskurs (0–360°, 0 = Norden) vom Standort zum nächsten Routenpunkt
     /// <paramref name="naechsterIdx"/> (Index geklammert).</summary>
     public static double BearingZumNaechsten(double lat, double lon,

@@ -271,6 +271,13 @@ public static class Einst
         set => Preferences.Set("gruppe_code", value);
     }
 
+    /// <summary>Lesbare Fassung des Gruppen-Codes für Anzeige und Link („Arrecife-4k7mq2xp").</summary>
+    public static string GruppenTitel
+    {
+        get => Preferences.Get("gruppe_titel", "");
+        set => Preferences.Set("gruppe_titel", value);
+    }
+
     /// <summary>Anzeigename in der Gruppe (Default: Konto-Name, sonst „Wanderer").</summary>
     public static string GruppenName
     {

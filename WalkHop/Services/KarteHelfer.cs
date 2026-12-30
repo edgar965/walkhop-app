@@ -123,7 +123,7 @@ public static class KarteHelfer
         int andere = 0;
         foreach (var m in mitglieder)
         {
-            if (string.Equals(m.Name, ich, StringComparison.OrdinalIgnoreCase)) continue;   // mich nicht doppelt
+            if (string.Equals(m.Name, ich, StringComparison.OrdinalIgnoreCase) || GruppeService.BinIch(m.Name)) continue;   // mich nicht doppelt
             andere++;
             var (x, y) = SphericalMercator.FromLonLat(m.Lng, m.Lat);
             string farbe = m.AlterS < 90 ? "#f59e0b" : "#94a3b8";   // frisch orange, veraltet grau

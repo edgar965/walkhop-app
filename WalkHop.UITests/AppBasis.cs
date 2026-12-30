@@ -23,7 +23,7 @@ public abstract class AppBasis
         try { Driver.TerminateApp(Paket); } catch { }
         try { Driver.ActivateApp(Paket); } catch { }
         Warte(2500);
-        _seite = "Start";
+        _seite = "Karte";
         _tab = "?";
     }
 
@@ -73,17 +73,11 @@ public abstract class AppBasis
     // ---- Navigation --------------------------------------------------------
     protected void OeffneFlyout()
     {
-        // Hamburger der Shell-NavBar (content-desc), Fallback: erster ImageButton.
-        // Mit Retry – direkt nach App-Start ist die NavBar manchmal noch nicht bereit.
+        // Menüknopf der eigenen Kopfleiste (Kopfleiste.xaml). Mit Retry – direkt nach App-Start ist er manchmal
+        // noch nicht bereit.
         for (int versuch = 0; versuch < 3; versuch++)
         {
-            try { Driver.FindElement(MobileBy.AccessibilityId("Open navigation drawer")).Click(); }
-            catch
-            {
-                var b = Driver.FindElements(
-                    MobileBy.AndroidUIAutomator("new UiSelector().className(\"android.widget.ImageButton\")"));
-                if (b.Count > 0) b[0].Click();
-            }
+            try { Tap(ResId("kopf_menue")); } catch (WebDriverException) { }   // noch nicht da → nächster Versuch
             Warte(900);
             // „Beenden" gibt es NUR im Flyout → verlässlicher Beleg, dass es offen ist.
             if (Da(Text("Beenden"), 1500)) return;
@@ -95,7 +89,10 @@ public abstract class AppBasis
     {
         if (_seite == seite) return;
         OeffneFlyout();
-        TapText(seite);
+        // Der Menüpunkt steht im Baum hinter der Seite; „Karte“ und „Navigation“ heißen auch Tabs der Einstellungen.
+        var punkte = Driver.FindElements(MobileBy.AndroidUIAutomator($"new UiSelector().text(\"{seite}\")"));
+        Assert.That(punkte, Is.Not.Empty, $"Menüpunkt '{seite}' nicht gefunden");
+        punkte[^1].Click();
         Warte(1200);
         _seite = seite;
         _tab = "?";

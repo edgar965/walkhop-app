@@ -24,7 +24,7 @@ public static class Kopffarbe
         set { Preferences.Set("kopffarbe", value); Anwenden(); }
     }
 
-    /// <summary>Setzt Grund, dazu lesbare Schrift und auf iOS die Farbe von Uhrzeit und Akku.</summary>
+    /// <summary>Setzt Grund, dazu lesbare Schrift und die Farbe von Uhrzeit und Akku.</summary>
     public static void Anwenden()
     {
         if (Application.Current is not { } app) return;
@@ -37,6 +37,9 @@ public static class Kopffarbe
         UIKit.UIApplication.SharedApplication.SetStatusBarStyle(
             dunkel ? UIKit.UIStatusBarStyle.LightContent : UIKit.UIStatusBarStyle.DarkContent, false);
 #pragma warning restore CA1422
+#elif ANDROID
+        if (Platform.CurrentActivity?.Window is { } fenster)
+            AndroidX.Core.View.WindowCompat.GetInsetsController(fenster, fenster.DecorView)!.AppearanceLightStatusBars = !dunkel;
 #endif
     }
 }

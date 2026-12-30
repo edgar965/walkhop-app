@@ -19,6 +19,8 @@
     <!-- Meldung ist bewusst MAUI-frei (nur Delegaten) → von den getesteten Services aufrufbar. -->
     <Compile Include="..\WalkHop\Services\Meldung.cs" />
     <Compile Include="..\WalkHop\Services\Postausgang.cs" />
+    <Compile Include="..\WalkHop\Services\Sicherung.cs" />
+    <Compile Include="..\WalkHop\Services\GruppenCode.cs" />
     <Compile Include="..\WalkHop\Services\GpsFilter.cs" />
     <Compile Include="..\WalkHop\Services\Polyline.cs" />
     <Compile Include="..\WalkHop\Services\RouteService.cs" />
@@ -26,6 +28,8 @@
     <Compile Include="..\WalkHop\Services\OfflineOrte.cs" />
     <Compile Include="..\WalkHop\Services\NavGeo.cs" />
     <Compile Include="..\WalkHop\Services\NaviLogik.cs" />
+    <Compile Include="..\WalkHop\Services\TraceTeile.cs" />
+    <Compile Include="..\WalkHop\Services\Wegfortschritt.cs" />
     <Compile Include="..\WalkHop\Services\TourService.cs" />
     <Compile Include="..\WalkHop\Services\PoiService.cs" />
     <Compile Include="..\WalkHop\Services\FotoService.cs" />
@@ -33,6 +37,10 @@
     <Compile Include="..\WalkHop\Services\GeocodeService.cs" />
     <Compile Include="..\WalkHop\Services\TourDetailService.cs" />
     <Compile Include="..\WalkHop\Services\Format.cs" />
+    <Compile Include="..\WalkHop\Services\Auswahlliste.cs" />
+    <Compile Include="..\WalkHop\Services\Anmarsch.cs" />
+    <Compile Include="..\WalkHop\Services\HaengerMesser.cs" />
+    <Compile Include="..\WalkHop\Services\Bedienung.cs" />
     <Compile Include="..\WalkHop\AppConfig.cs" />
   </ItemGroup>
 

@@ -12,7 +12,14 @@
     <!-- Vollflächige Karte; alle Bedienelemente liegen darüber (rechte Leiste + Aufklapp-Fenster). -->
     <Grid RowDefinitions="Auto,*" SafeAreaEdges="None" BackgroundColor="{DynamicResource KopfGrund}">
     <loc:Kopfleiste x:Name="Kopf" Titel="{loc:Translate nav_start}" />
-    <Grid Grid.Row="1">
+    <!-- SafeAreaEdges ohne oben: Den Abstand zur Statusleiste hält schon die Kopfleiste; sonst steht nach einem
+         Seitenwechsel ein zweiter, leerer Streifen darunter (Android, 30.12.2026). -->
+    <Grid x:Name="Inhalt" Grid.Row="1" SafeAreaEdges="Container,None,Container,Container">
+        <!-- Den Abstand zu den Systemleisten hält allein dieses Grid. MAUI gibt ihn beim Drehen sonst auch den
+             Layouts darin: Der Griff der Schublade rutschte 24 dp tiefer unter den Systembalken (Android, 30.12.2026). -->
+        <Grid.Resources>
+            <Style TargetType="Layout" ApplyToDerivedTypes="True"><Setter Property="SafeAreaEdges" Value="None" /></Style>
+        </Grid.Resources>
         <mapsui:MapControl x:Name="UeMap" />
 
         <!-- Rechte Karten-Steuerung. Auf beiden Kartenseiten gleich (Edgar, 28.12.2026): Kompass zuerst,
@@ -92,7 +99,7 @@
                         <TapGestureRecognizer Tapped="OnStartSheet" />
                         <PanGestureRecognizer PanUpdated="OnStartSheetPan" />
                     </Grid.GestureRecognizers>
-                    <BoxView WidthRequest="44" HeightRequest="5" CornerRadius="3" Color="#cbd5e1" HorizontalOptions="Center" />
+                    <BoxView WidthRequest="44" HeightRequest="5" CornerRadius="3" Color="#cbd5e1" BackgroundColor="Transparent" HorizontalOptions="Center" />
                 </Grid>
 
                 <!-- Namenssuche. Farben explizit WEISS (iOS rendert die SearchBar sonst dunkel/schwarz,
@@ -140,8 +147,8 @@
                         <HorizontalStackLayout Spacing="8" VerticalOptions="Center">
                             <Label Text="{loc:Translate ue_radius}" VerticalOptions="Center" TextColor="#475569" FontSize="13" />
                             <HorizontalStackLayout x:Name="RadiusChips" Spacing="6" />
-                            <Label x:Name="MittelpunktLabel" Text="" FontSize="12" TextColor="#94a3b8" VerticalOptions="Center" />
                         </HorizontalStackLayout>
+                        <Label x:Name="MittelpunktLabel" FontSize="12" TextColor="#64748b" LineBreakMode="TailTruncation" IsVisible="False" />
 
                         <!-- Filter-Chips (umbrechend) -->
                         <FlexLayout x:Name="ChipLeiste" Wrap="Wrap" Direction="Row" AlignItems="Center" />

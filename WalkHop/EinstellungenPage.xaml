@@ -50,7 +50,9 @@
 
     <Grid RowDefinitions="Auto,*" SafeAreaEdges="None">
     <loc:Kopfleiste x:Name="Kopf" Titel="{loc:Translate nav_einstellungen}" />
-    <Grid Grid.Row="1" RowDefinitions="Auto,*">
+    <!-- SafeAreaEdges ohne oben: Den Abstand zur Statusleiste hält schon die Kopfleiste; sonst steht nach einem
+         Seitenwechsel ein zweiter, leerer Streifen darunter (Android, 30.12.2026). -->
+    <Grid Grid.Row="1" RowDefinitions="Auto,*" SafeAreaEdges="Container,None,Container,Container">
 
         <!-- Tab-Leiste (Segmented) in ZWEI Zeilen: sechs Tabs passen einzeilig nicht mehr über die
              Breite (liefen rechts über). Zeile 1: Allgemein · Navigation · Karte; Zeile 2: Gruppe · Anmeldung · Benutzeroberfläche. -->
@@ -270,7 +272,7 @@
                             </Grid>
                             <Label Text="{loc:Translate einst_offroad_sub}" Style="{StaticResource RowS}" />
                             <Slider x:Name="OffroadSlider" Minimum="0" Maximum="100"
-                                    MinimumTrackColor="#16a34a" ThumbColor="White"
+                                    MinimumTrackColor="#16a34a" ThumbColor="{OnPlatform White, Android=#16a34a}"
                                     ValueChanged="OnOffroad" />
                         </VerticalStackLayout>
                     </Border>
@@ -322,7 +324,7 @@
                             <VerticalStackLayout Spacing="6" Padding="0,12">
                                 <Label Text="{loc:Translate einst_lautstaerke}" Style="{StaticResource RowT}" />
                                 <Slider x:Name="LautstaerkeSlider" Minimum="0" Maximum="1"
-                                        MinimumTrackColor="#22c55e" ThumbColor="White"
+                                        MinimumTrackColor="#22c55e" ThumbColor="{OnPlatform White, Android=#22c55e}"
                                         ValueChanged="OnLautstaerke" />
                             </VerticalStackLayout>
                             <BoxView Style="{StaticResource Trenner}" />

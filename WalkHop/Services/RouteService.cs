@@ -47,6 +47,13 @@ public static class RouteService
         return req;
     }
 
+    /// <summary>Schwerste erlaubte Wanderstufe zu Fuß: 2 = Bergwandern. Ohne Angabe nimmt Valhalla nur 1.
+    /// Gemessen, nicht wieder vorschlagen (30.12.2026, Netz Kanaren, _wegwerf/route_risco.txt): Mit 1 fehlt der Aufstieg
+    /// am Risco de Famara, die Route begann 1068 m neben dem Standort; mit 2 sind es 122 m. 3 brachte an denselben
+    /// Zielen nichts mehr, ab 4 beginnen alpine Wege. walkhop.com lässt die Angabe noch nicht durch: dort ändert sie
+    /// nichts, bei FOSSGIS direkt schon (_wegwerf/stufe_vergleich.txt).</summary>
+    public const int WanderStufe = 2;
+
     /// <summary>costing_options wie in der Web-Navi (costingOptionen()) – flacher Dict,
     /// den der Server unter dem costing-Schlüssel verschachtelt.
     /// <paramref name="offroadProzent"/> (0–100, Default 0) ist die Offroad-Bereitschaft: höher →
@@ -69,6 +76,7 @@ public static class RouteService
                 "fest" => new() { ["use_tracks"] = 0.0, ["walkway_factor"] = 1.0 },
                 _ => new(),                     // neutral
             };
+            if (wegtyp != "fest") d["max_hiking_difficulty"] = WanderStufe;
             if (b > 0 && wegtyp != "fest")
             {
                 double basisTracks = d.TryGetValue("use_tracks", out var ut) ? Convert.ToDouble(ut) : 0.5;
@@ -167,7 +175,7 @@ public static class RouteService
         List<(double lat, double lon)> shape, string costing, string sprache, bool folge = false)
     {
         if (shape.Count < 2) return null;
-        if (await GeraeteRouting.TraceAsync(shape, costing, sprache) is { } lokal) return ParseTrip(lokal);
+        if (await GeraeteRouting.TraceAsync(shape, costing, sprache) is { } lokal) return ParseTrace(lokal, shape);
         var body = new
         {
             shape = shape.Select(p => new[] { p.lat, p.lon }).ToArray(),
@@ -178,8 +186,12 @@ public static class RouteService
         var json = JsonSerializer.Serialize(body);
         using var resp = await _http.SendAsync(Anfrage(AppConfig.ApiBase + "/navi/trace.json", json));
         if (!resp.IsSuccessStatusCode) return null;
-        return ParseTrip(await resp.Content.ReadAsStringAsync());
+        return ParseTrace(await resp.Content.ReadAsStringAsync(), shape);
     }
+
+    /// <summary>Wie <see cref="ParseTrip"/>, aber mit allen Teilen der Tour (<see cref="TraceTeile"/>).</summary>
+    public static RouteErgebnis? ParseTrace(string roh, List<(double lat, double lon)> tour)
+        => ParseTrip(roh) is { } erster ? TraceTeile.Verbinden(erster, ParseAlternativen(roh), tour) : null;
 
     /// <summary>Parst die Valhalla-Trip-Antwort (Polyline6 + Manöver + Summary).
     /// Separat von der HTTP-Schicht → unit-testbar ohne Server.</summary>
