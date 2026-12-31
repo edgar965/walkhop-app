@@ -27,6 +27,8 @@ public static class OfflineLoeschen
         // Kacheln der Stufe 15 können auch da sein, wenn zuletzt nur Stufe 14 gewählt wurde. Ganze Länder gibt es nur gröber.
         if (ziel is { MaxZoom: >= KartenRegion.StandardMaxZoom } && id.StartsWith(OfflinePaket.RegionPraefix, StringComparison.Ordinal))
             ziel = ziel with { MaxZoom = Math.Max(ziel.MaxZoom, KartenRegion.FeineStufe) };
+        // Ebenso bei Touren: erst Stufe 16 geladen, dann noch einmal mit 15.
+        else if (ziel != null && paket is { IstTour: true }) ziel = ziel with { MaxZoom = Math.Max(ziel.MaxZoom, StufenWahl.Fein) };
         var bleibt = andere.Select(GebietVon).OfType<OfflineGebiet>().ToList();
 
         int kacheln = 0, fotos = 0;

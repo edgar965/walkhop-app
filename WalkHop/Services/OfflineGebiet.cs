@@ -14,17 +14,26 @@ public record OfflineGebiet(double MinLon, double MinLat, double MaxLon, double 
     public static OfflineGebiet Von(KartenRegion r, int stufe) => new(r.MinLon, r.MinLat, r.MaxLon, r.MaxLat,
         OfflineManager.RegionMinZoom, stufe, OfflineManager.MaxKachelnRegion);
 
-    public static OfflineGebiet Entlang(List<(double lat, double lon)> route, double km)
+    public static OfflineGebiet Entlang(List<(double lat, double lon)> route, double km, int stufe)
     {
         var weg = Streifen.Stuetzpunkte(route);
         double hoch = km / 110.54, breit = hoch / Math.Max(0.1, Math.Cos(route[0].lat * Math.PI / 180));
         return new(weg.Min(p => p.lon) - breit, weg.Min(p => p.lat) - hoch, weg.Max(p => p.lon) + breit, weg.Max(p => p.lat) + hoch,
-            Streifen.MinZoom, Streifen.MaxZoom, MaxKachelnStreifen,
+            Streifen.MinZoom, stufe, MaxKachelnStreifen,
             weg.Select(p => new[] { Math.Round(p.lat, 5), Math.Round(p.lon, 5) }).ToArray(), km);
     }
 
     /// <summary>Kacheln in der Reihenfolge und mit dem Deckel, mit denen <see cref="OfflineKarte.DownloadAsync"/> sie holt.</summary>
     public IEnumerable<TileInfo> Kacheln(ITileSchema schema) => Alle(schema).Take(MaxKacheln);
+
+    /// <summary>Zahl und geschätzte Größe der Kacheln, je Stufe gerechnet.</summary>
+    public (int Kacheln, long Bytes) Schaetzung(ITileSchema schema)
+    {
+        int n = 0;
+        long bytes = 0;
+        foreach (var k in Kacheln(schema)) { n++; bytes += Kachelgroesse.JeKachel(k.Index.Level); }
+        return (n, bytes);
+    }
 
     private IEnumerable<TileInfo> Alle(ITileSchema schema)
     {

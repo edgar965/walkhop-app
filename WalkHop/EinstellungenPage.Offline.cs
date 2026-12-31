@@ -82,7 +82,8 @@ public partial class EinstellungenPage
         foreach (var p in pakete)
             OfflinePaketeBox.Children.Add(Kartenzeile((p.IstTour ? "🥾 " : "🗺 ") + p.Name,
                 p.Unvollstaendig && p.Kacheln == 0 ? L.T("offline_paket_angefangen")
-                    : L.T("offline_paket_detail", p.Kacheln, p.Fotos) + $" · ~{Math.Max(1, p.Bytes / 1024.0 / 1024.0):0} MB",
+                    : L.T("offline_paket_detail", p.Kacheln, p.Fotos) + " · " + (p.Gebiet == null ? $"~{StufenWahl.Megabyte(p.Bytes)} MB"
+                        : L.T("region_stufe_mb", p.Gebiet.MaxZoom, StufenWahl.Megabyte(p.Bytes))),
                 p.Unvollstaendig ? KartenStand.Unvollstaendig : KartenStand.Geladen,
                 null, () => _ = KarteLoeschenAsync(p.Id, p.Name)));
     }

@@ -1,3 +1,4 @@
+using BruTile;
 using BruTile.Web;
 using Mapsui;
 using Mapsui.Projections;
@@ -39,11 +40,11 @@ public static class OfflineManager
     /// <summary>Das Straßennetz der Region, falls es eines gibt und dieses Gerät damit rechnen kann.</summary>
     public static RoutingPaket? Netz(KartenRegion r) => GeraeteRouting.Verfuegbar ? r.Routing : null;
 
-    public static OfflineSchaetzung SchaetzeTour(List<(double lat, double lon)> route, double km, List<FotoPunkt> fotos)
+    public static OfflineSchaetzung SchaetzeTour(List<(double lat, double lon)> route, double km, int stufe, List<FotoPunkt> fotos)
     {
-        int kacheln = Streifen.Kacheln(Streifen.Stuetzpunkte(route), km).Count();
+        var (kacheln, bytes) = OfflineGebiet.Entlang(route, km, stufe).Schaetzung(MapQuellen.Offline.Schema);
         int nFotos = FotosNahRoute(route, fotos).Count;
-        return new OfflineSchaetzung(kacheln, nFotos, Bytes(kacheln, Streifen.MaxZoom, nFotos));
+        return new OfflineSchaetzung(kacheln, nFotos, bytes + (long)nFotos * FotoBytesSchaetzung);
     }
 
     /// <summary>Satz für Nutzer, die eine andere Kartenart sehen: Gespeichert wird immer „Wandern“.</summary>
@@ -78,20 +79,20 @@ public static class OfflineManager
     }
 
     public static async Task<OfflineErgebnis> LadeTourAsync(string tourId, string name,
-        List<(double lat, double lon)> route, double km, HttpTileSource quelle, List<FotoPunkt> fotos,
+        List<(double lat, double lon)> route, double km, int stufe, HttpTileSource quelle, List<FotoPunkt> fotos,
         IProgress<(int done, int total, string phase)>? prog = null)
     {
         try
         {
-            var gebiet = OfflineGebiet.Entlang(route, km);
-            int soll = gebiet.Kacheln(quelle.Schema).Count();
+            var gebiet = OfflineGebiet.Entlang(route, km, stufe);
+            var (soll, sollBytes) = gebiet.Schaetzung(quelle.Schema);
             // Schon beim Start eintragen, wie bei der Region.
             var paket = new OfflinePaket("tour:" + tourId, name, "tour", 0, 0, 0, Zeit(), gebiet, Unvollstaendig: true);
             OfflinePakete.Hinzufuegen(paket);
             var (kacheln, grenze) = await OfflineKarte.DownloadAsync(quelle, gebiet, Phase(prog, "kacheln"));
             var ids = FotosNahRoute(route, fotos);
             var (nFotos, fbytes) = await OfflineFotos.LadeVieleAsync(ids, Phase(prog, "fotos"));
-            long bytes = Kachelgroesse.Bytes(kacheln, gebiet.MaxZoom) + fbytes;
+            long bytes = Anteil(sollBytes, kacheln, soll) + fbytes;
             OfflinePakete.Hinzufuegen(paket with
             {
                 Kacheln = kacheln, Fotos = nFotos, Bytes = bytes, Zeit = Zeit(),
@@ -104,10 +105,16 @@ public static class OfflineManager
 
     /// <summary>Trägt einen Ausschnitt (Umgebung des Standorts) als Paket ein, damit er in „Meine Offline-Karten“
     /// steht und einzeln löschbar ist.</summary>
-    public static void AusschnittEintragen(OfflineGebiet gebiet, int kacheln) =>
+    public static void AusschnittEintragen(OfflineGebiet gebiet, int kacheln, ITileSchema schema)
+    {
+        var (soll, sollBytes) = gebiet.Schaetzung(schema);
         OfflinePakete.Hinzufuegen(new OfflinePaket($"ausschnitt:{Zeit()}",
             L.T("offline_ausschnitt", DateTime.Now.ToString("dd.MM.yyyy HH:mm")), "ausschnitt", kacheln, 0,
-            Kachelgroesse.Bytes(kacheln, gebiet.MaxZoom), Zeit(), gebiet));
+            Anteil(sollBytes, kacheln, soll), Zeit(), gebiet));
+    }
+
+    /// <summary>Größe der geladenen Kacheln, wenn nicht alle ankamen.</summary>
+    private static long Anteil(long sollBytes, int kacheln, int soll) => soll == 0 ? 0 : sollBytes * kacheln / soll;
 
     public static OfflineGebiet Ausschnitt(MRect b, int minZoom, int maxZoom, int maxKacheln)
     {

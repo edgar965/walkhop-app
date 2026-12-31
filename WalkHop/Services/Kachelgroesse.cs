@@ -19,5 +19,15 @@ public static class Kachelgroesse
         _ => 13,
     };
 
+    /// <summary>Eine Kachel genau dieser Stufe. Stufe 17: 6 KB, 20 Zufallskacheln im Südharz (31.12.2026).</summary>
+    public static long JeKachel(int zoom) => 1024 * zoom switch
+    {
+        <= 13 => 33,
+        14 => 24,
+        15 => 18,
+        16 => 11,
+        _ => 6,
+    };
+
     public static long Bytes(int kacheln, int maxZoom) => (long)kacheln * MittelKb(maxZoom) * 1024;
 }

@@ -47,6 +47,16 @@ public class StreifenTests
         Assert.All(fein, k => Assert.True(Abstand(k.z, k.x, k.y, punkte) < Streifen.NahKm * 1010));
     }
 
+    /// <summary>Bis Stufe 15 gewählt: 15 gilt für den ganzen Streifen, 16 fehlt ganz.</summary>
+    [Fact]
+    public void Groebere_Wahl_laesst_die_feinste_Stufe_weg()
+    {
+        var punkte = Streifen.Stuetzpunkte(_weg);
+        var grob = Streifen.Kacheln(punkte, 3, maxZoom: 15).ToList();
+        Assert.Equal(15, grob.Max(k => k.z));
+        Assert.Equal(Streifen.Kacheln(punkte, 3).Where(k => k.z <= 15), grob);
+    }
+
     [Fact]
     public void Jede_Kachel_kommt_einmal_und_grobe_Stufen_zuerst()
     {

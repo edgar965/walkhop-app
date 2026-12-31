@@ -7,7 +7,9 @@ namespace WalkHop;
 // Karte rund um den Standort speichern, belegter Speicher, alles löschen.
 public partial class EinstellungenPage
 {
-    private const int UmgebungMinZoom = 13, UmgebungMaxZoom = 15, UmgebungMaxKacheln = 400;
+    private const int UmgebungMinZoom = 13;
+    // Notbremse. Gerechnet bis Stufe 16: im Harz höchstens 411 Bilder, auf 70 Grad Nord 1.262 (Kacheln sind dort kleiner).
+    private const int UmgebungMaxKacheln = 1500;
 
     private bool _laedtOffline;
     private int _cacheZaehlung;
@@ -45,17 +47,21 @@ public partial class EinstellungenPage
             return;
         }
 
-        _laedtOffline = true;
+        _laedtOffline = true;   // schon vor der Rückfrage: Doppeltippen startet keinen zweiten Lauf
         OfflineLadenBtn.IsEnabled = false;
         var (x, y) = SphericalMercator.FromLonLat(loc.Longitude, loc.Latitude);
         double r = UmgebungRadiusKm * 1000.0 / Math.Max(0.1, Math.Cos(loc.Latitude * Math.PI / 180));   // Radius (km→m) in Web-Mercator-Einheiten
-        var gebiet = OfflineManager.Ausschnitt(new MRect(x - r, y - r, x + r, y + r), UmgebungMinZoom, UmgebungMaxZoom, UmgebungMaxKacheln);
+        OfflineGebiet Bis(int s) => OfflineManager.Ausschnitt(new MRect(x - r, y - r, x + r, y + r), UmgebungMinZoom, s, UmgebungMaxKacheln);
         var prog = new Progress<(int done, int total)>(p =>
             Hauptfaden.Tun(() => { if (_laedtOffline) CacheLabel.Text = L.T("offline_fortschritt", p.done, p.total); }));
         try
         {
-            var erg = await Task.Run(() => OfflineKarte.DownloadAsync(MapQuellen.Offline, gebiet, prog));
-            if (erg.Da > 0) OfflineManager.AusschnittEintragen(gebiet, erg.Da);
+            var quelle = MapQuellen.Offline;
+            int stufe = await StufenWahl.FragenAsync(this, L.T("einst_offline_laden_btn"), s => Bis(s).Schaetzung(quelle.Schema).Bytes);
+            if (stufe == 0) return;
+            var gebiet = Bis(stufe);
+            var erg = await Task.Run(() => OfflineKarte.DownloadAsync(quelle, gebiet, prog));
+            if (erg.Da > 0) OfflineManager.AusschnittEintragen(gebiet, erg.Da, quelle.Schema);
             await DisplayAlertAsync(L.T("offline_titel"),
                 erg.Grenze ? L.T("offline_tagesgrenze", Kachelgrenze.JeTag)
                 : erg.Da > 0 ? L.T("offline_gespeichert", erg.Da) + OfflineManager.KartenartHinweis

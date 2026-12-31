@@ -95,12 +95,10 @@ public partial class EinstellungenPage
         (OfflineManager.SchaetzeRegion(r, stufe, new List<FotoPunkt>()).Bytes / 1024.0 / 1024.0).ToString("0");
 
     // Zoomstufe wählen (Edgars Wunsch, 28.12.2026); 0 = abgebrochen. Zeigt nur, was über das Geladene hinausgeht.
-    private async Task<int> StufeWaehlenAsync(KartenRegion r, int mindestens)
+    private Task<int> StufeWaehlenAsync(KartenRegion r, int mindestens)
     {
-        var wahl = r.Stufen.Where(s => s >= mindestens).ToDictionary(
-            s => L.T(s >= KartenRegion.FeineStufe ? "region_wahl_fein" : "region_wahl_normal", s, Megabyte(r, s)));
-        var antwort = await DisplayActionSheetAsync(L.T("region_wahl_titel", r.Name), L.T("abbrechen"), null, wahl.Keys.ToArray());
-        return antwort != null && wahl.TryGetValue(antwort, out int stufe) ? stufe : 0;
+        return StufenWahl.FragenAsync(this, L.T("region_wahl_titel", r.Name),
+            r.Stufen.Where(s => s >= mindestens).Select(s => (s, Megabyte(r, s))), KartenRegion.FeineStufe);
     }
 
     // Letzter bekannter Standort, sonst der Standard-Punkt. Dient nur der Reihenfolge, darum kein Warten auf GPS.
