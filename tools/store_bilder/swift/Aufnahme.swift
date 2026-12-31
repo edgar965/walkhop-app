@@ -5,6 +5,8 @@ import XCTest
 @MainActor
 final class Aufnahme {
     private let app: XCUIApplication
+    /// Abfragen von iOS gehören dem Startbildschirm, nicht der App.
+    private let system = XCUIApplication(bundleIdentifier: "com.apple.springboard")
     private let sprache: String
     private let geraet: String
     private let ordner: URL
@@ -18,6 +20,7 @@ final class Aufnahme {
         app = XCUIApplication(bundleIdentifier: kennung)
         app.launchArguments = [
             "-sprache", sprache, "-navi_sprache", sprache, "-erstkonfig_erledigt", "YES", "-farbmodus", "tag",
+            "-routen_speichern", "NO",   // sonst zeigt die zweite Sprache den Weg der ersten als gelbe Linie
             "-AppleLanguages", "(\(sprache))", "-AppleLocale", "\(sprache)_\(land)",
         ]
         app.launchEnvironment = ["TZ": Self.zeitzoneMitNeunUhr()]
@@ -101,18 +104,22 @@ final class Aufnahme {
     }
 
     /// Wartet, bis dreimal dasselbe Bild kommt (Kacheln geladen, Animation vorbei), höchstens eine Minute.
+    /// Geht erst jetzt eine Abfrage von iOS auf, wird sie weggetippt: Am 31.12.2026 lag die zu den Mitteilungen auf dem
+    /// iPad über dem Navigationsbild, weil sie nach dem Warten in ablauf() kam.
     private func foto(_ name: String, mindestens: TimeInterval = 2) throws {
         Thread.sleep(forTimeInterval: mindestens)
         let ende = Date().addingTimeInterval(60)
         var bild = XCUIScreen.main.screenshot().pngRepresentation
         var gleich = 0
         while gleich < 2 && Date() < ende {
+            if system.alerts.firstMatch.exists { erlaubnisGeben() }
             Thread.sleep(forTimeInterval: 3)
             let neu = XCUIScreen.main.screenshot().pngRepresentation
             gleich = neu == bild ? gleich + 1 : 0
             bild = neu
         }
         if gleich < 2 { print("Hinweis: \(sprache) \(geraet) \(name) kam nicht zur Ruhe") }
+        if system.alerts.firstMatch.exists { throw Fehler.fehlt("freie Sicht für \(name)") }
         try bild.write(to: ziel(name, "png"))
     }
 
@@ -120,9 +127,8 @@ final class Aufnahme {
         ordner.appendingPathComponent("\(sprache)_\(geraet)_\(name).\(endung)")
     }
 
-    /// Abfragen von iOS (Standort, Mitteilungen) gehören dem Startbildschirm, nicht der App.
+    /// Tippt Abfragen von iOS (Standort, Mitteilungen) weg.
     private func erlaubnisGeben() {
-        let system = XCUIApplication(bundleIdentifier: "com.apple.springboard")
         let ja = ["Allow While Using App", "Beim Verwenden der App erlauben", "Allow", "Erlauben", "OK"]
         for _ in 0..<3 {
             guard system.alerts.firstMatch.waitForExistence(timeout: 5) else { return }
