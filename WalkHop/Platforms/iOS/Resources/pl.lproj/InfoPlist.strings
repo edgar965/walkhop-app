@@ -1,0 +1,3 @@
+NSLocationWhenInUseUsageDescription = "WalkHop pokazuje twoją lokalizację na mapie i prowadzi cię do celu. Jeśli dołączysz do grupy, jej członkowie widzą twoją lokalizację i ostatni ślad, także przy zablokowanym ekranie.";
+NSLocationAlwaysAndWhenInUseUsageDescription = "WalkHop pokazuje twoją lokalizację na mapie i prowadzi cię do celu. Jeśli dołączysz do grupy, jej członkowie widzą twoją lokalizację i ostatni ślad, także przy zablokowanym ekranie.";
+NSMotionUsageDescription = "Kompas (kierunek marszu) korzysta z czujników ruchu, aby ustawić mapę.";

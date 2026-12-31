@@ -1,0 +1,96 @@
+name: App-Store-Bilder
+
+# Nimmt die Bilder für den App Store im Simulator auf: iPhone Pro Max und iPad 13 Zoll, Deutsch und Englisch,
+# je fünf Bilder (Karte, Tour, Route, laufende Navigation, Suche). Bedient die App wie ein Mensch, ändert sie nicht.
+#
+# AUSLÖSER: NUR von Hand ("Run workflow"). Lädt nichts zu Apple hoch; die Bilder liegen danach als Artefakt
+# "store-bilder" am Lauf. Scheitert die Aufnahme, liegt daneben "store-bilder-roh" mit Protokoll und Bildschirm.
+# Braucht keine Signatur und keine Secrets.
+# Jeder Lauf legt je Gerät ein anonymes Konto auf dem echten Server an, wie jede neue Installation.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: store-bilder
+  cancel-in-progress: true
+
+env:
+  # Dieselben Fassungen wie in ios.yml, nur gemeinsam mit dort erhöhen.
+  DOTNET_VERSION: '10.0.405'
+  WORKLOAD_VERSION: '10.0.405.1'
+  XCODE_VERSION: '27.2'
+  PROJECT: WalkHop/WalkHop.csproj
+
+jobs:
+  # Ein Auftrag für alles, Grund siehe ios.yml (zu wenige Mac-Rechner bei GitHub).
+  bilder:
+    runs-on: xcode-27
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Xcode wählen
+        uses: maxim-lobanov/setup-xcode@v1
+        with:
+          xcode-version: ${{ env.XCODE_VERSION }}
+
+      # Der Bau dauert rund 15 min. Ohne Änderung an der App nimmt ein zweiter Lauf die fertige von vorher.
+      - name: Fertige Simulator-App suchen
+        id: app
+        uses: actions/cache/restore@v4
+        with:
+          path: sim
+          key: sim-app-${{ env.WORKLOAD_VERSION }}-${{ env.XCODE_VERSION }}-${{ hashFiles('WalkHop/**', 'native/**', 'tools/valhalla_ios.sh') }}
+
+      - name: .NET einrichten
+        if: steps.app.outputs.cache-hit != 'true'
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: ${{ env.DOTNET_VERSION }}
+
+      - name: Für den Simulator bauen
+        if: steps.app.outputs.cache-hit != 'true'
+        run: |
+          dotnet new globaljson --sdk-version "$DOTNET_VERSION" --roll-forward disable
+          bash tools/valhalla_ios.sh
+          dotnet workload install maui --version "$WORKLOAD_VERSION"
+          dotnet build "$PROJECT" -f net10.0-ios -c Release -p:RuntimeIdentifier=iossimulator-arm64
+          APP=$(find WalkHop/bin/Release/net10.0-ios/iossimulator-arm64 -maxdepth 1 -name '*.app' | head -1)
+          [ -n "$APP" ] || { echo "::error::Keine App gebaut"; exit 1; }
+          mkdir -p sim
+          cp -R "$APP" sim/WalkHop.app
+
+      - name: Simulator-App aufheben
+        if: steps.app.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: sim
+          key: ${{ steps.app.outputs.cache-primary-key }}
+
+      - name: XcodeGen installieren
+        env:
+          HOMEBREW_NO_AUTO_UPDATE: '1'
+        run: brew install --quiet xcodegen
+
+      - name: Bilder aufnehmen
+        run: bash tools/store_bilder/aufnehmen.sh sim/WalkHop.app bilder
+
+      - name: Bilder sichern
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: store-bilder
+          path: bilder/fertig
+          if-no-files-found: warn
+
+      - name: Protokolle sichern
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: store-bilder-roh
+          path: bilder/roh
+          if-no-files-found: ignore

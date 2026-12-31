@@ -24,8 +24,8 @@ public static class OfflineLoeschen
         OfflineGebiet? GebietVon(OfflinePaket p) => p.Gebiet ?? nachgeschlagen.GetValueOrDefault(p.Id);
 
         var ziel = region != null ? OfflineGebiet.Von(region, region.Stufen.Max()) : paket != null ? GebietVon(paket) : null;
-        // Kacheln der Stufe 15 können auch da sein, wenn zuletzt nur Stufe 14 gewählt wurde.
-        if (ziel != null && id.StartsWith(OfflinePaket.RegionPraefix, StringComparison.Ordinal))
+        // Kacheln der Stufe 15 können auch da sein, wenn zuletzt nur Stufe 14 gewählt wurde. Ganze Länder gibt es nur gröber.
+        if (ziel is { MaxZoom: >= KartenRegion.StandardMaxZoom } && id.StartsWith(OfflinePaket.RegionPraefix, StringComparison.Ordinal))
             ziel = ziel with { MaxZoom = Math.Max(ziel.MaxZoom, KartenRegion.FeineStufe) };
         var bleibt = andere.Select(GebietVon).OfType<OfflineGebiet>().ToList();
 
@@ -86,7 +86,7 @@ public static class OfflineLoeschen
             try
             {
                 foreach (var t in await TourService.LadeTourenAsync())
-                    if (t.Route.Count > 1) aus["tour:" + t.Id] = OfflineManager.TourGebiet(t.Route);
+                    if (t.Route.Count > 1) aus["tour:" + t.Id] = OfflineManager.AltesTourGebiet(t.Route);
             }
             catch (Exception ex) { System.Diagnostics.Debug.WriteLine(ex); return null; }
         }

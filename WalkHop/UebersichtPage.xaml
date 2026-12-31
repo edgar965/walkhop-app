@@ -22,6 +22,8 @@
             <Style TargetType="Layout" ApplyToDerivedTypes="True"><Setter Property="SafeAreaEdges" Value="None" /></Style>
         </Grid.Resources>
         <mapsui:MapControl x:Name="UeMap" />
+        <!-- Wem die Karte gehört; steht über dem Griff des Aufklapp-Fensters (32 hoch). -->
+        <loc:QuelleZeile x:Name="Quelle" Margin="4,0,70,36" />
 
         <!-- Rechte Karten-Steuerung. Auf beiden Kartenseiten gleich (Edgar, 28.12.2026): Kompass zuerst,
              Vollbild zweitens, derselbe Platz und dieselbe Größe wie in MainPage.xaml. -->
@@ -89,6 +91,20 @@
             <Button.Shadow><Shadow Brush="Black" Opacity="0.2" Radius="8" Offset="0,3" /></Button.Shadow>
         </Button>
 
+        <!-- Frühere Route aus Einstellungen → Routen: Titel und ✕ zum Ausblenden, unter dem roten Knopf und links von
+             den runden Knöpfen. -->
+        <Border x:Name="RoutePille" AutomationId="osm_route_pille" IsVisible="False" VerticalOptions="Start" HorizontalOptions="Start"
+                Margin="9,56,70,0" Padding="14,0,0,0" BackgroundColor="White" StrokeThickness="0" StrokeShape="RoundRectangle 22">
+            <Border.Shadow><Shadow Brush="Black" Opacity="0.2" Radius="8" Offset="0,3" /></Border.Shadow>
+            <Grid ColumnDefinitions="*,Auto">
+                <Label x:Name="RouteTitel" AutomationId="osm_route_titel" FontSize="13" FontAttributes="Bold" TextColor="#0f172a"
+                       VerticalOptions="Center" LineBreakMode="TailTruncation" />
+                <Button Grid.Column="1" AutomationId="osm_route_zu" Text="✕" Clicked="OnRouteAusblenden" BackgroundColor="Transparent"
+                        TextColor="#0f172a" FontSize="16" WidthRequest="44" HeightRequest="44" Padding="0"
+                        SemanticProperties.Description="{loc:Translate routen_ausblenden}" />
+            </Grid>
+        </Border>
+
         <!-- Aufklapp-Fenster (maps.me-Stil): Suche + Umkreis + Radius + Filter-Chips -->
         <Border x:Name="StartSheet" HorizontalOptions="Fill" VerticalOptions="End"
                 BackgroundColor="White" StrokeThickness="0" StrokeShape="RoundRectangle 20,20,0,0">
@@ -107,7 +123,7 @@
                      v. a. im Dunkelmodus); das innere iOS-Suchfeld wird zusätzlich per Handler hell gesetzt. -->
                 <SearchBar Grid.Row="1" x:Name="Suchfeld" AutomationId="osm_suchfeld" Placeholder="{loc:Translate ue_such_placeholder}"
                            TextChanged="OnSuche" SearchButtonPressed="OnSuchfeldOrt" Margin="12,0,12,8"
-                           BackgroundColor="White" TextColor="#0f172a" PlaceholderColor="#94a3b8" CancelButtonColor="#0d9488" />
+                           BackgroundColor="White" TextColor="#0f172a" PlaceholderColor="#475569" CancelButtonColor="#0d9488" />
 
                 <!-- Kompakter Suchmodus (Einst.KompakteSuche): statt des dauerhaften Suchfelds nur ein
                      Such-Symbol; ein Tipp blendet das Suchfeld ein. Sichtbarkeit: KompakteSucheAnwenden(). -->
@@ -117,7 +133,7 @@
                     <Border.GestureRecognizers><TapGestureRecognizer Tapped="OnKompaktSuche" /></Border.GestureRecognizers>
                     <HorizontalStackLayout Spacing="8">
                         <Label Text="🔍" FontSize="16" VerticalOptions="Center" />
-                        <Label Text="{loc:Translate ue_suche_kompakt}" FontSize="14" TextColor="#64748b" VerticalOptions="Center" />
+                        <Label Text="{loc:Translate ue_suche_kompakt}" FontSize="14" TextColor="#475569" VerticalOptions="Center" />
                     </HorizontalStackLayout>
                 </Border>
 
@@ -149,7 +165,7 @@
                             <Label Text="{loc:Translate ue_radius}" VerticalOptions="Center" TextColor="#475569" FontSize="13" />
                             <HorizontalStackLayout x:Name="RadiusChips" Spacing="6" />
                         </HorizontalStackLayout>
-                        <Label x:Name="MittelpunktLabel" FontSize="12" TextColor="#64748b" LineBreakMode="TailTruncation" IsVisible="False" />
+                        <Label x:Name="MittelpunktLabel" FontSize="14" TextColor="#475569" LineBreakMode="TailTruncation" IsVisible="False" />
 
                         <!-- Filter-Chips (umbrechend) -->
                         <FlexLayout x:Name="ChipLeiste" Wrap="Wrap" Direction="Row" AlignItems="Center" />
@@ -168,7 +184,7 @@
                             Padding="14,12" StrokeShape="RoundRectangle 12">
                         <VerticalStackLayout Spacing="3">
                             <Label Text="{Binding Name}" FontSize="15" FontAttributes="Bold" TextColor="#0f172a" />
-                            <Label FontSize="12" TextColor="#64748b">
+                            <Label FontSize="14" TextColor="#475569">
                                 <Label.FormattedText>
                                     <FormattedString>
                                         <Span Text="{Binding Kategorie}" />
@@ -196,7 +212,10 @@
                 <ScrollView MaximumHeightRequest="560">
                     <VerticalStackLayout Padding="0,0,0,16" Spacing="0">
                         <!-- Mini-Karte oben mit der GPS-Route (wie im Web-Detail-Dialog); in DialogZeigen befüllt -->
-                        <mapsui:MapControl x:Name="DlgMap" HeightRequest="180" IsVisible="False" />
+                        <Grid x:Name="DlgKarte" IsVisible="False">
+                            <mapsui:MapControl x:Name="DlgMap" HeightRequest="180" />
+                            <loc:QuelleZeile x:Name="DlgQuelle" AutomationId="osm_dialog_quelle" />
+                        </Grid>
                         <Image x:Name="DlgBild" Aspect="AspectFill" HeightRequest="180" IsVisible="False" />
                         <VerticalStackLayout Padding="18,14" Spacing="8">
                             <Label x:Name="DlgKat" FontSize="12" FontAttributes="Bold" TextColor="#0d9488" />

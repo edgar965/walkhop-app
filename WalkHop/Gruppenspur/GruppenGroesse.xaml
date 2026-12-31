@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Einstellungen → Gruppe: wie viele Mitglieder die Gruppe haben darf. -->
+<VerticalStackLayout xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+                     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+                     xmlns:loc="clr-namespace:WalkHop"
+                     x:Class="WalkHop.GruppenGroesse"
+                     Spacing="8">
+    <Label x:Name="GroesseLabel" AutomationId="gruppe_groesse" FontSize="14" TextColor="#475569" />
+    <Button x:Name="AendernBtn" AutomationId="gruppe_groesse_aendern" Text="{loc:Translate gruppe_groesse_aendern}" Clicked="OnAendern"
+            BackgroundColor="#64748b" TextColor="White" CornerRadius="10" />
+</VerticalStackLayout>

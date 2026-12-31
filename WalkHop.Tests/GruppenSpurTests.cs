@@ -92,17 +92,21 @@ public sealed class GruppenSpurTests : IDisposable
     public void Der_Weg_wird_an_der_Autofahrt_getrennt()
     {
         var stand = SpurStand.Lesen("""
-            {"fassung": 7, "ersteller": true, "mitglieder": [
+            {"fassung": 7, "ersteller": true, "groesse": 12, "mitglieder": [
               {"id": 3, "name": "Anna", "ich": false, "ort": [500, 28.5, -13.5],
                "weg": [[100, 28.1, -13.1], [200, 28.2, -13.2], [400, 28.4, -13.4, 1], [500, 28.5, -13.5]]},
               {"id": 4, "name": "Bert", "ich": true, "ort": null, "weg": []}]}
             """)!;
-        Assert.Equal((7L, true, 2), (stand.Fassung, stand.Ersteller, stand.Personen.Count));
+        Assert.Equal((7L, true, 2, 12), (stand.Fassung, stand.Ersteller, stand.Personen.Count, stand.Groesse));
         Assert.Equal(new[] { 2, 2 }, stand.Personen[0].Weg.Select(t => t.Count));
         Assert.Equal(new SpurPunkt(500, 28.5, -13.5), stand.Personen[0].Ort);
         Assert.Null(stand.Personen[1].Ort);
         Assert.Empty(stand.Personen[1].Weg);
     }
+
+    [Fact]
+    public void Ein_Server_ohne_Gruppengroesse_bleibt_lesbar()
+        => Assert.Null(SpurStand.Lesen("{\"fassung\": 7, \"ersteller\": true, \"mitglieder\": []}")!.Groesse);
 
     [Fact]
     public void Nur_die_Fassung_heisst_nichts_Neues() => Assert.Null(SpurStand.Lesen("{\"fassung\": 7}"));
@@ -153,11 +157,13 @@ public sealed class GruppenSpurTests : IDisposable
         Assert.Equal((SpurErgebnis.Ok, (SpurStand?)null), await dienst.LesenAsync("abc", "geheim", 3));
         await dienst.WegLoeschenAsync("abc", "geheim");
         await dienst.UmbenennenAsync("abc", "geheim", "Anna");
+        await dienst.GroesseSetzenAsync("abc", "geheim", 12);
         await dienst.EntfernenAsync("abc", "geheim", 12);
         await dienst.VerlassenAsync("abc", "geheim");
         Assert.Equal(new[]
         {
             "GET /navi/gruppe/abc/spur.json?fassung=3", "DELETE /navi/gruppe/abc/spur.json", "POST /navi/gruppe/abc/mitglied.json",
+            "POST /navi/gruppe/abc/groesse.json",
             "DELETE /navi/gruppe/abc/mitglied.json?id=12", "DELETE /navi/gruppe/abc/mitglied.json",
         }, server.Anfragen.Select(a => $"{a.Methode} {a.Adresse}"));
         Assert.All(server.Anfragen, a => Assert.Equal("geheim", a.Schluessel));
@@ -173,14 +179,14 @@ public sealed class GruppenSpurTests : IDisposable
     public async Task Fehlerantworten(int status, string art, SpurErgebnis erwartet)
     {
         var dienst = new SpurDienst("http://server", new Attrappe((HttpStatusCode)status, "{}", art));
-        Assert.Equal(erwartet, (await dienst.BeitretenAsync("abc", "Anna")).Ergebnis);
+        Assert.Equal(erwartet, (await dienst.BeitretenAsync("abc", "Anna", 10)).Ergebnis);
     }
 
     [Fact]
     public async Task Eine_unlesbare_Antwort_wird_spaeter_wiederholt()
     {
         var dienst = new SpurDienst("http://server", new Attrappe(HttpStatusCode.OK, "<html>Anmeldung im Hotel-WLAN</html>", "text/html"));
-        Assert.Equal((SpurErgebnis.Spaeter, ""), await dienst.BeitretenAsync("abc", "Anna"));
+        Assert.Equal((SpurErgebnis.Spaeter, ""), await dienst.BeitretenAsync("abc", "Anna", 10));
         Assert.Equal(SpurErgebnis.Spaeter, (await dienst.LesenAsync("abc", "k", 0)).Ergebnis);
     }
 }

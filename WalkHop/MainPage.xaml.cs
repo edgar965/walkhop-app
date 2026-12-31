@@ -23,20 +23,13 @@ public partial class MainPage : ContentPage
     private const double MercatorAufloesungZoom0 = 156543.03392804097;
     private const int HomeZoom = 13;            // Start-Zoom
     private const int ZentrierZoom = 16;        // Zoom beim Zentrieren auf den Standort
-    private const int MaxOsmZoom = 19;          // höchste sinnvolle OSM-Kachelstufe
     private const double ZielRadiusMeter = 25;  // ab hier gilt das Ziel als erreicht
     private const double RerouteSchwelleMeter = 50;  // Abstand zur Route, ab dem neu geroutet wird (off-route)
-    private const int OfflineExtraZoom = 2;     // beim Offline-Laden so viele Stufen tiefer
-    private const int OfflineMaxKacheln = 300;  // Obergrenze pro Offline-Download
-    private const int AppKontoOfflineP5 = 3;    // Abo 5 €: 3 Offline-Karten inklusive (vgl. AppKonto.OFFLINE_INKLUSIVE_P5)
     // Richtungspfeil (maps.me-/Web-Konzept): Schaft in Routenfarbe ab der Position nach vorne auf
     // der Route. Grund-Länge; steht eine Abbiegung in Reichweite, wächst er bis dahin.
     private const double VorausMin = 90;        // Grund-Länge des Richtungspfeils (m)
     private const double VorausAbbieg = 150;    // Abbiegung <= so nah → Pfeil bis dahin zeigen
     private const double VorausUeber = 20;      // …und ein Stück darüber hinaus
-    // Farbe der GPS-Route (blau). Der Richtungspfeil (Schaft + Spitze) nutzt EXAKT dieselbe Farbe,
-    // damit der Abbiege-Pfeil wie die Route wirkt (früher lila – auf Wunsch angeglichen).
-    private const string RouteFarbeHex = "#1d6fe0";
 
     private static readonly Microsoft.Maui.Graphics.Color Dunkel = Microsoft.Maui.Graphics.Color.FromArgb("#0f172a");
     private static readonly Microsoft.Maui.Graphics.Color Weiss = Microsoft.Maui.Graphics.Colors.White;
@@ -51,18 +44,7 @@ public partial class MainPage : ContentPage
     private List<TourInfo> _touren = new();
     private bool _tourenGezeichnet;
     private MemoryLayer _richtungLayer = null!;   // Richtungspfeil (Schaft + Spitze, Routenfarbe) voraus auf der Route
-    private MemoryLayer _breadcrumbLayer = null!; // dezente „Brotkrumen"-Spur des zurückgelegten Weges (unter der Route)
-    private readonly List<(double lat, double lon)> _breadcrumb = new();   // gesammelte GPS-Spur (nur HEUTE)
-    private DateTime _breadcrumbTag = DateTime.MinValue;   // Tag der aktuellen Spur → bei Tageswechsel zurücksetzen
-    private readonly object _breadcrumbLock = new();
-    // Brotkrumen-Spur deckeln: bei ~1 Fix/s reichen ein paar Tausend Punkte locker; verhindert
-    // unbegrenztes Wachstum (Speicher) und teures Kopieren/Zeichnen der gesamten Liste.
-    private const int MaxBreadcrumb = 5000;
-    // Breadcrumb-Neuaufbau ist O(n) (ganze Linie neu). Bei schnellem Punkt-Zufluss (Rad/Auto) höchstens
-    // alle 2,5 s neu zeichnen – die verzögerte Spur HINTER dem Nutzer ist visuell nicht wahrnehmbar.
-    private long _letztBreadcrumbMs = -100000;
-    private const long BreadcrumbRedrawMs = 2500;
-    private IDispatcherTimer? _breadcrumbTimer;   // zeichnet ein gedrosselt übersprungenes Segment verzögert nach
+    private readonly TageswegEbene _tagesweg;     // heute gewanderter Weg (unter der Route)
     // Gruppen-Position: eigene Live-Position teilen + Mitglieder als Marker zeigen (Code-basiert).
     private MemoryLayer _gruppeLayer = null!;
     private string _gruppeCode = "";              // aktiver Gruppen-Code (leer = nicht in einer Gruppe)
@@ -72,7 +54,7 @@ public partial class MainPage : ContentPage
     private double _letzteRes = -1;               // zuletzt gezeichnete Auflösung (Chevron-Größen-Redraw)
     private TileLayer _basisLayer = null!;
     private TileLayer _wanderLayer = null!;
-    private HttpTileSource _aktiveQuelle = null!;
+    private bool _nachtJetzt;
     private Kartenmodus _modusJetzt;     // aktuell angewandter Kartenmodus (Abgleich mit Einstellungen-Seite)
     private string _profilJetzt = "";    // aktuell angewandtes Fortbewegungsprofil
     private string _ankunftText = "";
@@ -127,12 +109,6 @@ public partial class MainPage : ContentPage
     // Reroute-Drosselung über eine MONOTONE Uhr (Environment.TickCount64, ms seit Systemstart),
     // nicht DateTime.Now – sonst könnte ein Uhren-/NTP-/DST-Sprung die Sperre verklemmen.
     private long _letztRerouteMs = -10000;
-    // Track-Aufnahme (lokal speichern, beim App-Ende hochladen)
-    private bool _aufnahme;
-    private bool _autoAufnahmeProbiert;   // Auto-Aufnahme nur einmal pro App-Sitzung starten
-    private DateTime _aufnahmeStart;
-    private readonly List<(double lat, double lon)> _track = new();
-    private readonly object _trackLock = new();
     // Alternativrouten
     private List<RouteErgebnis> _alternativen = new();
 
@@ -152,29 +128,31 @@ public partial class MainPage : ContentPage
         _fahrtrichtung = true;   // Karte beim Start in Blickrichtung ausrichten (course-up); Kompass-Knopf schaltet auf Norden um
 
         _map = new Mapsui.Map();
-        // Effektiver Basiskarten-Modus = Nutzer-Kartenwahl, ggf. vom Farbmodus (Nacht/Auto) auf Dunkel
-        // umgebogen. So startet die Navigations-Karte gleich im richtigen Tag-/Nacht-Stil.
-        var startModus = EffektiverKartenmodus();
-        _aktiveQuelle = MapQuellen.Quelle(startModus);
-        _map.Layers.Add(EuropaKarte.Ebene(startModus));   // grobe Grundkarte, auch ohne Internet
-        _basisLayer = new TileLayer(_aktiveQuelle) { Name = "Basis" };
+        // So startet die Navigations-Karte gleich in der gewählten Art, nachts abgedunkelt.
+        _modusJetzt = Einst.Karte;
+        _nachtJetzt = IstNacht;
+        _map.Layers.Add(EuropaKarte.Ebene(_nachtJetzt));   // grobe Grundkarte, auch ohne Internet
+        _basisLayer = EuropaKarte.Basis(_modusJetzt, _nachtJetzt);
+        QuelleZeigen();
+        NaviPanel.PropertyChanged += (_, e) => { if (e.PropertyName == nameof(IsVisible)) QuelleHoeheSetzen(); };
         _map.Layers.Add(_basisLayer);
         _wanderLayer = WanderEbene.Neu();
         _map.Layers.Add(_wanderLayer);
-        _modusJetzt = startModus; _profilJetzt = Einst.Profil;   // Ausgangszustand für den Einstellungs-Abgleich
+        _profilJetzt = Einst.Profil;   // Ausgangszustand für den Einstellungs-Abgleich
         // Tour-Routen-Overlay (unter der aktiven Route): dezent, antippbar zum „Abwandern".
         _tourLayer = new MemoryLayer("Touren") { Style = null };
         _map.Layers.Add(_tourLayer);
-        // Breadcrumb-Spur (zurückgelegter Weg): dezent, liegt ÜBER dem Tour-Overlay, aber
-        // UNTER der aktiven Route und dem Positionsmarker. Style = null: kein Layer-Default-Symbol.
-        _breadcrumbLayer = new MemoryLayer("Breadcrumb") { Style = null };
-        _map.Layers.Add(_breadcrumbLayer);
+        // Heute gewanderter Weg: ÜBER den Touren, aber UNTER der aktiven Route und dem Positionsmarker.
+        _tagesweg = new TageswegEbene(Dispatcher);
+        _map.Layers.Add(_tagesweg.Ebene);
         _routeLayer = new MemoryLayer("Route") { Style = null };
         _map.Layers.Add(_routeLayer);
         _map.Layers.Add(AnmarschEbene());   // gepunktete Linie bis zum Anfang der Route
+        _map.Layers.Add(ZielwegEbene());    // gepunktete Linie vom Ende der Route bis zum Ziel
         // Richtungspfeil (Routenfarbe): liegt ÜBER der (blauen) Route, aber UNTER dem Positionsmarker.
         _richtungLayer = new MemoryLayer("Richtung") { Style = null };
         _map.Layers.Add(_richtungLayer);
+        _map.Layers.Add(ZielEbene());       // Nadel am Ziel
         // Gruppen-Mitglieder (Live-Marker): über der Route/dem Richtungspfeil, aber UNTER dem
         // eigenen Positions-Beam. Style = null: jedes Feature bringt seinen eigenen Style mit.
         _gruppeLayer = new MemoryLayer("Gruppe") { Style = null };
@@ -218,7 +196,7 @@ public partial class MainPage : ContentPage
         HoeheInfo.Text = L.T("mp_hoehenprofil");
         // Bei Laufzeit-Sprachwechsel die Platzhalter neu setzen, solange keine Route läuft
         // (während aktiver Navigation tragen sie Routeninfos, die nicht überschrieben werden dürfen).
-        L.Geaendert += () => MainThread.BeginInvokeOnMainThread(() =>
+        L.Geaendert += () => Hauptfaden.Tun(() =>
         {
             if (_navPunkte == null) { ZielLabel.Text = L.T("ziel"); HoeheInfo.Text = L.T("mp_hoehenprofil"); }
         });
@@ -238,7 +216,7 @@ public partial class MainPage : ContentPage
             _letztLangdruckMs = Environment.TickCount64;   // den evtl. folgenden Tap (Map.Info) unterdrücken
             var welt = _map.Navigator.Viewport.ScreenToWorld(e.ScreenPosition.X, e.ScreenPosition.Y);
             var (lon, lat) = ZuGeo(welt.X, welt.Y);
-            MainThread.BeginInvokeOnMainThread(() => _ = KontextmenueZeigen(lat, lon));
+            Hauptfaden.Tun(() => _ = KontextmenueZeigen(lat, lon));
         };
     }
 
@@ -255,7 +233,7 @@ public partial class MainPage : ContentPage
         if (autoAus && StatusPille.IsVisible)
         {
             var meins = text;
-            Dispatcher.DispatchDelayed(TimeSpan.FromSeconds(3), () => { if (StatusLabel.Text == meins) Status(null); });
+            Dispatcher.Spaeter(TimeSpan.FromSeconds(3), () => { if (StatusLabel.Text == meins) Status(null); });
         }
     }
 
@@ -268,6 +246,7 @@ public partial class MainPage : ContentPage
         // beim Zurückkehren auf die Karte anwenden.
         try { DeviceDisplay.Current.KeepScreenOn = Einst.BildschirmWach; } catch (Exception ex) { Debug.WriteLine(ex); }
         RotationssperreAktualisieren();
+        _tagesweg.Start();
         KartenEinstellungenAnwenden();   // Kartenmodus/Profil/Overlay aus der Einstellungen-Seite übernehmen
         if (!_berechtigungGeprueft)
         {
@@ -293,14 +272,6 @@ public partial class MainPage : ContentPage
         GruppeIconAktualisieren();
         if (_gruppeCode.Length > 0) GruppeStart(); else GruppeStop();
 
-        // Track-Aufnahme automatisch starten (Default), wenn in den Einstellungen aktiviert.
-        if (Einst.AutoAufnahme && !_aufnahme && !_autoAufnahmeProbiert)
-        {
-            _autoAufnahmeProbiert = true;
-            AufnahmeStart();
-            Status(L.T("st_aufnahme_laeuft"), autoAus: true);
-        }
-
         if (GeplanteTour != null || GeplantesZiel != null)
         {
             await GroesseAbwarten();
@@ -321,6 +292,11 @@ public partial class MainPage : ContentPage
     protected override void OnDisappearing()
     {
         base.OnDisappearing();
+        Sicherheitsnetz.Geschuetzt(Verschwinden);
+    }
+
+    private void Verschwinden()
+    {
         _waechter.Stopp();
         if (_navAktiv) Meldung.Notiz("NAV", "Navigationsseite verlassen (OnDisappearing) trotz aktiver Navigation");
         _seiteLebt = false;  // ab hier dürfen fire-and-forget-Fortsetzungen die UI nicht mehr berühren
@@ -329,13 +305,13 @@ public partial class MainPage : ContentPage
         GruppeLive.Geaendert -= GruppeGewechselt;
     }
 
-    /// <summary>Beendet eine laufende Navigation + stoppt Sensoren (für Logout).</summary>
+    /// <summary>Beendet eine laufende Navigation + stoppt Sensoren (für „App beenden“).</summary>
     public static void AktiveSitzungBeenden()
     {
         if (_aktuell == null) return;
-        MainThread.BeginInvokeOnMainThread(() =>
+        Hauptfaden.Tun(() =>
         {
-            _aktuell.NavigationBeenden("Sitzung beendet (Logout)");
+            _aktuell.NavigationBeenden("App beendet (Menü)");
             _aktuell.SensorenStoppen();
         });
     }

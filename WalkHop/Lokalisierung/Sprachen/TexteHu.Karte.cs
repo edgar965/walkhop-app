@@ -1,0 +1,252 @@
+namespace WalkHop;
+
+// Ungarisch, zweiter Teil: Offline-Karten, Konto, Navigation, Übersicht.
+internal static partial class TexteHu
+{
+    private static void KarteUndKonto(Dictionary<string, string> t)
+    {
+        t["einst_sec_offline"] = "OFFLINE TÉRKÉPEK";
+        t["einst_offline_info"] = "Elmenti a helyed körüli térképet (3 km), ha útközben nincs hálózat.";
+        t["einst_offline_laden_btn"] = "📥 Környék letöltése";
+        t["einst_cache_leeren_btn"] = "🗑 Minden offline térkép törlése";
+
+        // Offline-Regionen + Pakete
+        t["region_keine"] = "Nincs elérhető régió.";
+        t["region_kein_netz"] = "Nincs kapcsolat a szerverrel. A listához egyszer internet kell.";
+        t["einst_sec_regionen"] = "EGÉSZ RÉGIÓ LETÖLTÉSE";
+        t["region_laden_knopf"] = "📥 Régió letöltése";
+        t["region_info"] = "Megmutatja az összes letölthető régiót, például Lanzarotét. A „Túra” térképet menti el.";
+        t["region_wahl_fein"] = "{0}. szint, több részlet · kb. {1} MB";
+        t["region_wahl_normal"] = "{0}. szint · kb. {1} MB";
+        t["region_wahl_titel"] = "Nagyítási szint: {0}";
+        t["region_feiner"] = "Koppints a több részletért ({0}. szint)";
+        t["region_stufe_mb"] = "{0}. szint: kb. {1} MB";
+        t["region_liste_laedt"] = "Régiók betöltése…";
+        t["region_nochmal"] = "↻ Újra";
+        t["region_geladen"] = "Letöltve · {1}. szint · {0} csempe · a térkép internet nélkül is működik";
+        t["region_geladen_navi"] = "Letöltve · {1}. szint · {0} csempe · a térkép és a navigáció internet nélkül is működik";
+        t["region_netz_fehlt"] = "A térkép letöltve, az úthálózat hiányzik – koppints a letöltéshez";
+        t["region_angefangen"] = "Hiányos: {0} / {1} csempe ({2}. szint) – koppints a folytatáshoz";
+        t["region_schon_da"] = "„{0}” már teljesen le van töltve.";
+        t["region_unvollstaendig"] = "Csak {0} csempe töltődött le a kb. {1} csempéből. Koppints újra, ha van Wi-Fi; a letöltött rész megmarad.";
+        t["region_fertig"] = "„{0}” régió elmentve: {1} csempe, {2} fotó ({3} MB).";
+        t["region_fortschritt_kacheln"] = "Térképek… {0}/{1}";
+        t["region_fortschritt_netz"] = "Úthálózat letöltése…";
+        t["region_zeile_navi"] = "{0} · {1} · navigációval";
+        t["region_fertig_navi"] = "Az útvonalak és a helykeresés itt mostantól internet nélkül is működnek.";
+        t["region_ohne_netz"] = "A térkép el van mentve, de az internet nélküli navigációhoz hiányzik az úthálózat. Koppints újra, ha van Wi-Fi; a letöltött rész megmarad.";
+        t["region_fortschritt_fotos"] = "Fotók… {0}/{1}";
+        t["offline_pakete_titel"] = "Offline térképeim";
+        t["region_hier"] = "📍 Itt vagy";
+        t["offline_paket_angefangen"] = "A letöltés nem fejeződött be";
+        t["region_andere_art"] = "Más térképtípushoz letöltve, ehhez még nem: „{0}”.";
+        t["offline_ausschnitt"] = "Kivágat, {0}";
+        t["offline_loeschen_btn"] = "🗑 Törlés";
+        t["offline_loeschen_titel"] = "Offline térkép törlése";
+        t["offline_loeschen_frage"] = "Törlöd a telefonról: „{0}”? A térképet később újra letöltheted.";
+        t["offline_loeschen_ja"] = "Törlés";
+        t["offline_loeschen_netz"] = "Ezt a térképet az alkalmazás régebbi verziója mentette. A törléshez egyszer internet kell.";
+        t["offline_pakete_leer"] = "Még nincs mentett offline csomag.";
+        t["offline_paket_detail"] = "{0} csempe · {1} fotó";
+        t["offline_paket_fertig"] = "„{0}” offline elmentve: {1} csempe, {2} fotó ({3} MB).";
+        t["dlg_offline_btn"] = "💾 Túra mentése offline";
+        t["dlg_offline_da"] = "Elmentve ✓";
+        t["tour_streifen_titel"] = "Milyen széles legyen a térkép a túra mentén?";
+        t["tour_streifen"] = "{0} mindkét oldalon · {1} kép · {2} MB";
+
+        // Cache-/Standardpunkt-Anzeige (Code)
+        t["cache_strich"] = "Foglalt hely: –";
+        t["cache_leer"] = "Foglalt hely: 0 MB";
+        t["cache_info"] = "Foglalt hely: {0:0.0} MB";
+        t["offline_fortschritt"] = "Letöltés… {0}/{1}";
+        t["standardname_berlin"] = "Brandenburgi kapu";
+        t["standardname_eigener"] = "saját pont";
+        t["entfernung_zeile"] = "📏 Távolság: {0}";
+        t["entfernung_zeile_von"] = "📏 Távolság: {0} (innen: {1})";
+
+        // Offline-/Standardpunkt-/Cache-Dialoge (Einstellungen)
+        t["offline_titel"] = "Offline térképek";
+        t["offline_laden_titel"] = "Letöltés offline használatra";
+        t["offline_kein_standort"] = "A jelenlegi hely nem érhető el – kapcsold be a GPS-t, és próbáld újra.";
+        t["offline_gespeichert"] = "{0} csempe offline elmentve a helyed körül.";
+        t["offline_fehler"] = "Hiba történt a letöltés közben.";
+        t["offline_nichts_geladen"] = "Nem töltődött le térkép. Ellenőrizd az internetkapcsolatot.";
+        t["offline_tagesgrenze"] = "Mára ennyi: az alkalmazás naponta legfeljebb {0} térképképet tölt le, hogy kímélje a térképszervert. A letöltött rész megmarad; folytasd holnap.";
+        t["offline_nur_wandern"] = "Hálózat nélkül akkor látod a térképet, ha ezt a térképtípust választod: „{0}”.";
+        t["standardpunkt_titel"] = "Tartalék hely";
+        t["standardpunkt_kein_standort"] = "A jelenlegi hely nem érhető el.";
+        t["standardpunkt_gesetzt"] = "Mostantól a jelenlegi helyed a tartalék hely.";
+        t["standort_keine_berechtigung"] = "Hiányzik a helyengedély. Engedélyezd a helyhozzáférést az alkalmazás beállításaiban.";
+        t["standort_gps_aus"] = "A helymeghatározás ki van kapcsolva. Kapcsold be a GPS-t/helyet, és próbáld újra.";
+        t["standort_fehler"] = "A helyet nem sikerült meghatározni. Próbáld újra.";
+        t["cache_leeren_titel"] = "Minden offline térkép törlése";
+        t["cache_leeren_frage"] = "Törlődik minden letöltött régió, túra és környék a fotókkal együtt, valamint a legutóbb megnézett térképek. Az útvonalaid megmaradnak.";
+        t["cache_leeren_btn"] = "Törlés";
+        t["konto_titel"] = "Fiók";
+        t["konto_testkonto"] = "Bejelentkezés nélkül";
+
+        // Registrierungs-Bestätigung + Demo-Limit-Hinweis
+        t["konto_bestaetigung_titel"] = "Majdnem kész!";
+        t["konto_bestaetigung_text"] = "Küldtünk neked egy e-mailt. Erősítsd meg a címedet a benne lévő linkkel. Addig is a megszokott módon használhatod az alkalmazást.";
+        t["demo_limit_titel"] = "Elérted a demókorlátot";
+        t["demo_limit_zeit"] = "Elhasználtad a mai demóidődet. Regisztrálj ingyen, ha többet szeretnél – vagy gyere vissza holnap.";
+        t["demo_limit_funktion"] = "Elhasználtad a mai demókeretedet. Regisztrálj ingyen, ha többet szeretnél – vagy gyere vissza holnap.";
+        t["demo_limit_registrieren"] = "Regisztráció";
+        t["demo_limit_spaeter"] = "Később";
+        t["konto_status_angemeldet"] = "Bejelentkezve: {0}";
+        t["konto_status_anonym"] = "Bejelentkezés nélkül próbálod az alkalmazást.";
+        t["konto_loeschen"] = "Fiók törlése";
+        t["konto_loeschen_anonym"] = "Adataim törlése a szerverről";
+        t["konto_loeschen_frage"] = "Törlődik a bejelentkezésed, a szerverről pedig az útvonalaid, felvételeid, értékeléseid és naplóid. Ez nem vonható vissza. A telefonon lévő térképek és útvonalak megmaradnak.";
+        t["konto_loeschen_frage_anonym"] = "A szerverről törlődnek az útvonalaid, felvételeid, értékeléseid és naplóid. Ez nem vonható vissza. A telefonon lévő térképek és útvonalak megmaradnak.";
+        t["konto_loeschen_gruppe"] = "Ezzel a csoportodból is kilépsz.";
+        t["konto_loeschen_passwort"] = "A biztonság kedvéért add meg a jelszavadat:";
+        t["konto_loeschen_ja"] = "Végleges törlés";
+        t["konto_loeschen_ok"] = "A szerveren lévő adataid törölve lettek. Az alkalmazást bejelentkezés nélkül tovább használhatod.";
+        t["konto_loeschen_fehler"] = "A törlés nem sikerült (hiba: {0}). Próbáld újra később.";
+        t["konto_server_weg"] = "A szerver most nem érhető el. Próbáld újra később.";
+        t["auth_titel_anlegen"] = "Fiók létrehozása vagy bejelentkezés";
+        t["auth_titel_anmelden"] = "Bejelentkezés";
+        t["auth_titel_anmelden_oder_anlegen"] = "Bejelentkezés vagy fiók létrehozása";
+        t["auth_sub_konto"] = "Hogy az útvonalaid minden eszközödön elérhetők legyenek.";
+        t["feld_vorname"] = "Keresztnév";
+        t["feld_name"] = "Vezetéknév";
+        t["feld_email"] = "E-mail";
+        t["feld_passwort"] = "Jelszó";
+        t["btn_anmelden"] = "Bejelentkezés";
+        t["btn_registrieren"] = "Regisztráció";
+        t["btn_abmelden"] = "Kijelentkezés";
+        t["ueber_titel"] = "Névjegy";
+        t["ueber_datenschutz"] = "Adatvédelem";
+        t["ueber_impressum"] = "Jogi információk";
+        t["ueber_lizenzen"] = "Felhasznált szoftverek";
+        t["version_label"] = "{0} verzió (build {1})";
+        t["server_label"] = "Szerver: {0}";
+
+        // Tarife
+        t["mp_start"] = "Indítás";
+        t["mp_stop"] = "Leállítás";
+        t["tageslimit_titel"] = "Elérted a mai korlátot";
+        t["tageslimit_routen"] = "Ma már minden útvonalat felhasználtál, amit a szerver naponta kiszámít. Holnap folytathatod.";
+        t["tageslimit_suche"] = "Ma már minden naponta lehetséges keresést felhasználtál. Holnap folytathatod.";
+        t["mp_zurueck"] = "Vissza";
+        t["mp_tour_titel"] = "TÚRA";
+        t["mp_zum_startpunkt"] = "🏁 A kiindulóponthoz";
+        t["mp_zum_naechsten"] = "📍 A legközelebbi ponthoz";
+        t["mp_route_umkehren"] = "🔄 Útvonal megfordítása";
+        t["mp_richtung"] = "Irány";
+        t["mp_hoehenprofil"] = "Magassági profil";
+        t["mp_hoehenprofil_werte"] = "Magassági profil  ↑ {0:0} m  ↓ {1:0} m";
+        t["mp_route_umgekehrt"] = "Útvonal megfordítva";
+        t["mp_anfahrt_tour"] = "Odaút + túra";
+        t["route_zusammenfassung"] = "{0} · {1:0} perc";
+
+        // MainPage Status / Ansagen / Dialoge
+        t["st_tour_vorbereiten"] = "Túra előkészítése…";
+        t["st_gps_nicht_verfuegbar"] = "A GPS nem érhető el";
+        t["st_warte_gps"] = "Várakozás a GPS-helyre…";
+        t["st_noch_kein_gps"] = "Még nincs GPS-hely";
+        t["st_start_standardpunkt"] = "Nincs GPS – indulás a tartalék helyről ({0})";
+        t["st_route_berechnet"] = "Útvonal számítása…";
+        t["st_keine_route"] = "Nem található útvonal";
+        t["st_routing_nicht_erreichbar"] = "Az útvonaltervezés most nem érhető el";
+        t["st_route_ungueltig"] = "Érvénytelen útvonal";
+        t["ansage_ziel_erreicht"] = "Megérkeztél a célhoz.";
+        t["st_ziel_erreicht"] = "🏁 Megérkeztél";
+        t["st_schon_am_ziel"] = "Már az útvonal céljánál vagy";
+        t["ansage_weg_endet"] = "Itt véget ér az út. A célig még {0} méter van hátra.";
+        t["st_weg_endet"] = "Itt véget ér az út, a célig még {0}";
+        t["ansage_vorab"] = "{0} méter múlva: {1}";
+        t["st_route_neu"] = "↻ Útvonal újratervezve";
+        t["ktx_hierhin"] = "🥾 Navigálás ide";
+        t["ktx_von_hier"] = "📍 Indulás innen";
+        t["st_start_gesetzt"] = "Indulás beállítva – koppints a célra";
+        t["poi_wohin"] = "Hová?";
+        t["poi_nach_name"] = "🔍 Keresés név szerint…";
+        t["poi_orte_suchen_titel"] = "Helyek keresése";
+        t["poi_orte_suchen_msg"] = "Egy hely vagy látnivaló neve:";
+        t["poi_suchen_btn"] = "Keresés";
+        t["poi_placeholder"] = "pl. múzeum";
+        t["st_suche"] = "Keresés…";
+        t["st_nichts_gefunden"] = "Nincs találat a térképrészleten";
+        t["poi_treffer"] = "{0} találat";
+        t["poi_dorthin_navigieren"] = "Navigáljunk oda?";
+        t["poi_navigieren_btn"] = "Navigálás";
+        t["st_suche_fehlgeschlagen"] = "A keresés nem sikerült";
+        t["ansage_sprachansagen_an"] = "Hangutasítások bekapcsolva.";
+        t["st_route_umgekehrt"] = "🔄 Az útvonal most fordított irányú";
+        t["st_anfahrt_berechnet"] = "Odaút számítása…";
+        t["st_keine_anfahrt"] = "Nem található odaút";
+        t["st_anfahrt_nicht_erreichbar"] = "Az odaút most nem érhető el";
+        t["notif_navigation"] = "Navigáció";
+        t["ue_such_placeholder"] = "Túra vagy hely keresése…";
+        t["ue_suche_kompakt"] = "Keresés";
+        t["ue_standort_btn"] = "📍 Hely";
+        t["ue_ort_placeholder"] = "Hely/cím mint középpont";
+        t["ue_umkreis"] = "Keresés a közelben";
+        t["ue_bahnhof"] = "🚉 Állomás a startnál";
+        t["ue_radius"] = "Sugár:";
+        t["ue_dlg_navi"] = "🧭 Navigáció indítása";
+        t["ue_dlg_gpx"] = "⬇ GPX-útvonal";
+        t["ue_dlg_termine"] = "Részletek és időpontok";
+        t["ue_dlg_poi_titel"] = "✨ Látnivalók az út mentén";
+
+        // Facetten-Chips
+        t["fac_alle"] = "Összes";
+        t["fac_stadt"] = "🏙 Város";
+        t["fac_see"] = "🌊 Tó és víz";
+        t["fac_wandern_kurz"] = "🥾 5 km-ig";
+        t["fac_wandern_lang"] = "🥾 15 km-től";
+        t["fac_wandern"] = "🥾 Gyalogtúra";
+        t["fac_radtour"] = "🚴 Biciklitúra";
+        t["fac_rundtour"] = "🔄 Körtúra";
+        t["fac_bahnanreise"] = "🚉 Vonat";
+        t["fac_qualitytour"] = "⭐ QualityTour";
+
+        // Uebersicht Status / Dialoge
+        t["ue_st_touren_laden"] = "Túrák betöltése…";
+        t["ue_st_touren_fehler"] = "A túrákat nem sikerült betölteni";
+        t["ue_st_ort_suchen"] = "Hely keresése…";
+        t["ue_st_ort_nicht_gefunden"] = "A hely nem található";
+        t["ue_st_ortssuche_fehlgeschlagen"] = "A helykeresés nem sikerült";
+        t["ue_st_kein_standort"] = "Nincs hely";
+        t["ue_st_standort_nicht_verfuegbar"] = "A hely nem érhető el";
+        t["ue_st_fotos_laden"] = "Fotók betöltése…";
+        t["ue_st_fotos_nicht_verfuegbar"] = "A fotók nem érhetők el";
+        t["ue_kein_kompass"] = "Az eszközben nincs iránytű – a térkép a haladási irányba fordul, amint elindulsz.";
+        t["mittelpunkt_label"] = "Középpont: {0}";
+        t["mittelpunkt_kartenmitte"] = "A térkép közepe";
+        t["mittelpunkt_standort"] = "saját helyem";
+        t["ue_treffer"] = "Találatok: {0}";
+        t["foto_navigieren"] = "🧭 Navigálás ide";
+        t["ktx_navigation_zu"] = "🧭 Navigálás ehhez";
+        t["ktx_neue_wanderung"] = "🥾 Új túra innen";
+        t["ktx_marker_setzen"] = "📌 Jelölő elhelyezése";
+        t["marker_titel"] = "Jelölő elhelyezése";
+        t["marker_msg"] = "A jelölő neve:";
+        t["marker_setzen_btn"] = "Elhelyezés";
+        t["marker_placeholder"] = "pl. találkozópont";
+        t["marker_default"] = "Jelölő";
+        t["marker_gesetzt"] = "📌 {0} elhelyezve";
+        t["nw_titel"] = "Új túra – milyen hosszú?";
+        t["nw_5km"] = "5 km gyalog";
+        t["nw_10km"] = "10 km gyalog";
+        t["nw_15km"] = "15 km gyalog";
+        t["nw_20km_rad"] = "20 km biciklivel";
+        t["nw_erzeuge"] = "⏳ {0:0} km-es túrák készítése…";
+        t["nw_keine"] = "Nem található túra.";
+        t["ue_gen_loeschen"] = "🗑 Kiszámított útvonalak törlése";
+        t["ue_gen_geloescht"] = "Kiszámított útvonalak törölve";
+        t["ue_gen_kat"] = "Kiszámított körtúra";
+        t["dlg_dauer_min"] = "{0} perc";
+        t["poi_dist"] = "{0} m-re az úttól";
+        t["poi_dist_kat"] = "{0} · {1} m-re az úttól";
+        t["sp_untertitel"] = "Fedezd fel Berlint és Brandenburgot – túrák és navigáció";
+        t["sp_navigation"] = "🧭 Navigáció";
+        t["sp_uebersicht"] = "🗺 Áttekintő térkép";
+        t["sp_touren"] = "Túrák";
+        t["sp_tour_suche"] = "Túra keresése…";
+        t["sp_leer_laden"] = "Túrák betöltése…";
+        t["sp_leer_fehler"] = "A túrákat nem sikerült betölteni.";
+    }
+}

@@ -1,0 +1,3 @@
+NSLocationWhenInUseUsageDescription = "WalkHop mostra la tua posizione sulla mappa e ti guida a destinazione. Se partecipi a un gruppo, i suoi membri vedono la tua posizione e il tuo ultimo percorso, anche con lo schermo bloccato.";
+NSLocationAlwaysAndWhenInUseUsageDescription = "WalkHop mostra la tua posizione sulla mappa e ti guida a destinazione. Se partecipi a un gruppo, i suoi membri vedono la tua posizione e il tuo ultimo percorso, anche con lo schermo bloccato.";
+NSMotionUsageDescription = "La bussola (direzione di marcia) usa i sensori di movimento per orientare la mappa.";

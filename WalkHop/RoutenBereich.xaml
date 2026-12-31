@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Einstellungen → Routen: ob, wie dicht und wo gelaufene Wege gespeichert werden, und die Liste aller Routen
+     (Edgar, 31.12.2026). -->
+<VerticalStackLayout xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+                     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+                     xmlns:loc="clr-namespace:WalkHop"
+                     x:Class="WalkHop.RoutenBereich"
+                     Spacing="12">
+    <VerticalStackLayout.Resources>
+        <Style x:Key="Karte" TargetType="Border">
+            <Setter Property="StrokeThickness" Value="0" />
+            <Setter Property="BackgroundColor" Value="White" />
+            <Setter Property="StrokeShape" Value="RoundRectangle 14" />
+            <Setter Property="Padding" Value="16,4" />
+        </Style>
+        <Style x:Key="Titel" TargetType="Label">
+            <Setter Property="FontSize" Value="16" />
+            <Setter Property="TextColor" Value="#0f172a" />
+        </Style>
+        <Style x:Key="Unter" TargetType="Label">
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="TextColor" Value="#475569" />
+        </Style>
+        <Style TargetType="Switch">
+            <Setter Property="OnColor" Value="#22c55e" />
+            <Setter Property="VerticalOptions" Value="Center" />
+        </Style>
+        <Style x:Key="Reiter" TargetType="Border">
+            <Setter Property="StrokeThickness" Value="0" />
+            <Setter Property="StrokeShape" Value="RoundRectangle 9" />
+            <Setter Property="Padding" Value="0,9" />
+        </Style>
+        <Style x:Key="ReiterText" TargetType="Label">
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="HorizontalOptions" Value="Center" />
+            <Setter Property="VerticalOptions" Value="Center" />
+        </Style>
+        <Style x:Key="Trenner" TargetType="BoxView">
+            <Setter Property="HeightRequest" Value="1" />
+            <Setter Property="Color" Value="#eef2f6" />
+        </Style>
+    </VerticalStackLayout.Resources>
+
+    <Border Style="{StaticResource Karte}">
+        <VerticalStackLayout Spacing="0">
+            <Grid ColumnDefinitions="*,Auto" Padding="0,12">
+                <VerticalStackLayout Grid.Column="0" Spacing="2">
+                    <Label Text="{loc:Translate routen_speichern_titel}" Style="{StaticResource Titel}" />
+                    <Label Text="{loc:Translate routen_speichern_sub}" Style="{StaticResource Unter}" />
+                </VerticalStackLayout>
+                <Switch Grid.Column="1" x:Name="SpeichernSchalter" AutomationId="routen_speichern" Toggled="OnSpeichern" />
+            </Grid>
+            <BoxView Style="{StaticResource Trenner}" />
+            <VerticalStackLayout x:Name="AbstandZeile" Spacing="8" Padding="0,12">
+                <Label Text="{loc:Translate routen_abstand_titel}" Style="{StaticResource Titel}" />
+                <Border Style="{StaticResource Karte}" Padding="4" BackgroundColor="#e2e8f0" StrokeShape="RoundRectangle 12">
+                    <Grid ColumnDefinitions="*,*,*" ColumnSpacing="2">
+                        <Border x:Name="Seg5" Grid.Column="0" AutomationId="routen_abstand_5" Style="{StaticResource Reiter}">
+                            <Border.GestureRecognizers>
+                                <TapGestureRecognizer Tapped="OnAbstand" CommandParameter="5" />
+                            </Border.GestureRecognizers>
+                            <Label x:Name="Lbl5" Text="{loc:Translate routen_abstand_5}" Style="{StaticResource ReiterText}" />
+                        </Border>
+                        <Border x:Name="Seg10" Grid.Column="1" AutomationId="routen_abstand_10" Style="{StaticResource Reiter}">
+                            <Border.GestureRecognizers>
+                                <TapGestureRecognizer Tapped="OnAbstand" CommandParameter="10" />
+                            </Border.GestureRecognizers>
+                            <Label x:Name="Lbl10" Text="{loc:Translate routen_abstand_10}" Style="{StaticResource ReiterText}" />
+                        </Border>
+                        <Border x:Name="Seg50" Grid.Column="2" AutomationId="routen_abstand_50" Style="{StaticResource Reiter}">
+                            <Border.GestureRecognizers>
+                                <TapGestureRecognizer Tapped="OnAbstand" CommandParameter="50" />
+                            </Border.GestureRecognizers>
+                            <Label x:Name="Lbl50" Text="{loc:Translate routen_abstand_50}" Style="{StaticResource ReiterText}" />
+                        </Border>
+                    </Grid>
+                </Border>
+                <Label Text="{loc:Translate routen_abstand_sub}" Style="{StaticResource Unter}" />
+            </VerticalStackLayout>
+            <BoxView Style="{StaticResource Trenner}" />
+            <Grid ColumnDefinitions="*,Auto" Padding="0,12">
+                <VerticalStackLayout Grid.Column="0" Spacing="2">
+                    <Label Text="{loc:Translate routen_server_titel}" Style="{StaticResource Titel}" />
+                    <Label Text="{loc:Translate routen_server_sub}" Style="{StaticResource Unter}" />
+                </VerticalStackLayout>
+                <Switch Grid.Column="1" x:Name="ServerSchalter" AutomationId="routen_server" Toggled="OnServer" />
+            </Grid>
+        </VerticalStackLayout>
+    </Border>
+
+    <Label Text="{loc:Translate routen_liste_titel}" FontSize="12" FontAttributes="Bold" TextColor="#475569" Margin="4,8,0,0" />
+    <Border Style="{StaticResource Karte}">
+        <VerticalStackLayout Spacing="0">
+            <Label x:Name="LeerText" AutomationId="routen_leer" Text="{loc:Translate routen_leer}" FontSize="14"
+                   TextColor="#475569" Padding="0,14" />
+            <VerticalStackLayout x:Name="ListeBox" Spacing="0" />
+        </VerticalStackLayout>
+    </Border>
+</VerticalStackLayout>

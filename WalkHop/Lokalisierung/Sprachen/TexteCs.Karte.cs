@@ -1,0 +1,252 @@
+namespace WalkHop;
+
+// Tschechisch, zweiter Teil: Offline-Karten, Konto, Navigation, Übersicht.
+internal static partial class TexteCs
+{
+    private static void KarteUndKonto(Dictionary<string, string> t)
+    {
+        t["einst_sec_offline"] = "OFFLINE MAPY";
+        t["einst_offline_info"] = "Uloží mapu kolem tvé polohy (3 km) na cesty bez sítě.";
+        t["einst_offline_laden_btn"] = "📥 Stáhnout okolí";
+        t["einst_cache_leeren_btn"] = "🗑 Smazat všechny offline mapy";
+
+        // Offline-Regionen + Pakete
+        t["region_keine"] = "Žádné oblasti nejsou k dispozici.";
+        t["region_kein_netz"] = "Bez spojení se serverem. Seznam jednou potřebuje internet.";
+        t["einst_sec_regionen"] = "STÁHNOUT CELOU OBLAST";
+        t["region_laden_knopf"] = "📥 Stáhnout oblast";
+        t["region_info"] = "Ukáže všechny oblasti ke stažení, například Lanzarote. Uloží se mapa „Turistická“.";
+        t["region_wahl_fein"] = "Úroveň {0}, více detailů · asi {1} MB";
+        t["region_wahl_normal"] = "Úroveň {0} · asi {1} MB";
+        t["region_wahl_titel"] = "Úroveň přiblížení: {0}";
+        t["region_feiner"] = "Klepni pro více detailů (úroveň {0})";
+        t["region_stufe_mb"] = "Úroveň {0}: asi {1} MB";
+        t["region_liste_laedt"] = "Načítají se oblasti…";
+        t["region_nochmal"] = "↻ Zkusit znovu";
+        t["region_geladen"] = "Staženo · úroveň {1} · dlaždice: {0} · mapa funguje bez internetu";
+        t["region_geladen_navi"] = "Staženo · úroveň {1} · dlaždice: {0} · mapa a navigace fungují bez internetu";
+        t["region_netz_fehlt"] = "Mapa je stažená, chybí silniční síť – klepni pro stažení";
+        t["region_angefangen"] = "Neúplné: {0} z {1} dlaždic (úroveň {2}) – klepni pro pokračování";
+        t["region_schon_da"] = "„{0}“ už je kompletně stažená.";
+        t["region_unvollstaendig"] = "Staženo jen {0} z asi {1} dlaždic. Klepni znovu na Wi-Fi; stažené zůstane uložené.";
+        t["region_fertig"] = "Oblast „{0}“ uložena, dlaždice: {1}, fotky: {2} ({3} MB).";
+        t["region_fortschritt_kacheln"] = "Mapy… {0}/{1}";
+        t["region_fortschritt_netz"] = "Stahuje se silniční síť…";
+        t["region_zeile_navi"] = "{0} · {1} · s navigací";
+        t["region_fertig_navi"] = "Trasy a hledání míst tu teď fungují i bez internetu.";
+        t["region_ohne_netz"] = "Mapa je uložená, ale chybí silniční síť pro navigaci bez internetu. Klepni znovu na Wi-Fi; stažené zůstane uložené.";
+        t["region_fortschritt_fotos"] = "Fotky… {0}/{1}";
+        t["offline_pakete_titel"] = "Mé offline mapy";
+        t["region_hier"] = "📍 Jsi tady";
+        t["offline_paket_angefangen"] = "Stahování není dokončené";
+        t["region_andere_art"] = "Staženo pro jiný druh mapy, pro „{0}“ zatím ne.";
+        t["offline_ausschnitt"] = "Výřez z {0}";
+        t["offline_loeschen_btn"] = "🗑 Smazat";
+        t["offline_loeschen_titel"] = "Smazat offline mapu";
+        t["offline_loeschen_frage"] = "Smazat „{0}“ z telefonu? Mapu si můžeš později znovu stáhnout.";
+        t["offline_loeschen_ja"] = "Smazat";
+        t["offline_loeschen_netz"] = "Tato mapa byla uložena starší verzí aplikace. Ke smazání je jednou potřeba internet.";
+        t["offline_pakete_leer"] = "Zatím nejsou uložené žádné offline balíčky.";
+        t["offline_paket_detail"] = "dlaždice: {0} · fotky: {1}";
+        t["offline_paket_fertig"] = "„{0}“ uloženo offline, dlaždice: {1}, fotky: {2} ({3} MB).";
+        t["dlg_offline_btn"] = "💾 Uložit výlet offline";
+        t["dlg_offline_da"] = "Uloženo ✓";
+        t["tour_streifen_titel"] = "Jak široká má být mapa podél výletu?";
+        t["tour_streifen"] = "{0} na každou stranu · obrázky: {1} · {2} MB";
+
+        // Cache-/Standardpunkt-Anzeige (Code)
+        t["cache_strich"] = "Obsazené místo: –";
+        t["cache_leer"] = "Obsazené místo: 0 MB";
+        t["cache_info"] = "Obsazené místo: {0:0.0} MB";
+        t["offline_fortschritt"] = "Stahování… {0}/{1}";
+        t["standardname_berlin"] = "Braniborská brána";
+        t["standardname_eigener"] = "vlastní bod";
+        t["entfernung_zeile"] = "📏 Vzdálenost: {0}";
+        t["entfernung_zeile_von"] = "📏 Vzdálenost: {0} (od: {1})";
+
+        // Offline-/Standardpunkt-/Cache-Dialoge (Einstellungen)
+        t["offline_titel"] = "Offline mapy";
+        t["offline_laden_titel"] = "Stáhnout offline";
+        t["offline_kein_standort"] = "Aktuální poloha není dostupná – zapni GPS a zkus to znovu.";
+        t["offline_gespeichert"] = "Dlaždice uložené offline kolem tvé polohy: {0}.";
+        t["offline_fehler"] = "Při stahování došlo k chybě.";
+        t["offline_nichts_geladen"] = "Žádné mapy se nestáhly. Zkontroluj připojení k internetu.";
+        t["offline_tagesgrenze"] = "Pro dnešek konec: aplikace nestahuje víc než {0} mapových obrázků denně, aby šetřila mapový server. Stažené zůstane; pokračuj zítra.";
+        t["offline_nur_wandern"] = "Bez sítě mapu uvidíš, když zvolíš druh mapy „{0}“.";
+        t["standardpunkt_titel"] = "Náhradní poloha";
+        t["standardpunkt_kein_standort"] = "Aktuální poloha není dostupná.";
+        t["standardpunkt_gesetzt"] = "Tvá aktuální poloha je teď náhradní polohou.";
+        t["standort_keine_berechtigung"] = "Chybí oprávnění k poloze. Povol přístup k poloze v nastavení aplikace.";
+        t["standort_gps_aus"] = "Určování polohy je vypnuté. Zapni GPS/polohu a zkus to znovu.";
+        t["standort_fehler"] = "Polohu se nepodařilo zjistit. Zkus to znovu.";
+        t["cache_leeren_titel"] = "Smazat všechny offline mapy";
+        t["cache_leeren_frage"] = "Smažou se všechny stažené oblasti, výlety a okolí včetně fotek a naposledy zobrazené mapy. Tvé trasy zůstanou.";
+        t["cache_leeren_btn"] = "Smazat";
+        t["konto_titel"] = "Účet";
+        t["konto_testkonto"] = "Bez přihlášení";
+
+        // Registrierungs-Bestätigung + Demo-Limit-Hinweis
+        t["konto_bestaetigung_titel"] = "Už to skoro je!";
+        t["konto_bestaetigung_text"] = "Poslali jsme ti e-mail. Potvrď svou adresu odkazem, který v něm najdeš. Do té doby můžeš aplikaci používat jako obvykle.";
+        t["demo_limit_titel"] = "Limit ukázky vyčerpán";
+        t["demo_limit_zeit"] = "Dnešní čas ukázky je vyčerpaný. Zaregistruj se zdarma a využívej víc – nebo přijď zase zítra.";
+        t["demo_limit_funktion"] = "Dnešní limit ukázky je vyčerpaný. Zaregistruj se zdarma a využívej víc – nebo přijď zase zítra.";
+        t["demo_limit_registrieren"] = "Registrovat se";
+        t["demo_limit_spaeter"] = "Později";
+        t["konto_status_angemeldet"] = "Přihlášený účet: {0}";
+        t["konto_status_anonym"] = "Zkoušíš aplikaci bez přihlášení.";
+        t["konto_loeschen"] = "Smazat účet";
+        t["konto_loeschen_anonym"] = "Smazat má data na serveru";
+        t["konto_loeschen_frage"] = "Smaže se tvé přihlášení a na serveru tvé trasy, záznamy, hodnocení a protokoly. Nejde to vrátit zpět. Mapy a trasy v tomto telefonu zůstanou.";
+        t["konto_loeschen_frage_anonym"] = "Na serveru se smažou tvé trasy, záznamy, hodnocení a protokoly. Nejde to vrátit zpět. Mapy a trasy v tomto telefonu zůstanou.";
+        t["konto_loeschen_gruppe"] = "Zároveň opustíš svou skupinu.";
+        t["konto_loeschen_passwort"] = "Pro jistotu zadej své heslo:";
+        t["konto_loeschen_ja"] = "Trvale smazat";
+        t["konto_loeschen_ok"] = "Tvá data na serveru jsou smazaná. Aplikaci můžeš dál používat bez přihlášení.";
+        t["konto_loeschen_fehler"] = "Smazání se nepovedlo (chyba {0}). Zkus to později znovu.";
+        t["konto_server_weg"] = "Server teď není dostupný. Zkus to později znovu.";
+        t["auth_titel_anlegen"] = "Vytvořit účet nebo se přihlásit";
+        t["auth_titel_anmelden"] = "Přihlásit se";
+        t["auth_titel_anmelden_oder_anlegen"] = "Přihlásit se nebo vytvořit účet";
+        t["auth_sub_konto"] = "Aby byly tvé trasy dostupné na všech zařízeních.";
+        t["feld_vorname"] = "Jméno";
+        t["feld_name"] = "Příjmení";
+        t["feld_email"] = "E-mail";
+        t["feld_passwort"] = "Heslo";
+        t["btn_anmelden"] = "Přihlásit se";
+        t["btn_registrieren"] = "Registrovat se";
+        t["btn_abmelden"] = "Odhlásit se";
+        t["ueber_titel"] = "O aplikaci";
+        t["ueber_datenschutz"] = "Ochrana údajů";
+        t["ueber_impressum"] = "Právní informace";
+        t["ueber_lizenzen"] = "Použitý software";
+        t["version_label"] = "Verze {0} (build {1})";
+        t["server_label"] = "Server: {0}";
+
+        // Tarife
+        t["mp_start"] = "Start";
+        t["mp_stop"] = "Stop";
+        t["tageslimit_titel"] = "Dnešní limit vyčerpán";
+        t["tageslimit_routen"] = "Dnes už jsou využité všechny trasy, které server za den spočítá. Zítra to půjde dál.";
+        t["tageslimit_suche"] = "Dnes už jsou využitá všechna hledání, která jsou za den možná. Zítra to půjde dál.";
+        t["mp_zurueck"] = "Zpět";
+        t["mp_tour_titel"] = "VÝLET";
+        t["mp_zum_startpunkt"] = "🏁 Ke startu";
+        t["mp_zum_naechsten"] = "📍 K nejbližšímu bodu";
+        t["mp_route_umkehren"] = "🔄 Obrátit trasu";
+        t["mp_richtung"] = "Směr";
+        t["mp_hoehenprofil"] = "Výškový profil";
+        t["mp_hoehenprofil_werte"] = "Výškový profil  ↑ {0:0} m  ↓ {1:0} m";
+        t["mp_route_umgekehrt"] = "Trasa obrácena";
+        t["mp_anfahrt_tour"] = "Cesta na start + výlet";
+        t["route_zusammenfassung"] = "{0} · {1:0} min";
+
+        // MainPage Status / Ansagen / Dialoge
+        t["st_tour_vorbereiten"] = "Výlet se připravuje…";
+        t["st_gps_nicht_verfuegbar"] = "GPS není dostupná";
+        t["st_warte_gps"] = "Čeká se na polohu GPS…";
+        t["st_noch_kein_gps"] = "Zatím žádná poloha GPS";
+        t["st_start_standardpunkt"] = "Bez GPS – start z náhradní polohy ({0})";
+        t["st_route_berechnet"] = "Trasa se počítá…";
+        t["st_keine_route"] = "Trasa nenalezena";
+        t["st_routing_nicht_erreichbar"] = "Výpočet tras teď není dostupný";
+        t["st_route_ungueltig"] = "Neplatná trasa";
+        t["ansage_ziel_erreicht"] = "Jsi v cíli.";
+        t["st_ziel_erreicht"] = "🏁 Cíl dosažen";
+        t["st_schon_am_ziel"] = "Už jsi v cíli této trasy";
+        t["ansage_weg_endet"] = "Tady cesta končí. Do cíle zbývá {0} metrů.";
+        t["st_weg_endet"] = "Tady cesta končí, do cíle zbývá {0}";
+        t["ansage_vorab"] = "Za {0} metrů: {1}";
+        t["st_route_neu"] = "↻ Trasa přepočítána";
+        t["ktx_hierhin"] = "🥾 Navigovat sem";
+        t["ktx_von_hier"] = "📍 Začít odsud";
+        t["st_start_gesetzt"] = "Start nastaven – klepni na cíl";
+        t["poi_wohin"] = "Kam?";
+        t["poi_nach_name"] = "🔍 Hledat podle názvu…";
+        t["poi_orte_suchen_titel"] = "Hledat místa";
+        t["poi_orte_suchen_msg"] = "Název místa nebo zajímavosti:";
+        t["poi_suchen_btn"] = "Hledat";
+        t["poi_placeholder"] = "např. muzeum";
+        t["st_suche"] = "Hledá se…";
+        t["st_nichts_gefunden"] = "Ve výřezu mapy nic nenalezeno";
+        t["poi_treffer"] = "Výsledky: {0}";
+        t["poi_dorthin_navigieren"] = "Navigovat tam?";
+        t["poi_navigieren_btn"] = "Navigovat";
+        t["st_suche_fehlgeschlagen"] = "Hledání se nezdařilo";
+        t["ansage_sprachansagen_an"] = "Hlasové pokyny zapnuty.";
+        t["st_route_umgekehrt"] = "🔄 Trasa teď vede opačně";
+        t["st_anfahrt_berechnet"] = "Počítá se cesta na start…";
+        t["st_keine_anfahrt"] = "Cesta na start nenalezena";
+        t["st_anfahrt_nicht_erreichbar"] = "Cesta na start teď není dostupná";
+        t["notif_navigation"] = "Navigace";
+        t["ue_such_placeholder"] = "Hledat výlet nebo místo…";
+        t["ue_suche_kompakt"] = "Hledat";
+        t["ue_standort_btn"] = "📍 Poloha";
+        t["ue_ort_placeholder"] = "Místo/adresa jako střed";
+        t["ue_umkreis"] = "Hledat v okolí";
+        t["ue_bahnhof"] = "🚉 Nádraží na startu";
+        t["ue_radius"] = "Okruh:";
+        t["ue_dlg_navi"] = "🧭 Spustit navigaci";
+        t["ue_dlg_gpx"] = "⬇ Trasa GPX";
+        t["ue_dlg_termine"] = "Podrobnosti a termíny";
+        t["ue_dlg_poi_titel"] = "✨ Zajímavosti u cesty";
+
+        // Facetten-Chips
+        t["fac_alle"] = "Vše";
+        t["fac_stadt"] = "🏙 Město";
+        t["fac_see"] = "🌊 Jezera a voda";
+        t["fac_wandern_kurz"] = "🥾 do 5 km";
+        t["fac_wandern_lang"] = "🥾 od 15 km";
+        t["fac_wandern"] = "🥾 Pěší";
+        t["fac_radtour"] = "🚴 Na kole";
+        t["fac_rundtour"] = "🔄 Okruh";
+        t["fac_bahnanreise"] = "🚉 Vlak";
+        t["fac_qualitytour"] = "⭐ QualityTour";
+
+        // Uebersicht Status / Dialoge
+        t["ue_st_touren_laden"] = "Načítají se výlety…";
+        t["ue_st_touren_fehler"] = "Výlety se nepodařilo načíst";
+        t["ue_st_ort_suchen"] = "Hledá se místo…";
+        t["ue_st_ort_nicht_gefunden"] = "Místo nenalezeno";
+        t["ue_st_ortssuche_fehlgeschlagen"] = "Hledání místa se nezdařilo";
+        t["ue_st_kein_standort"] = "Žádná poloha";
+        t["ue_st_standort_nicht_verfuegbar"] = "Poloha není dostupná";
+        t["ue_st_fotos_laden"] = "Načítají se fotky…";
+        t["ue_st_fotos_nicht_verfuegbar"] = "Fotky nejsou dostupné";
+        t["ue_kein_kompass"] = "Zařízení nemá kompas – mapa se otočí ve směru chůze, jakmile vyrazíš.";
+        t["mittelpunkt_label"] = "Střed: {0}";
+        t["mittelpunkt_kartenmitte"] = "Střed mapy";
+        t["mittelpunkt_standort"] = "moje poloha";
+        t["ue_treffer"] = "Výsledky: {0}";
+        t["foto_navigieren"] = "🧭 Navigovat sem";
+        t["ktx_navigation_zu"] = "🧭 Navigovat do cíle";
+        t["ktx_neue_wanderung"] = "🥾 Nová túra odsud";
+        t["ktx_marker_setzen"] = "📌 Umístit značku";
+        t["marker_titel"] = "Umístit značku";
+        t["marker_msg"] = "Název značky:";
+        t["marker_setzen_btn"] = "Umístit";
+        t["marker_placeholder"] = "např. místo setkání";
+        t["marker_default"] = "Značka";
+        t["marker_gesetzt"] = "📌 {0} – umístěno";
+        t["nw_titel"] = "Nová túra – jak dlouhá?";
+        t["nw_5km"] = "5 km pěšky";
+        t["nw_10km"] = "10 km pěšky";
+        t["nw_15km"] = "15 km pěšky";
+        t["nw_20km_rad"] = "20 km na kole";
+        t["nw_erzeuge"] = "⏳ Vytvářejí se výlety, délka {0:0} km…";
+        t["nw_keine"] = "Žádná túra nenalezena.";
+        t["ue_gen_loeschen"] = "🗑 Smazat vypočítané trasy";
+        t["ue_gen_geloescht"] = "Vypočítané trasy odstraněny";
+        t["ue_gen_kat"] = "Vypočítaný okruh";
+        t["dlg_dauer_min"] = "{0} min";
+        t["poi_dist"] = "{0} m od cesty";
+        t["poi_dist_kat"] = "{0} · {1} m od cesty";
+        t["sp_untertitel"] = "Objevuj Berlín a Braniborsko – výlety a navigace";
+        t["sp_navigation"] = "🧭 Navigace";
+        t["sp_uebersicht"] = "🗺 Přehledová mapa";
+        t["sp_touren"] = "Výlety";
+        t["sp_tour_suche"] = "Hledat výlet…";
+        t["sp_leer_laden"] = "Načítají se výlety…";
+        t["sp_leer_fehler"] = "Výlety se nepodařilo načíst.";
+    }
+}

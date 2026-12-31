@@ -25,12 +25,12 @@ appium driver install uiautomator2
 
 # 2) Frische APK bauen + installieren (Tests prüfen die INSTALLIERTE App)
 dotnet build ..\SpinNaviApp\SpinNaviApp.csproj -c Release -f net10.0-android -p:AndroidSupportedAbis=x86_64
-adb -s emulator-5554 install -r ..\SpinNaviApp\bin\Release\net10.0-android\com.companyname.spinnaviapp-Signed.apk
+adb -s emulator-5554 install -r ..\SpinNaviApp\bin\Release\net10.0-android\com.walkhop.app-Signed.apk
 
 # 3) Standort-Berechtigung vorab erteilen (sonst verdeckt der Permission-Dialog
 #    die Navi-Seite – autoGrantPermissions greift hier nicht zuverlässig):
-adb -s emulator-5554 shell pm grant com.companyname.spinnaviapp android.permission.ACCESS_FINE_LOCATION
-adb -s emulator-5554 shell pm grant com.companyname.spinnaviapp android.permission.ACCESS_COARSE_LOCATION
+adb -s emulator-5554 shell pm grant com.walkhop.app android.permission.ACCESS_FINE_LOCATION
+adb -s emulator-5554 shell pm grant com.walkhop.app android.permission.ACCESS_COARSE_LOCATION
 
 # 4) Appium-Server starten (eigene Konsole)
 $env:ANDROID_HOME="C:\Program Files (x86)\Android\android-sdk"; appium
@@ -49,7 +49,7 @@ dotnet test
   nicht mehr, sondern prüfen nur. Das hält den Lauf schnell und stabil
   (kein Flyout-Kaskaden-/Mehrdeutigkeits-Problem).
 - MAUI bildet `AutomationId` auf Android als **resource-id** ab
-  (`com.companyname.spinnaviapp:id/<AutomationId>`) → `ResId(...)`; Texte über
+  (`com.walkhop.app:id/<AutomationId>`) → `ResId(...)`; Texte über
   `textContains` (mit Scroll-Fallback `DaText`).
 
 ## Hinweise

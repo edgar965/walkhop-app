@@ -173,7 +173,6 @@ internal static class ProtokollVersand
                 platform = DeviceInfo.Current.Platform.ToString(),
                 version = AppInfo.Current.VersionString,
                 build = AppInfo.Current.BuildString,
-                email = Auth.Email,
                 log = text,
             };
             using var anfrage = new HttpRequestMessage(HttpMethod.Post, AppConfig.ApiBase + "/navi/applog.json")

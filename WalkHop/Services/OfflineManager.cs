@@ -8,24 +8,23 @@ namespace WalkHop;
 public record OfflineSchaetzung(int Kacheln, int Fotos, long Bytes);
 
 /// <summary>Ergebnis eines Offline-Downloads.</summary>
+/// <param name="Grenze">Für heute sind genug Kartenbilder geladen, der Rest geht morgen (<see cref="Kachelgrenze"/>).</param>
 /// <param name="RoutingFehler">Das Straßennetz der Region ließ sich nicht laden; die Karte ist davon unberührt.</param>
-public record OfflineErgebnis(bool Ok, int Kacheln, int Fotos, long Bytes, string? Fehler = null, bool RoutingFehler = false);
+public record OfflineErgebnis(bool Ok, int Kacheln, int Fotos, long Bytes, string? Fehler = null, bool RoutingFehler = false,
+    bool Grenze = false);
 
 /// <summary>Orchestriert das Offline-Speichern: lädt die Raster-Kacheln einer Region bzw. einer
 /// Tour-Route + die zugehörigen verkleinerten Fotos und trägt das Paket in den Index ein.
 /// Schätzungen (Kachel-/Fotozahl, Größe) für die Anzeige VOR dem Download.</summary>
 public static class OfflineManager
 {
-    // Region: großflächig → Übersicht bis Straßenniveau (gedeckelt). Tour: enge bbox → höher zoomen.
-    // Die höchste Stufe einer Region wählt der Nutzer (KartenRegion.Stufen).
+    // Die höchste Stufe einer Region wählt der Nutzer (KartenRegion.Stufen). Touren: Streifen.
     public const int RegionMinZoom = 10;
-    public const int TourMinZoom = 11, TourMaxZoom = 16;
     // Nur Notbremse: Die größte Region hat mit Stufe 15 73.289 Kacheln, mit Stufe 14 18.505 (gezählt
     // 28.12.2026). Mit 6.000 fehlte bei neun von elf Regionen ein Teil der Stufe 14, ohne dass die App es sagte.
     public const int MaxKachelnRegion = 100000;
-    public const int MaxKachelnTour = 4000;
     private const long FotoBytesSchaetzung = 60 * 1024;   // ~60 KB je mittlerem Foto
-    private const double TourPuffer = 0.006;              // ~600 m Rand um die Tour-bbox
+    private const double TourPuffer = 0.006;              // ~600 m Rand um das Rechteck der Tour
     private const double FotoNahMeter = 150;              // Fotos ≤ 150 m an der Route gelten als „entlang"
 
     // ---- Schätzungen ------------------------------------------------------
@@ -34,19 +33,22 @@ public static class OfflineManager
         int kacheln = OfflineKarte.KachelAnzahl(r.MinLon, r.MinLat, r.MaxLon, r.MaxLat,
             RegionMinZoom, stufe, MaxKachelnRegion);
         int nFotos = fotos.Count(f => f.Id > 0 && InBbox(f, r.MinLon, r.MinLat, r.MaxLon, r.MaxLat));
-        return new OfflineSchaetzung(kacheln, nFotos, Bytes(kacheln, nFotos) + (Netz(r)?.Groesse ?? 0));
+        return new OfflineSchaetzung(kacheln, nFotos, Bytes(kacheln, stufe, nFotos) + (Netz(r)?.Groesse ?? 0));
     }
 
     /// <summary>Das Straßennetz der Region, falls es eines gibt und dieses Gerät damit rechnen kann.</summary>
     public static RoutingPaket? Netz(KartenRegion r) => GeraeteRouting.Verfuegbar ? r.Routing : null;
 
-    public static OfflineSchaetzung SchaetzeTour(List<(double lat, double lon)> route, List<FotoPunkt> fotos)
+    public static OfflineSchaetzung SchaetzeTour(List<(double lat, double lon)> route, double km, List<FotoPunkt> fotos)
     {
-        var (mnLon, mnLat, mxLon, mxLat) = TourBbox(route);
-        int kacheln = OfflineKarte.KachelAnzahl(mnLon, mnLat, mxLon, mxLat, TourMinZoom, TourMaxZoom, MaxKachelnTour);
+        int kacheln = Streifen.Kacheln(Streifen.Stuetzpunkte(route), km).Count();
         int nFotos = FotosNahRoute(route, fotos).Count;
-        return new OfflineSchaetzung(kacheln, nFotos, Bytes(kacheln, nFotos));
+        return new OfflineSchaetzung(kacheln, nFotos, Bytes(kacheln, Streifen.MaxZoom, nFotos));
     }
+
+    /// <summary>Satz für Nutzer, die eine andere Kartenart sehen: Gespeichert wird immer „Wandern“.</summary>
+    public static string KartenartHinweis =>
+        Einst.Karte == Kartenmodus.Wandern ? "" : "\n\n" + L.T("offline_nur_wandern", L.T("km_wandern"));
 
     // ---- Downloads --------------------------------------------------------
     public static async Task<OfflineErgebnis> LadeRegionAsync(KartenRegion r, int stufe, HttpTileSource quelle,
@@ -63,60 +65,67 @@ public static class OfflineManager
             if (Netz(r) is { } netz)
                 try { await RoutingSpeicher.LadeAsync(r, netz, Phase(prog, "netz")); }
                 catch (Exception ex) { routingFehler = true; Meldung.Notiz("ROUTING", "Download: " + ex.Message); }
-            var bereich = MercatorBox(r.MinLon, r.MinLat, r.MaxLon, r.MaxLat);
-            int kacheln = await OfflineKarte.DownloadAsync(quelle, bereich, RegionMinZoom, stufe,
-                MaxKachelnRegion, Phase(prog, "kacheln"));
+            var (kacheln, grenze) = await OfflineKarte.DownloadAsync(quelle, OfflineGebiet.Von(r, stufe), Phase(prog, "kacheln"));
             var ids = fotos.Where(f => f.Id > 0 && InBbox(f, r.MinLon, r.MinLat, r.MaxLon, r.MaxLat)).Select(f => f.Id);
             var (nFotos, fbytes) = await OfflineFotos.LadeVieleAsync(ids, Phase(prog, "fotos"));
-            long bytes = (long)kacheln * OfflineKarte.KachelBytesSchaetzung + fbytes + (routingFehler ? 0 : Netz(r)?.Groesse ?? 0);
+            long bytes = Kachelgroesse.Bytes(kacheln, stufe) + fbytes + (routingFehler ? 0 : Netz(r)?.Groesse ?? 0);
             OfflinePakete.Hinzufuegen(new OfflinePaket(OfflinePaket.RegionPraefix + r.Id, r.Name, "region",
                 kacheln, nFotos, bytes, Zeit(), OfflineGebiet.Von(r, stufe),
                 routingFehler || kacheln < SchaetzeRegion(r, stufe, new()).Kacheln * RegionStand.VollstaendigAb));
-            return new OfflineErgebnis(true, kacheln, nFotos, bytes, RoutingFehler: routingFehler);
+            return new OfflineErgebnis(true, kacheln, nFotos, bytes, RoutingFehler: routingFehler, Grenze: grenze);
         }
         catch (Exception ex) { System.Diagnostics.Debug.WriteLine(ex); return new OfflineErgebnis(false, 0, 0, 0, ex.Message); }
     }
 
     public static async Task<OfflineErgebnis> LadeTourAsync(string tourId, string name,
-        List<(double lat, double lon)> route, HttpTileSource quelle, List<FotoPunkt> fotos,
+        List<(double lat, double lon)> route, double km, HttpTileSource quelle, List<FotoPunkt> fotos,
         IProgress<(int done, int total, string phase)>? prog = null)
     {
         try
         {
-            var (mnLon, mnLat, mxLon, mxLat) = TourBbox(route);
-            var bereich = MercatorBox(mnLon, mnLat, mxLon, mxLat);
-            int kacheln = await OfflineKarte.DownloadAsync(quelle, bereich, TourMinZoom, TourMaxZoom,
-                MaxKachelnTour, Phase(prog, "kacheln"));
+            var gebiet = OfflineGebiet.Entlang(route, km);
+            int soll = gebiet.Kacheln(quelle.Schema).Count();
+            // Schon beim Start eintragen, wie bei der Region.
+            var paket = new OfflinePaket("tour:" + tourId, name, "tour", 0, 0, 0, Zeit(), gebiet, Unvollstaendig: true);
+            OfflinePakete.Hinzufuegen(paket);
+            var (kacheln, grenze) = await OfflineKarte.DownloadAsync(quelle, gebiet, Phase(prog, "kacheln"));
             var ids = FotosNahRoute(route, fotos);
             var (nFotos, fbytes) = await OfflineFotos.LadeVieleAsync(ids, Phase(prog, "fotos"));
-            long bytes = (long)kacheln * OfflineKarte.KachelBytesSchaetzung + fbytes;
-            OfflinePakete.Hinzufuegen(new OfflinePaket("tour:" + tourId, name, "tour", kacheln, nFotos, bytes, Zeit(), TourGebiet(route)));
-            return new OfflineErgebnis(true, kacheln, nFotos, bytes);
+            long bytes = Kachelgroesse.Bytes(kacheln, gebiet.MaxZoom) + fbytes;
+            OfflinePakete.Hinzufuegen(paket with
+            {
+                Kacheln = kacheln, Fotos = nFotos, Bytes = bytes, Zeit = Zeit(),
+                Unvollstaendig = kacheln < soll * RegionStand.VollstaendigAb,
+            });
+            return new OfflineErgebnis(true, kacheln, nFotos, bytes, Grenze: grenze);
         }
         catch (Exception ex) { System.Diagnostics.Debug.WriteLine(ex); return new OfflineErgebnis(false, 0, 0, 0, ex.Message); }
     }
 
-    /// <summary>Trägt einen frei gewählten Ausschnitt (Umgebung, sichtbare Karte) als Paket ein, damit er in
-    /// „Meine Offline-Karten“ steht und einzeln löschbar ist.</summary>
-    public static void AusschnittEintragen(MRect b, int minZoom, int maxZoom, int maxKacheln, int kacheln)
+    /// <summary>Trägt einen Ausschnitt (Umgebung des Standorts) als Paket ein, damit er in „Meine Offline-Karten“
+    /// steht und einzeln löschbar ist.</summary>
+    public static void AusschnittEintragen(OfflineGebiet gebiet, int kacheln) =>
+        OfflinePakete.Hinzufuegen(new OfflinePaket($"ausschnitt:{Zeit()}",
+            L.T("offline_ausschnitt", DateTime.Now.ToString("dd.MM.yyyy HH:mm")), "ausschnitt", kacheln, 0,
+            Kachelgroesse.Bytes(kacheln, gebiet.MaxZoom), Zeit(), gebiet));
+
+    public static OfflineGebiet Ausschnitt(MRect b, int minZoom, int maxZoom, int maxKacheln)
     {
         var (mnLon, mnLat) = SphericalMercator.ToLonLat(b.MinX, b.MinY);
         var (mxLon, mxLat) = SphericalMercator.ToLonLat(b.MaxX, b.MaxY);
-        OfflinePakete.Hinzufuegen(new OfflinePaket($"ausschnitt:{Zeit()}",
-            L.T("offline_ausschnitt", DateTime.Now.ToString("dd.MM.yyyy HH:mm")), "ausschnitt", kacheln, 0,
-            (long)kacheln * OfflineKarte.KachelBytesSchaetzung, Zeit(),
-            new OfflineGebiet(mnLon, mnLat, mxLon, mxLat, minZoom, maxZoom, maxKacheln)));
+        return new OfflineGebiet(mnLon, mnLat, mxLon, mxLat, minZoom, maxZoom, maxKacheln);
     }
 
-    internal static OfflineGebiet TourGebiet(List<(double lat, double lon)> route)
+    /// <summary>Rechteck, das Touren bis 31.12.2026 geladen haben. Nur noch zum Löschen alter Pakete.</summary>
+    internal static OfflineGebiet AltesTourGebiet(List<(double lat, double lon)> route)
     {
         var (mnLon, mnLat, mxLon, mxLat) = TourBbox(route);
-        return new OfflineGebiet(mnLon, mnLat, mxLon, mxLat, TourMinZoom, TourMaxZoom, MaxKachelnTour);
+        return new OfflineGebiet(mnLon, mnLat, mxLon, mxLat, 11, 16, 4000);
     }
 
     // ---- Helfer -----------------------------------------------------------
-    private static long Bytes(int kacheln, int fotos) =>
-        (long)kacheln * OfflineKarte.KachelBytesSchaetzung + (long)fotos * FotoBytesSchaetzung;
+    private static long Bytes(int kacheln, int maxZoom, int fotos) =>
+        Kachelgroesse.Bytes(kacheln, maxZoom) + (long)fotos * FotoBytesSchaetzung;
 
     private static long Zeit() => DateTimeOffset.UtcNow.ToUnixTimeSeconds();
 

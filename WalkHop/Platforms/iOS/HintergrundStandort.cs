@@ -6,7 +6,7 @@ namespace WalkHop;
 
 /// <summary>Der EINE Standort-Empfänger der App auf iOS: ein <see cref="CLLocationManager"/>, der ab App-Start bis
 /// App-Ende läuft – auch im HINTERGRUND (Bildschirm gesperrt / Handy in der Tasche). Jeder Fix wird sofort über
-/// <see cref="GpsSpeicher"/> gespeichert und geht an alle, die auf den nächsten warten (<see cref="HolenAsync"/>).
+/// <see cref="GpsVerteiler"/> verteilt und geht an alle, die auf den nächsten warten (<see cref="HolenAsync"/>).
 ///
 /// Hintergrund: MAUIs <c>Geolocation</c> setzt <c>AllowsBackgroundLocationUpdates</c> NICHT. Ohne das (und ohne
 /// <c>UIBackgroundModes=location</c> in der Info.plist) suspendiert iOS die App im Hintergrund → das GPS steht und eine
@@ -123,7 +123,7 @@ internal static class HintergrundStandort
             {
                 if (l.HorizontalAccuracy < 0) continue;   // laut Apple: Koordinate ungültig
                 neu = Umwandeln(l);
-                GpsSpeicher.Speichere(neu.Latitude, neu.Longitude, l.HorizontalAccuracy, DateTimeOffset.UtcNow);
+                GpsVerteiler.Neu(neu.Latitude, neu.Longitude, l.HorizontalAccuracy, DateTimeOffset.UtcNow);
             }
             if (neu == null) return;
             _letzter = neu;

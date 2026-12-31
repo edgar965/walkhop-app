@@ -6,7 +6,13 @@ namespace WalkHop;
 public record TourInfo(int Id, string Name, double Km, int DauerMin, string Kategorie,
                        List<(double lat, double lon)> Route, List<string> Facetten, string Farbe,
                        (double lat, double lon)? Start, string Bild, string Beschreibung,
-                       string Grad, bool Bahn, string DetailUrl);
+                       string Grad, bool Bahn, string DetailUrl)
+{
+    /// <summary>Gehört die Tour zu diesem Filter? Edgars Touren zählen zu den QualityTours und haben keinen eigenen
+    /// Filter mehr (Edgar, 31.12.2026); der Server liefert beide Kennzeichen weiter getrennt.</summary>
+    public bool HatFacette(string facette)
+        => Facetten.Contains(facette) || (facette == "qualitytour" && Facetten.Contains("edgars"));
+}
 
 /// <summary>Lädt die Touren-Liste (mit Routen-Geometrie + Facetten/Farbe/Start/Bild)
 /// vom Server (/ausfluege/routen.json) – für die Übersichtskarte und die Navigation.</summary>

@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Einstellungen → Benutzeroberfläche mit eigenen Unter-Reitern: Kopfleiste · Standort · Routenfarben (Edgar, 31.12.2026). -->
+<VerticalStackLayout xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+                     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+                     xmlns:loc="clr-namespace:WalkHop"
+                     x:Class="WalkHop.OberflaecheBereich"
+                     Spacing="12">
+    <VerticalStackLayout.Resources>
+        <Style x:Key="Karte" TargetType="Border">
+            <Setter Property="StrokeThickness" Value="0" />
+            <Setter Property="BackgroundColor" Value="White" />
+            <Setter Property="StrokeShape" Value="RoundRectangle 14" />
+            <Setter Property="Padding" Value="16,4" />
+        </Style>
+        <Style x:Key="Reiter" TargetType="Border">
+            <Setter Property="StrokeThickness" Value="0" />
+            <Setter Property="StrokeShape" Value="RoundRectangle 9" />
+            <Setter Property="Padding" Value="0,9" />
+        </Style>
+        <Style x:Key="ReiterText" TargetType="Label">
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="HorizontalOptions" Value="Center" />
+            <Setter Property="VerticalOptions" Value="Center" />
+            <Setter Property="LineBreakMode" Value="TailTruncation" />
+        </Style>
+    </VerticalStackLayout.Resources>
+
+    <Border Style="{StaticResource Karte}" Padding="4" BackgroundColor="#e2e8f0">
+        <Grid ColumnDefinitions="*,*,*" ColumnSpacing="2">
+            <Border x:Name="SegKopf" Grid.Column="0" Style="{StaticResource Reiter}">
+                <Border.GestureRecognizers>
+                    <TapGestureRecognizer Tapped="OnReiter" CommandParameter="kopf" />
+                </Border.GestureRecognizers>
+                <Label x:Name="LblKopf" Text="{loc:Translate einst_ui_kopf}" Style="{StaticResource ReiterText}" />
+            </Border>
+            <Border x:Name="SegStandort" Grid.Column="1" Style="{StaticResource Reiter}">
+                <Border.GestureRecognizers>
+                    <TapGestureRecognizer Tapped="OnReiter" CommandParameter="standort" />
+                </Border.GestureRecognizers>
+                <Label x:Name="LblStandort" Text="{loc:Translate einst_ui_standort}" Style="{StaticResource ReiterText}" />
+            </Border>
+            <Border x:Name="SegRouten" Grid.Column="2" Style="{StaticResource Reiter}">
+                <Border.GestureRecognizers>
+                    <TapGestureRecognizer Tapped="OnReiter" CommandParameter="routen" />
+                </Border.GestureRecognizers>
+                <Label x:Name="LblRouten" Text="{loc:Translate einst_ui_routen}" Style="{StaticResource ReiterText}" />
+            </Border>
+        </Grid>
+    </Border>
+
+    <Border x:Name="KopfKarte" Style="{StaticResource Karte}">
+        <VerticalStackLayout Spacing="4" Padding="0,10">
+            <Label Text="{loc:Translate einst_kopffarbe}" FontSize="16" TextColor="#0f172a" />
+            <VerticalStackLayout x:Name="KopffarbenBox" Spacing="0" />
+        </VerticalStackLayout>
+    </Border>
+
+    <Border x:Name="StandortKarte" Style="{StaticResource Karte}" IsVisible="False">
+        <VerticalStackLayout x:Name="StandortBox" Spacing="0" />
+    </Border>
+
+    <Border x:Name="RoutenKarte" Style="{StaticResource Karte}" IsVisible="False">
+        <VerticalStackLayout x:Name="RoutenBox" Spacing="0" />
+    </Border>
+</VerticalStackLayout>

@@ -1,0 +1,252 @@
+namespace WalkHop;
+
+// Niederländisch, zweiter Teil: Offline-Karten, Konto, Navigation, Übersicht.
+internal static partial class TexteNl
+{
+    private static void KarteUndKonto(Dictionary<string, string> t)
+    {
+        t["einst_sec_offline"] = "OFFLINEKAARTEN";
+        t["einst_offline_info"] = "Slaat de kaart rond je locatie (3 km) op voor onderweg zonder verbinding.";
+        t["einst_offline_laden_btn"] = "📥 Omgeving downloaden";
+        t["einst_cache_leeren_btn"] = "🗑 Alle offlinekaarten verwijderen";
+
+        // Offline-Regionen + Pakete
+        t["region_keine"] = "Geen regio's beschikbaar.";
+        t["region_kein_netz"] = "Geen verbinding met de server. Voor de lijst is één keer internet nodig.";
+        t["einst_sec_regionen"] = "HELE REGIO DOWNLOADEN";
+        t["region_laden_knopf"] = "📥 Regio downloaden";
+        t["region_info"] = "Toont alle regio's die je kunt downloaden, bijvoorbeeld Lanzarote. De kaart “Wandelen” wordt opgeslagen.";
+        t["region_wahl_fein"] = "Niveau {0}, meer details · ca. {1} MB";
+        t["region_wahl_normal"] = "Niveau {0} · ca. {1} MB";
+        t["region_wahl_titel"] = "Zoomniveau voor {0}";
+        t["region_feiner"] = "Tik voor meer details (niveau {0})";
+        t["region_stufe_mb"] = "Niveau {0}: ca. {1} MB";
+        t["region_liste_laedt"] = "Regio's laden…";
+        t["region_nochmal"] = "↻ Opnieuw proberen";
+        t["region_geladen"] = "Gedownload · niveau {1} · {0} tegels · kaart werkt zonder internet";
+        t["region_geladen_navi"] = "Gedownload · niveau {1} · {0} tegels · kaart en navigatie werken zonder internet";
+        t["region_netz_fehlt"] = "Kaart gedownload, wegennet ontbreekt nog – tik om het te downloaden";
+        t["region_angefangen"] = "Onvolledig: {0} van {1} tegels (niveau {2}) – tik om verder te gaan";
+        t["region_schon_da"] = "“{0}” is al volledig gedownload.";
+        t["region_unvollstaendig"] = "Slechts {0} van ongeveer {1} tegels gedownload. Tik via wifi nog een keer; wat al gedownload is, blijft bewaard.";
+        t["region_fertig"] = "Regio “{0}” opgeslagen: {1} tegels, {2} foto's ({3} MB).";
+        t["region_fortschritt_kacheln"] = "Kaarten… {0}/{1}";
+        t["region_fortschritt_netz"] = "Wegennet laden…";
+        t["region_zeile_navi"] = "{0} · {1} · met navigatie";
+        t["region_fertig_navi"] = "Routes en plaatsen zoeken werken hier nu ook zonder internet.";
+        t["region_ohne_netz"] = "De kaart is opgeslagen, maar het wegennet voor navigatie zonder internet ontbreekt nog. Tik via wifi nog een keer; wat al gedownload is, blijft bewaard.";
+        t["region_fortschritt_fotos"] = "Foto's… {0}/{1}";
+        t["offline_pakete_titel"] = "Mijn offlinekaarten";
+        t["region_hier"] = "📍 Je bent hier";
+        t["offline_paket_angefangen"] = "Download niet voltooid";
+        t["region_andere_art"] = "Gedownload voor een ander kaarttype, nog niet voor “{0}”.";
+        t["offline_ausschnitt"] = "Kaartdeel van {0}";
+        t["offline_loeschen_btn"] = "🗑 Verwijderen";
+        t["offline_loeschen_titel"] = "Offlinekaart verwijderen";
+        t["offline_loeschen_frage"] = "“{0}” van de telefoon verwijderen? Je kunt de kaart later opnieuw downloaden.";
+        t["offline_loeschen_ja"] = "Verwijderen";
+        t["offline_loeschen_netz"] = "Deze kaart is met een oudere app-versie opgeslagen. Om hem te verwijderen is één keer internet nodig.";
+        t["offline_pakete_leer"] = "Nog geen offlinekaarten opgeslagen.";
+        t["offline_paket_detail"] = "{0} tegels · {1} foto's";
+        t["offline_paket_fertig"] = "“{0}” offline opgeslagen: {1} tegels, {2} foto's ({3} MB).";
+        t["dlg_offline_btn"] = "💾 Tocht offline opslaan";
+        t["dlg_offline_da"] = "Opgeslagen ✓";
+        t["tour_streifen_titel"] = "Hoe breed moet de kaart langs de tocht zijn?";
+        t["tour_streifen"] = "{0} aan elke kant · {1} afbeeldingen · {2} MB";
+
+        // Cache-/Standardpunkt-Anzeige (Code)
+        t["cache_strich"] = "Gebruikte ruimte: –";
+        t["cache_leer"] = "Gebruikte ruimte: 0 MB";
+        t["cache_info"] = "Gebruikte ruimte: {0:0.0} MB";
+        t["offline_fortschritt"] = "Offline downloaden… {0}/{1}";
+        t["standardname_berlin"] = "Brandenburger Tor";
+        t["standardname_eigener"] = "mijn punt";
+        t["entfernung_zeile"] = "📏 Afstand: {0}";
+        t["entfernung_zeile_von"] = "📏 Afstand: {0} (vanaf {1})";
+
+        // Offline-/Standardpunkt-/Cache-Dialoge (Einstellungen)
+        t["offline_titel"] = "Offlinekaarten";
+        t["offline_laden_titel"] = "Offline downloaden";
+        t["offline_kein_standort"] = "Huidige locatie niet beschikbaar – zet gps aan en probeer het opnieuw.";
+        t["offline_gespeichert"] = "{0} tegels rond je locatie offline opgeslagen.";
+        t["offline_fehler"] = "Er is een fout opgetreden bij het downloaden.";
+        t["offline_nichts_geladen"] = "Er zijn geen kaarten gedownload. Controleer de internetverbinding.";
+        t["offline_tagesgrenze"] = "Genoeg voor vandaag: de app downloadt niet meer dan {0} kaartafbeeldingen per dag om de kaartserver te ontzien. Wat je hebt gedownload, blijft bewaard; ga morgen verder.";
+        t["offline_nur_wandern"] = "Zonder verbinding zie je de kaart als je het kaarttype “{0}” kiest.";
+        t["standardpunkt_titel"] = "Reservelocatie";
+        t["standardpunkt_kein_standort"] = "Huidige locatie niet beschikbaar.";
+        t["standardpunkt_gesetzt"] = "Je huidige locatie is nu de reservelocatie.";
+        t["standort_keine_berechtigung"] = "Geen toestemming voor je locatie. Geef de app toegang tot je locatie in de app-instellingen.";
+        t["standort_gps_aus"] = "De locatievoorzieningen staan uit. Zet gps/locatie aan en probeer het opnieuw.";
+        t["standort_fehler"] = "Je locatie kon niet worden bepaald. Probeer het opnieuw.";
+        t["cache_leeren_titel"] = "Alle offlinekaarten verwijderen";
+        t["cache_leeren_frage"] = "Alle gedownloade regio's, tochten en omgevingen inclusief foto's en de laatst bekeken kaarten worden verwijderd. Je eigen routes blijven bewaard.";
+        t["cache_leeren_btn"] = "Verwijderen";
+        t["konto_titel"] = "Account";
+        t["konto_testkonto"] = "Niet ingelogd";
+
+        // Registrierungs-Bestätigung + Demo-Limit-Hinweis
+        t["konto_bestaetigung_titel"] = "Bijna klaar!";
+        t["konto_bestaetigung_text"] = "We hebben je een e-mail gestuurd. Bevestig je adres via de link daarin. Tot die tijd kun je de app gewoon blijven gebruiken.";
+        t["demo_limit_titel"] = "Demolimiet bereikt";
+        t["demo_limit_zeit"] = "Je hebt je demotijd voor vandaag opgebruikt. Registreer je gratis voor meer – of kom morgen terug.";
+        t["demo_limit_funktion"] = "Je hebt je demotegoed voor vandaag opgebruikt. Registreer je gratis voor meer – of kom morgen terug.";
+        t["demo_limit_registrieren"] = "Registreren";
+        t["demo_limit_spaeter"] = "Later";
+        t["konto_status_angemeldet"] = "Ingelogd als {0}";
+        t["konto_status_anonym"] = "Je probeert de app zonder in te loggen.";
+        t["konto_loeschen"] = "Account verwijderen";
+        t["konto_loeschen_anonym"] = "Mijn gegevens op de server verwijderen";
+        t["konto_loeschen_frage"] = "Je account en, op de server, je routes, opnames, beoordelingen en logboeken worden verwijderd. Dit kan niet ongedaan worden gemaakt. Kaarten en routes op deze telefoon blijven bewaard.";
+        t["konto_loeschen_frage_anonym"] = "Je routes, opnames, beoordelingen en logboeken op de server worden verwijderd. Dit kan niet ongedaan worden gemaakt. Kaarten en routes op deze telefoon blijven bewaard.";
+        t["konto_loeschen_gruppe"] = "Je verlaat daarbij ook je groep.";
+        t["konto_loeschen_passwort"] = "Voer voor de zekerheid je wachtwoord in:";
+        t["konto_loeschen_ja"] = "Definitief verwijderen";
+        t["konto_loeschen_ok"] = "Je gegevens op de server zijn verwijderd. Je kunt de app zonder inloggen blijven gebruiken.";
+        t["konto_loeschen_fehler"] = "Het verwijderen is niet gelukt (fout {0}). Probeer het later opnieuw.";
+        t["konto_server_weg"] = "De server is op dit moment niet bereikbaar. Probeer het later opnieuw.";
+        t["auth_titel_anlegen"] = "Account maken of inloggen";
+        t["auth_titel_anmelden"] = "Inloggen";
+        t["auth_titel_anmelden_oder_anlegen"] = "Inloggen of account maken";
+        t["auth_sub_konto"] = "Zo heb je je routes op al je apparaten.";
+        t["feld_vorname"] = "Voornaam";
+        t["feld_name"] = "Achternaam";
+        t["feld_email"] = "E-mail";
+        t["feld_passwort"] = "Wachtwoord";
+        t["btn_anmelden"] = "Inloggen";
+        t["btn_registrieren"] = "Registreren";
+        t["btn_abmelden"] = "Uitloggen";
+        t["ueber_titel"] = "Over";
+        t["ueber_datenschutz"] = "Privacy";
+        t["ueber_impressum"] = "Colofon";
+        t["ueber_lizenzen"] = "Gebruikte software";
+        t["version_label"] = "Versie {0} (build {1})";
+        t["server_label"] = "Server: {0}";
+
+        // Tarife
+        t["mp_start"] = "Start";
+        t["mp_stop"] = "Stop";
+        t["tageslimit_titel"] = "Daglimiet bereikt";
+        t["tageslimit_routen"] = "Je hebt vandaag alle routes gebruikt die de server per dag berekent. Morgen kun je verder.";
+        t["tageslimit_suche"] = "Je hebt vandaag alle zoekopdrachten gebruikt die per dag mogelijk zijn. Morgen kun je verder.";
+        t["mp_zurueck"] = "Terug";
+        t["mp_tour_titel"] = "TOCHT";
+        t["mp_zum_startpunkt"] = "🏁 Naar het startpunt";
+        t["mp_zum_naechsten"] = "📍 Naar het dichtstbijzijnde punt";
+        t["mp_route_umkehren"] = "🔄 Route omkeren";
+        t["mp_richtung"] = "Richting";
+        t["mp_hoehenprofil"] = "Hoogteprofiel";
+        t["mp_hoehenprofil_werte"] = "Hoogteprofiel  ↑ {0:0} m  ↓ {1:0} m";
+        t["mp_route_umgekehrt"] = "Route omgekeerd";
+        t["mp_anfahrt_tour"] = "Aanlooproute + tocht";
+        t["route_zusammenfassung"] = "{0} · {1:0} min";
+
+        // MainPage Status / Ansagen / Dialoge
+        t["st_tour_vorbereiten"] = "Tocht voorbereiden…";
+        t["st_gps_nicht_verfuegbar"] = "Gps niet beschikbaar";
+        t["st_warte_gps"] = "Wachten op gps-locatie…";
+        t["st_noch_kein_gps"] = "Nog geen gps-locatie";
+        t["st_start_standardpunkt"] = "Geen gps – start vanaf de reservelocatie ({0})";
+        t["st_route_berechnet"] = "Route berekenen…";
+        t["st_keine_route"] = "Geen route gevonden";
+        t["st_routing_nicht_erreichbar"] = "Routeberekening nu niet bereikbaar";
+        t["st_route_ungueltig"] = "Ongeldige route";
+        t["ansage_ziel_erreicht"] = "Je hebt je bestemming bereikt.";
+        t["st_ziel_erreicht"] = "🏁 Bestemming bereikt";
+        t["st_schon_am_ziel"] = "Je bent al aan het eind van deze route";
+        t["ansage_weg_endet"] = "Hier eindigt het pad. Het is nog {0} meter tot je bestemming.";
+        t["st_weg_endet"] = "Hier eindigt het pad, nog {0} tot je bestemming";
+        t["ansage_vorab"] = "Over {0} meter: {1}";
+        t["st_route_neu"] = "↻ Route opnieuw berekend";
+        t["ktx_hierhin"] = "🥾 Hierheen navigeren";
+        t["ktx_von_hier"] = "📍 Vanaf hier starten";
+        t["st_start_gesetzt"] = "Start ingesteld – tik op je bestemming";
+        t["poi_wohin"] = "Waarheen?";
+        t["poi_nach_name"] = "🔍 Zoeken op naam…";
+        t["poi_orte_suchen_titel"] = "Plaatsen zoeken";
+        t["poi_orte_suchen_msg"] = "Naam van een plaats of bezienswaardigheid:";
+        t["poi_suchen_btn"] = "Zoeken";
+        t["poi_placeholder"] = "bijv. museum";
+        t["st_suche"] = "Zoeken…";
+        t["st_nichts_gefunden"] = "Niets gevonden in dit deel van de kaart";
+        t["poi_treffer"] = "Resultaten: {0}";
+        t["poi_dorthin_navigieren"] = "Daarheen navigeren?";
+        t["poi_navigieren_btn"] = "Navigeren";
+        t["st_suche_fehlgeschlagen"] = "Zoeken mislukt";
+        t["ansage_sprachansagen_an"] = "Gesproken aanwijzingen ingeschakeld.";
+        t["st_route_umgekehrt"] = "🔄 De route loopt nu andersom";
+        t["st_anfahrt_berechnet"] = "Aanlooproute berekenen…";
+        t["st_keine_anfahrt"] = "Geen aanlooproute gevonden";
+        t["st_anfahrt_nicht_erreichbar"] = "Aanlooproute nu niet beschikbaar";
+        t["notif_navigation"] = "Navigatie";
+        t["ue_such_placeholder"] = "Tocht of plaats zoeken…";
+        t["ue_suche_kompakt"] = "Zoeken";
+        t["ue_standort_btn"] = "📍 Locatie";
+        t["ue_ort_placeholder"] = "Plaats/adres als middelpunt";
+        t["ue_umkreis"] = "Zoeken in de omgeving";
+        t["ue_bahnhof"] = "🚉 Station bij de start";
+        t["ue_radius"] = "Straal:";
+        t["ue_dlg_navi"] = "🧭 Navigatie starten";
+        t["ue_dlg_gpx"] = "⬇ GPX-route";
+        t["ue_dlg_termine"] = "Details en data";
+        t["ue_dlg_poi_titel"] = "✨ Bezienswaardigheden onderweg";
+
+        // Facetten-Chips
+        t["fac_alle"] = "Alle";
+        t["fac_stadt"] = "🏙 Stad";
+        t["fac_see"] = "🌊 Meren en water";
+        t["fac_wandern_kurz"] = "🥾 tot 5 km";
+        t["fac_wandern_lang"] = "🥾 vanaf 15 km";
+        t["fac_wandern"] = "🥾 Wandelen";
+        t["fac_radtour"] = "🚴 Fietstocht";
+        t["fac_rundtour"] = "🔄 Rondtocht";
+        t["fac_bahnanreise"] = "🚉 Trein";
+        t["fac_qualitytour"] = "⭐ QualityTour";
+
+        // Uebersicht Status / Dialoge
+        t["ue_st_touren_laden"] = "Tochten laden…";
+        t["ue_st_touren_fehler"] = "Tochten konden niet worden geladen";
+        t["ue_st_ort_suchen"] = "Plaats zoeken…";
+        t["ue_st_ort_nicht_gefunden"] = "Plaats niet gevonden";
+        t["ue_st_ortssuche_fehlgeschlagen"] = "Zoeken naar de plaats mislukt";
+        t["ue_st_kein_standort"] = "Geen locatie";
+        t["ue_st_standort_nicht_verfuegbar"] = "Locatie niet beschikbaar";
+        t["ue_st_fotos_laden"] = "Foto's laden…";
+        t["ue_st_fotos_nicht_verfuegbar"] = "Foto's niet beschikbaar";
+        t["ue_kein_kompass"] = "Geen kompas in dit apparaat – de kaart draait mee in de looprichting zodra je loopt.";
+        t["mittelpunkt_label"] = "Middelpunt: {0}";
+        t["mittelpunkt_kartenmitte"] = "midden van de kaart";
+        t["mittelpunkt_standort"] = "mijn locatie";
+        t["ue_treffer"] = "Resultaten: {0}";
+        t["foto_navigieren"] = "🧭 Hierheen navigeren";
+        t["ktx_navigation_zu"] = "🧭 Navigeren naar";
+        t["ktx_neue_wanderung"] = "🥾 Nieuwe wandeling vanaf hier";
+        t["ktx_marker_setzen"] = "📌 Markering plaatsen";
+        t["marker_titel"] = "Markering plaatsen";
+        t["marker_msg"] = "Naam van de markering:";
+        t["marker_setzen_btn"] = "Plaatsen";
+        t["marker_placeholder"] = "bijv. trefpunt";
+        t["marker_default"] = "Markering";
+        t["marker_gesetzt"] = "📌 {0} geplaatst";
+        t["nw_titel"] = "Nieuwe wandeling – hoe lang?";
+        t["nw_5km"] = "5 km te voet";
+        t["nw_10km"] = "10 km te voet";
+        t["nw_15km"] = "15 km te voet";
+        t["nw_20km_rad"] = "20 km met de fiets";
+        t["nw_erzeuge"] = "⏳ Routes van {0:0} km maken…";
+        t["nw_keine"] = "Geen wandeling gevonden.";
+        t["ue_gen_loeschen"] = "🗑 Berekende routes verwijderen";
+        t["ue_gen_geloescht"] = "Berekende routes verwijderd";
+        t["ue_gen_kat"] = "Berekende rondtocht";
+        t["dlg_dauer_min"] = "{0} min";
+        t["poi_dist"] = "{0} m van de route";
+        t["poi_dist_kat"] = "{0} · {1} m van de route";
+        t["sp_untertitel"] = "Ontdek Berlijn en Brandenburg – tochten en navigatie";
+        t["sp_navigation"] = "🧭 Navigatie";
+        t["sp_uebersicht"] = "🗺 Overzichtskaart";
+        t["sp_touren"] = "Tochten";
+        t["sp_tour_suche"] = "Tocht zoeken…";
+        t["sp_leer_laden"] = "Tochten laden…";
+        t["sp_leer_fehler"] = "Tochten konden niet worden geladen.";
+    }
+}

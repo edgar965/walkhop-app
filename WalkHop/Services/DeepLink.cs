@@ -26,7 +26,7 @@ public static class DeepLink
         var code = CodeAusUri(uri);
         if (string.IsNullOrEmpty(code)) return;   // leerer/ungültiger Code → nichts tun
         _ausstehenderCode = code;
-        MainThread.BeginInvokeOnMainThread(() => _ = AusstehendAnwendenAsync());
+        Hauptfaden.Tun(() => _ = AusstehendAnwendenAsync());
     }
 
     /// <summary>Fragt zu einem zwischengespeicherten Link nach der Zustimmung und tritt dann bei. Gibt es noch keine

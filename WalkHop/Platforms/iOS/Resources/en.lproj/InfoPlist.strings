@@ -1,0 +1,3 @@
+NSLocationWhenInUseUsageDescription = "WalkHop shows your location on the map and guides you to your destination. If you join a group, its members see your location and your latest trail, even while the screen is locked.";
+NSLocationAlwaysAndWhenInUseUsageDescription = "WalkHop shows your location on the map and guides you to your destination. If you join a group, its members see your location and your latest trail, even while the screen is locked.";
+NSMotionUsageDescription = "The compass (direction of travel) uses the motion sensors to align the map.";

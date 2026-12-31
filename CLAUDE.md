@@ -8,13 +8,14 @@ Offline-Karten, Standort der Gruppe live. Server ist Django unter `AppConfig.Api
 > **`README.md` ist veraltet** — es beschreibt eine frühere WebView-Hülle. Die App ist komplett nativ (Mapsui, eigene
 > Navigation in C#). Den WebView gibt es nur noch als Selbsttest im Debug-Build (`TestPage`).
 
-Mehrere Marken: `AppConfig.Marke` und `ApplicationTitle` setzen den Namen (Vorgabe „WalkHop“). **Die App-ID
-`com.companyname.spinnaviapp` nie ändern** (hängt an Signierung, Provisioning und den Appium-IDs).
+Mehrere Marken: `AppConfig.Marke` und `ApplicationTitle` setzen den Namen (Vorgabe „WalkHop“). **App-ID nie ändern:**
+Android und Windows `com.walkhop.app` (csproj), iOS `walkhop` (GitHub-Variable `IOS_BUNDLE_ID`, überschreibt die csproj;
+daran hängen App Store Connect, Profil und TestFlight).
 
 ## Ordner
 `WalkHop/` die App · `WalkHop.Tests/` xUnit-Logiktests ohne MAUI · `WalkHop.UITests/` Appium, nur mit Emulator ·
 `tests/` JS-Testfälle für den Debug-Selbsttest · `tools/` Emulator-Einrichtung · `sign/` iOS-Signierung ·
-`.github/workflows/ios.yml` iOS-Build. Eigenes Git-Repo, **keine `.sln`** — je Projekt bauen.
+`.github/workflows/ios.yml` iOS-Build, `store-bilder.yml` App-Store-Bilder im Simulator (`tools/store_bilder/`). Eigenes Git-Repo, **keine `.sln`** — je Projekt bauen.
 
 ## Bauen und Testen (nur auf Ansage, siehe `../CLAUDE.md`)
 ```powershell
@@ -28,7 +29,7 @@ dotnet test WalkHop.Tests/WalkHop.Tests.csproj [--filter "FullyQualifiedName~Geo
   `E7F22WZ26P`. Verlangt das SDK ein neueres Xcode, `xcode-version` in `ios.yml` anheben.
 - `WalkHop.UITests` braucht Emulator, laufenden Appium-Server und vorher erteilte Standort-Erlaubnis. Genau ein
   App-Neustart je Fixture (`[OneTimeSetUp]`). `AutomationId` wird zur Android-`resource-id`
-  (`com.companyname.spinnaviapp:id/<id>`), angesprochen über `ResId(...)`.
+  (`com.walkhop.app:id/<id>`), angesprochen über `ResId(...)`.
 
 ## Aufbau
 - **Große Seiten sind `partial class`-es über mehrere Dateien** (je ~200–300 Zeilen) — immer alle Teile ansehen:
@@ -36,7 +37,7 @@ dotnet test WalkHop.Tests/WalkHop.Tests.csproj [--filter "FullyQualifiedName~Geo
     `.Navigation.cs` (Route, Manöver, Ansagen, Neuberechnung), `.Karte.cs`, `.Vorschlaege.cs`, `.Gruppe.cs`.
   - `UebersichtPage` = Startkarte (Touren, Umkreis, Filter, Suche): `.Karte.cs`, `.Touren.cs`, `.Dialog.cs`, `.Foto.cs`,
     `.Gruppe.cs`.
-  - `EinstellungenPage` = Reiter Allgemein/Navigation/Karte/Gruppe/Anmeldung, gemalt aus `Border`+`Label`
+  - `EinstellungenPage` = Reiter Allgemein/Navigation/Karte/Gruppe/Konto/Benutzeroberfläche, gemalt aus `Border`+`Label`
     (`TabWechseln(...)`).
 - Navigation über `AppShell` (`Shell.Current.GoToAsync("//navigation")`). Sensoren und Abfragen starten und stoppen in
   `OnAppearing`/`OnDisappearing`.
@@ -59,7 +60,7 @@ dotnet test WalkHop.Tests/WalkHop.Tests.csproj [--filter "FullyQualifiedName~Geo
 - **iOS-Hintergrund-GPS:** MAUI setzt `AllowsBackgroundLocationUpdates` nicht. Darum `UIBackgroundModes=location` und
   ein eigener `CLLocationManager` (`Platforms/iOS/HintergrundStandort.cs`), gestartet über `DauerGps` — sonst bricht die
   Navigation im Hintergrund ab.
-- Texte: `Lokalisierung/Texte.cs` (de/en), im XAML `{loc:Translate key}`, im Code `L.T("key", …)`.
+- Texte: `Lokalisierung/Texte.cs` (de/en), die 15 weiteren Sprachen (Liste: `Sprachen.cs`) in `Lokalisierung/Sprachen/`, im XAML `{loc:Translate key}`, im Code `L.T("key", …)`.
 - `Einst.cs` speichert die Einstellungen. `Protokoll.cs` schreibt ein Diagnoseprotokoll, fängt unbehandelte Fehler und
   schickt sie an den Server (`/opt/walkhop/logs/applogs/`).
 - `HaengerWache.cs` meldet Hänger ab 3 s sofort (`[STILLSTAND]`), `Bedienung.cs` schreibt Seiten und Berührungen mit

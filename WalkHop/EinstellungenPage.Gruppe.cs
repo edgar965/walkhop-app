@@ -12,7 +12,7 @@ namespace WalkHop;
 public partial class EinstellungenPage
 {
     // GruppeLive.Geaendert kann aus beliebigem Kontext kommen → auf den UI-Thread marshallen.
-    private void GruppeGeaendert() => MainThread.BeginInvokeOnMainThread(GruppeAnzeigen);
+    private void GruppeGeaendert() => Hauptfaden.Tun(GruppeAnzeigen);
 
     // Status + Knopf-Sichtbarkeit an den aktuellen Gruppen-Zustand anpassen.
     private void GruppeAnzeigen()

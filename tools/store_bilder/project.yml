@@ -1,0 +1,26 @@
+# Bauplan für XcodeGen: Daraus entsteht auf dem Mac StoreBilder.xcodeproj (nicht im Repo).
+# Reines Prüfpaket ohne eigene App: Es bedient die fertig installierte WalkHop-App über ihre Kennung.
+name: StoreBilder
+options:
+  deploymentTarget:
+    iOS: "17.0"
+targets:
+  StoreBilder:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [swift]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.walkhop.storebilder
+        GENERATE_INFOPLIST_FILE: YES
+        TARGETED_DEVICE_FAMILY: "1,2"
+        SWIFT_VERSION: "5.0"
+        CODE_SIGN_IDENTITY: "-"
+schemes:
+  StoreBilder:
+    build:
+      targets:
+        StoreBilder: [test]
+    test:
+      config: Debug
+      targets: [StoreBilder]

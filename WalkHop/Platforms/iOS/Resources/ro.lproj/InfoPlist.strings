@@ -1,0 +1,3 @@
+NSLocationWhenInUseUsageDescription = "WalkHop îți arată locația pe hartă și te conduce la destinație. Dacă intri într-un grup, membrii lui îți văd locația și ultimul drum parcurs, chiar și cu ecranul blocat.";
+NSLocationAlwaysAndWhenInUseUsageDescription = "WalkHop îți arată locația pe hartă și te conduce la destinație. Dacă intri într-un grup, membrii lui îți văd locația și ultimul drum parcurs, chiar și cu ecranul blocat.";
+NSMotionUsageDescription = "Busola (direcția de mers) folosește senzorii de mișcare pentru a orienta harta.";

@@ -36,7 +36,7 @@
         </DataTemplate>
     </Shell.ItemTemplate>
 
-    <!-- … und für Menü-Einträge wie „Beenden" (binden Text). -->
+    <!-- … und für Menü-Einträge wie „App beenden" (binden Text). -->
     <Shell.MenuItemTemplate>
         <DataTemplate>
             <Grid Padding="20,0" HeightRequest="50" BackgroundColor="#003153" ColumnDefinitions="*">
@@ -54,14 +54,10 @@
         <ShellContent ContentTemplate="{DataTemplate local:MainPage}" Route="MainPage" />
     </FlyoutItem>
 
-    <FlyoutItem x:Name="FiKonto" Title="Konto" Route="konto">
-        <ShellContent ContentTemplate="{DataTemplate local:KontoPage}" Route="KontoPage" />
-    </FlyoutItem>
-
     <FlyoutItem x:Name="FiEinstellungen" Title="Einstellungen" Route="einstellungen">
         <ShellContent ContentTemplate="{DataTemplate local:EinstellungenPage}" Route="EinstellungenPage" />
     </FlyoutItem>
 
-    <MenuItem x:Name="MiBeenden" Text="Beenden" Clicked="OnLogout" />
+    <MenuItem x:Name="MiBeenden" Text="App beenden" Clicked="OnBeenden" />
 
 </Shell>

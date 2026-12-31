@@ -12,14 +12,6 @@ public static class Einst
         set => Preferences.Set("ton", value);
     }
 
-    /// <summary>Anzahl bereits offline geladener Bereiche (lokaler Zähler fürs Offline-Kontingent:
-    /// P8 unbegrenzt, P5 3 inklusive, sonst nur gekaufte Karten).</summary>
-    public static int OfflineAnzahl
-    {
-        get => Preferences.Get("offline_anzahl", 0);
-        set => Preferences.Set("offline_anzahl", value);
-    }
-
     /// <summary>Karte folgt beim Start automatisch dem Standort.</summary>
     public static bool Folgen
     {
@@ -51,7 +43,11 @@ public static class Einst
     /// <summary>Kartenmodus (Wandern=Default wie in der Web-Navi).</summary>
     public static Kartenmodus Karte
     {
-        get => (Kartenmodus)Preferences.Get("karte", (int)Kartenmodus.Wandern);
+        get
+        {
+            var m = (Kartenmodus)Preferences.Get("karte", (int)Kartenmodus.Wandern);
+            return Enum.IsDefined(m) ? m : Kartenmodus.Wandern;   // 3 war bis 31.12.2026 „Dunkel“
+        }
         set => Preferences.Set("karte", (int)value);
     }
 
@@ -97,30 +93,30 @@ public static class Einst
         set => Preferences.Set("v_oberflaeche", value);
     }
 
-    /// <summary>App-Oberflächensprache: "de" | "en". Steuert NUR die Bedienoberfläche
+    /// <summary>App-Oberflächensprache, Kürzel aus <see cref="Sprachen"/>. Steuert NUR die Bedienoberfläche
     /// (über <see cref="Lokalisierung"/>). Die Navigation (Sprachansagen + Routing-Anweisungen) hat
     /// mit <see cref="NaviSprache"/> eine EIGENE Sprache, die der App-Sprache nur als Default folgt.
-    /// Default = Englisch; als Admin (e@edgarm.de bzw. Auth.IstAdmin) Deutsch – solange der Nutzer
-    /// noch nicht selbst gewählt hat (<see cref="SpracheGesetzt"/>).</summary>
+    /// Solange der Nutzer nicht selbst gewählt hat (<see cref="SpracheGesetzt"/>), gilt <see cref="StandardSprache"/>.</summary>
     public static string Sprache
     {
         get => Preferences.Get("sprache", StandardSprache);
         set => Preferences.Set("sprache", value);   // legt den Schlüssel an → SpracheGesetzt = true
     }
 
-    /// <summary>Hat der Nutzer die App-Sprache schon einmal explizit gewählt? Solange nicht, gilt die
-    /// Admin-Default-Regel (<see cref="StandardSprache"/>).</summary>
+    /// <summary>Hat der Nutzer die App-Sprache schon einmal explizit gewählt?</summary>
     public static bool SpracheGesetzt => Preferences.ContainsKey("sprache");
 
-    /// <summary>Default-Sprache ohne explizite Wahl: Admin → Deutsch, sonst Englisch.</summary>
-    public static string StandardSprache => Auth.IstAdmin ? "de" : "en";
+    /// <summary>Sprache ohne eigene Wahl: die des Handys, sonst Englisch; für Admins immer Deutsch. InstalledUICulture, weil
+    /// <see cref="Lokalisierung"/> die CurrentUICulture auf die App-Sprache umstellt.</summary>
+    public static string StandardSprache
+        => Auth.IstAdmin ? "de" : Sprachen.Finde(System.Globalization.CultureInfo.InstalledUICulture.TwoLetterISOLanguageName).Kuerzel;
 
     /// <summary>BCP-47-Code der App-Oberflächensprache aus <see cref="Sprache"/> (allgemeiner
     /// App-Locale). Für Navigation/Ansagen NICHT mehr verwendet – dort gilt <see cref="NaviLocale"/>.</summary>
-    public static string Locale => Sprache == "en" ? "en-US" : "de-DE";
+    public static string Locale => Sprachen.Finde(Sprache).Locale;
 
     /// <summary>Sprache NUR der Navigation – Sprachansagen (TTS) UND Routing-/Abbiege-Anweisungen
-    /// der Valhalla-Engine: "de" | "en". Bewusst getrennt von der App-Oberfläche (<see cref="Sprache"/>):
+    /// der Valhalla-Engine; Kürzel aus <see cref="Sprachen"/>. Bewusst getrennt von der App-Oberfläche (<see cref="Sprache"/>):
     /// das Umstellen ändert ausschließlich die Navi-Ausgabe, nicht die Bedienoberfläche.
     /// Default = aktuelle App-Sprache (<see cref="Sprache"/>), solange der Nutzer die Navi-Sprache
     /// noch nicht selbst gewählt hat (dann folgt sie automatisch der App-Sprache).</summary>
@@ -131,7 +127,7 @@ public static class Einst
     }
 
     /// <summary>BCP-47-Code für Valhalla/TTS aus <see cref="NaviSprache"/> (analog <see cref="Locale"/>).</summary>
-    public static string NaviLocale => NaviSprache == "en" ? "en-US" : "de-DE";
+    public static string NaviLocale => Sprachen.Finde(NaviSprache).Locale;
 
     // ---- Allgemein (Tab „Allgemein") -------------------------------------
     /// <summary>Maßeinheiten: "metrisch" | "imperial".</summary>
@@ -157,11 +153,27 @@ public static class Einst
         set => Preferences.Set("kompakte_suche", value);
     }
 
-    /// <summary>Track-Aufnahme automatisch beim App-Start beginnen (Default an).</summary>
-    public static bool AutoAufnahme
+    /// <summary>Gewanderte Wege auf dem Gerät behalten (Reiter „Routen"). Vorgabe an; wer früher „Track automatisch
+    /// aufzeichnen" ausgeschaltet hat, bekommt sie ausgeschaltet.</summary>
+    public static bool RoutenSpeichern
     {
-        get => Preferences.Get("auto_aufnahme", true);
-        set => Preferences.Set("auto_aufnahme", value);
+        get => Preferences.Get("routen_speichern", Preferences.Get("auto_aufnahme", true));
+        set => Preferences.Set("routen_speichern", value);
+    }
+
+    /// <summary>Abstand der gespeicherten Wegpunkte in Metern: 5, 10 oder 50.
+    /// Gemessen am 31.12.2026 an 23 min iPhone-Protokoll: 153, 87 und 21 Punkte je km.</summary>
+    public static int RoutenAbstandM
+    {
+        get => Preferences.Get("routen_abstand", (int)Tagesspur.NormalAbstandM);
+        set { Preferences.Set("routen_abstand", value); Tagesweg.AbstandGeaendert(); }
+    }
+
+    /// <summary>Routen zusätzlich im Konto ablegen. Vorgabe aus; das Einschalten ist die Einwilligung dazu.</summary>
+    public static bool RoutenAufServer
+    {
+        get => Preferences.Get("routen_server", false);
+        set => Preferences.Set("routen_server", value);
     }
 
     /// <summary>Foto-Ebene der Übersichtskarte direkt beim App-Start aktivieren. Standard: AUS
@@ -172,10 +184,8 @@ public static class Einst
         set => Preferences.Set("fotos_beim_start", value);
     }
 
-    /// <summary>Aufnahmen/Fotos nur über WLAN hochladen (nicht über Mobilfunk).
-    /// (Wirksam: <see cref="AufnahmeService.UploadeAusstehendAsync"/> schiebt den Upload der gespeicherten
-    /// Aufnahmen auf, solange nur Mobilfunk verfügbar ist – sie bleiben „pending" und gehen bei der
-    /// nächsten WLAN-Verbindung hoch.)</summary>
+    /// <summary>Fotos und Routen nur über WLAN hochladen. Ohne WLAN wartet <see cref="RoutenAbgleich"/> bis zum
+    /// nächsten Öffnen oder Verlassen der App.</summary>
     public static bool FotosNurWlan
     {
         get => Preferences.Get("fotos_wlan", true);
@@ -184,8 +194,7 @@ public static class Einst
 
     // ---- Navigation (Tab „Navigation") -----------------------------------
     /// <summary>Farbmodus: "auto" | "tag" | "nacht".
-    /// (Gespeichert; eigener Tag/Nacht-Stil noch nicht angeschlossen – der Kartenstil wird
-    /// derzeit über den Kartenmodus im Karten-Sheet gewählt, inkl. "Dunkel". Geplant.)</summary>
+    /// Nachts wird die Navigationskarte abgedunkelt (<see cref="EuropaKarte"/>).</summary>
     public static string Farbmodus
     {
         get => Preferences.Get("farbmodus", "auto");
@@ -222,18 +231,11 @@ public static class Einst
 
     /// <summary>Zurückgelegten Weg („gewanderte Route") als Spur auf der Karte anzeigen (Default an).
     /// (Wirksam: <see cref="MainPage"/> zeichnet die gesammelte GPS-Spur – die Brotkrumen-Linie – in
-    /// <see cref="GewanderteFarbe"/>; aus → die Ebene bleibt leer.)</summary>
+    /// <see cref="Kartenfarbe.Gewandert"/>; aus → die Ebene bleibt leer.)</summary>
     public static bool GewanderteAnzeigen
     {
         get => Preferences.Get("gewanderte_anzeigen", true);
         set => Preferences.Set("gewanderte_anzeigen", value);
-    }
-
-    /// <summary>Farbe der gewanderten Route (Hex, z. B. „#6b7280"). Default: Grau.</summary>
-    public static string GewanderteFarbe
-    {
-        get => Preferences.Get("gewanderte_farbe", "#6b7280");
-        set => Preferences.Set("gewanderte_farbe", value);
     }
 
     /// <summary>Offroad-Bereitschaft in Prozent (0–100): wie stark die Routenberechnung Umwege in Kauf
@@ -320,6 +322,13 @@ public static class Einst
     {
         get => Preferences.Get("gruppe_pause", false);
         set => Preferences.Set("gruppe_pause", value);
+    }
+
+    /// <summary>So viele Mitglieder darf eine Gruppe haben, die dieses Handy erstellt. Vorgabe 10: Edgar, 31.12.2026.</summary>
+    public static int GruppenGroesse
+    {
+        get => Preferences.Get("gruppe_groesse", 10);
+        set => Preferences.Set("gruppe_groesse", value);
     }
 
     /// <summary>Eigener Name, wie ihn der Server zuletzt bekommen hat.</summary>

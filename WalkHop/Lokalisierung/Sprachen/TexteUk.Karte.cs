@@ -1,0 +1,252 @@
+namespace WalkHop;
+
+// Ukrainisch, zweiter Teil: Offline-Karten, Konto, Navigation, Übersicht.
+internal static partial class TexteUk
+{
+    private static void KarteUndKonto(Dictionary<string, string> t)
+    {
+        t["einst_sec_offline"] = "ОФЛАЙН-КАРТИ";
+        t["einst_offline_info"] = "Зберігає карту навколо тебе (3 км) на випадок, якщо в дорозі не буде мережі.";
+        t["einst_offline_laden_btn"] = "📥 Завантажити околиці";
+        t["einst_cache_leeren_btn"] = "🗑 Видалити всі офлайн-карти";
+
+        // Offline-Regionen + Pakete
+        t["region_keine"] = "Немає доступних регіонів.";
+        t["region_kein_netz"] = "Немає зв'язку із сервером. Для списку один раз потрібен інтернет.";
+        t["einst_sec_regionen"] = "ЗАВАНТАЖИТИ ЦІЛИЙ РЕГІОН";
+        t["region_laden_knopf"] = "📥 Завантажити регіон";
+        t["region_info"] = "Показує всі регіони, які можна завантажити, наприклад Лансароте. Зберігається карта «Похід».";
+        t["region_wahl_fein"] = "Рівень {0}, більше деталей · бл. {1} МБ";
+        t["region_wahl_normal"] = "Рівень {0} · бл. {1} МБ";
+        t["region_wahl_titel"] = "Рівень масштабу для {0}";
+        t["region_feiner"] = "Торкнися, щоб побачити більше деталей (рівень {0})";
+        t["region_stufe_mb"] = "Рівень {0}: бл. {1} МБ";
+        t["region_liste_laedt"] = "Регіони завантажуються…";
+        t["region_nochmal"] = "↻ Повторити";
+        t["region_geladen"] = "Завантажено · рівень {1} · плитки: {0} · карта працює без інтернету";
+        t["region_geladen_navi"] = "Завантажено · рівень {1} · плитки: {0} · карта й навігація працюють без інтернету";
+        t["region_netz_fehlt"] = "Карту завантажено, бракує мережі доріг – торкнися, щоб завантажити";
+        t["region_angefangen"] = "Не повністю: плитки {0} з {1} (рівень {2}) – торкнися, щоб продовжити";
+        t["region_schon_da"] = "«{0}» уже повністю завантажено.";
+        t["region_unvollstaendig"] = "Завантажено плиток: {0} з приблизно {1}. Торкнися ще раз, коли буде Wi-Fi; завантажене збережеться.";
+        t["region_fertig"] = "Регіон «{0}» збережено, плитки: {1}, фото: {2} ({3} МБ).";
+        t["region_fortschritt_kacheln"] = "Карти… {0}/{1}";
+        t["region_fortschritt_netz"] = "Завантажується мережа доріг…";
+        t["region_zeile_navi"] = "{0} · {1} · з навігацією";
+        t["region_fertig_navi"] = "Маршрути й пошук місць тепер працюють тут і без інтернету.";
+        t["region_ohne_netz"] = "Карту збережено, але для навігації без інтернету бракує мережі доріг. Торкнися ще раз, коли буде Wi-Fi; завантажене збережеться.";
+        t["region_fortschritt_fotos"] = "Фото… {0}/{1}";
+        t["offline_pakete_titel"] = "Мої офлайн-карти";
+        t["region_hier"] = "📍 Ти тут";
+        t["offline_paket_angefangen"] = "Завантаження не завершено";
+        t["region_andere_art"] = "Завантажено для іншого типу карти, для «{0}» ще ні.";
+        t["offline_ausschnitt"] = "Фрагмент: {0}";
+        t["offline_loeschen_btn"] = "🗑 Видалити";
+        t["offline_loeschen_titel"] = "Видалити офлайн-карту";
+        t["offline_loeschen_frage"] = "Видалити «{0}» з телефону? Карту можна буде завантажити знову.";
+        t["offline_loeschen_ja"] = "Видалити";
+        t["offline_loeschen_netz"] = "Цю карту збережено старішою версією застосунку. Для видалення один раз потрібен інтернет.";
+        t["offline_pakete_leer"] = "Офлайн-пакетів ще немає.";
+        t["offline_paket_detail"] = "плитки: {0} · фото: {1}";
+        t["offline_paket_fertig"] = "«{0}» збережено офлайн, плитки: {1}, фото: {2} ({3} МБ).";
+        t["dlg_offline_btn"] = "💾 Зберегти тур офлайн";
+        t["dlg_offline_da"] = "Збережено ✓";
+        t["tour_streifen_titel"] = "Якою завширшки має бути карта вздовж туру?";
+        t["tour_streifen"] = "{0} з кожного боку · зображення: {1} · {2} МБ";
+
+        // Cache-/Standardpunkt-Anzeige (Code)
+        t["cache_strich"] = "Зайнято місця: –";
+        t["cache_leer"] = "Зайнято місця: 0 МБ";
+        t["cache_info"] = "Зайнято місця: {0:0.0} МБ";
+        t["offline_fortschritt"] = "Завантаження… {0}/{1}";
+        t["standardname_berlin"] = "Бранденбурзькі ворота";
+        t["standardname_eigener"] = "власна точка";
+        t["entfernung_zeile"] = "📏 Відстань: {0}";
+        t["entfernung_zeile_von"] = "📏 Відстань: {0} (від точки: {1})";
+
+        // Offline-/Standardpunkt-/Cache-Dialoge (Einstellungen)
+        t["offline_titel"] = "Офлайн-карти";
+        t["offline_laden_titel"] = "Завантажити офлайн";
+        t["offline_kein_standort"] = "Поточне місце недоступне – увімкни GPS і спробуй ще раз.";
+        t["offline_gespeichert"] = "Збережено офлайн навколо тебе, плитки: {0}.";
+        t["offline_fehler"] = "Під час завантаження сталася помилка.";
+        t["offline_nichts_geladen"] = "Карти не завантажено. Перевір підключення до інтернету.";
+        t["offline_tagesgrenze"] = "На сьогодні досить: застосунок завантажує не більше ніж {0} зображень карти на день, щоб не перевантажувати картографічний сервер. Завантажене збережеться; продовж завтра.";
+        t["offline_nur_wandern"] = "Без мережі карту видно, якщо вибрати тип карти «{0}».";
+        t["standardpunkt_titel"] = "Запасне місце";
+        t["standardpunkt_kein_standort"] = "Поточне місце недоступне.";
+        t["standardpunkt_gesetzt"] = "Твоє поточне місце тепер запасне.";
+        t["standort_keine_berechtigung"] = "Немає дозволу на геолокацію. Дозволь доступ до розташування в налаштуваннях застосунку.";
+        t["standort_gps_aus"] = "Геолокацію вимкнено. Увімкни GPS і спробуй ще раз.";
+        t["standort_fehler"] = "Не вдалося визначити місце. Спробуй ще раз.";
+        t["cache_leeren_titel"] = "Видалити всі офлайн-карти";
+        t["cache_leeren_frage"] = "Буде видалено всі завантажені регіони, тури й околиці разом із фото, а також нещодавно переглянуті карти. Твої маршрути залишаться.";
+        t["cache_leeren_btn"] = "Видалити";
+        t["konto_titel"] = "Акаунт";
+        t["konto_testkonto"] = "Вхід не виконано";
+
+        // Registrierungs-Bestätigung + Demo-Limit-Hinweis
+        t["konto_bestaetigung_titel"] = "Майже готово!";
+        t["konto_bestaetigung_text"] = "Ми надіслали тобі листа. Підтвердь адресу за посиланням у ньому. До того часу можеш користуватися застосунком як завжди.";
+        t["demo_limit_titel"] = "Демо-ліміт вичерпано";
+        t["demo_limit_zeit"] = "Демо-час на сьогодні закінчився. Зареєструйся безкоштовно, щоб користуватися довше, – або повертайся завтра.";
+        t["demo_limit_funktion"] = "Демо-ліміт на сьогодні вичерпано. Зареєструйся безкоштовно, щоб користуватися довше, – або повертайся завтра.";
+        t["demo_limit_registrieren"] = "Реєстрація";
+        t["demo_limit_spaeter"] = "Пізніше";
+        t["konto_status_angemeldet"] = "Вхід виконано: {0}";
+        t["konto_status_anonym"] = "Ти пробуєш застосунок без входу.";
+        t["konto_loeschen"] = "Видалити обліковий запис";
+        t["konto_loeschen_anonym"] = "Видалити мої дані із сервера";
+        t["konto_loeschen_frage"] = "Буде видалено твій обліковий запис, а також маршрути, записи, оцінки й журнали на сервері. Це не можна скасувати. Карти й маршрути на цьому телефоні залишаться.";
+        t["konto_loeschen_frage_anonym"] = "На сервері буде видалено твої маршрути, записи, оцінки й журнали. Це не можна скасувати. Карти й маршрути на цьому телефоні залишаться.";
+        t["konto_loeschen_gruppe"] = "При цьому ти також вийдеш із групи.";
+        t["konto_loeschen_passwort"] = "Для безпеки введи пароль:";
+        t["konto_loeschen_ja"] = "Видалити назавжди";
+        t["konto_loeschen_ok"] = "Твої дані на сервері видалено. Застосунком можна користуватися й без входу.";
+        t["konto_loeschen_fehler"] = "Не вдалося видалити (помилка {0}). Спробуй пізніше.";
+        t["konto_server_weg"] = "Сервер зараз недоступний. Спробуй пізніше.";
+        t["auth_titel_anlegen"] = "Створити акаунт або увійти";
+        t["auth_titel_anmelden"] = "Вхід";
+        t["auth_titel_anmelden_oder_anlegen"] = "Увійди або створи акаунт";
+        t["auth_sub_konto"] = "Щоб твої маршрути були на всіх твоїх пристроях.";
+        t["feld_vorname"] = "Ім'я";
+        t["feld_name"] = "Прізвище";
+        t["feld_email"] = "E-mail";
+        t["feld_passwort"] = "Пароль";
+        t["btn_anmelden"] = "Увійти";
+        t["btn_registrieren"] = "Реєстрація";
+        t["btn_abmelden"] = "Вийти";
+        t["ueber_titel"] = "Про застосунок";
+        t["ueber_datenschutz"] = "Конфіденційність";
+        t["ueber_impressum"] = "Правова інформація";
+        t["ueber_lizenzen"] = "Використане ПЗ";
+        t["version_label"] = "Версія {0} (збірка {1})";
+        t["server_label"] = "Сервер: {0}";
+
+        // Tarife
+        t["mp_start"] = "Старт";
+        t["mp_stop"] = "Стоп";
+        t["tageslimit_titel"] = "Ліміт на сьогодні вичерпано";
+        t["tageslimit_routen"] = "На сьогодні всі маршрути, які сервер розраховує за день, використано. Завтра можна продовжити.";
+        t["tageslimit_suche"] = "На сьогодні всі можливі за день пошуки використано. Завтра можна продовжити.";
+        t["mp_zurueck"] = "Назад";
+        t["mp_tour_titel"] = "ТУР";
+        t["mp_zum_startpunkt"] = "🏁 До початкової точки";
+        t["mp_zum_naechsten"] = "📍 До найближчої точки";
+        t["mp_route_umkehren"] = "🔄 Розвернути маршрут";
+        t["mp_richtung"] = "Напрямок";
+        t["mp_hoehenprofil"] = "Профіль висот";
+        t["mp_hoehenprofil_werte"] = "Профіль висот  ↑ {0:0} м  ↓ {1:0} м";
+        t["mp_route_umgekehrt"] = "Маршрут розвернуто";
+        t["mp_anfahrt_tour"] = "Шлях до старту + тур";
+        t["route_zusammenfassung"] = "{0} · {1:0} хв";
+
+        // MainPage Status / Ansagen / Dialoge
+        t["st_tour_vorbereiten"] = "Тур готується…";
+        t["st_gps_nicht_verfuegbar"] = "GPS недоступний";
+        t["st_warte_gps"] = "Очікування сигналу GPS…";
+        t["st_noch_kein_gps"] = "Розташування GPS ще немає";
+        t["st_start_standardpunkt"] = "Немає GPS – старт із запасного місця ({0})";
+        t["st_route_berechnet"] = "Маршрут розраховується…";
+        t["st_keine_route"] = "Маршрут не знайдено";
+        t["st_routing_nicht_erreichbar"] = "Розрахунок маршруту зараз недоступний";
+        t["st_route_ungueltig"] = "Недійсний маршрут";
+        t["ansage_ziel_erreicht"] = "Ти біля цілі.";
+        t["st_ziel_erreicht"] = "🏁 Ціль досягнуто";
+        t["st_schon_am_ziel"] = "Ти вже біля цілі цього маршруту";
+        t["ansage_weg_endet"] = "Дорога тут закінчується. До цілі ще {0} метрів.";
+        t["st_weg_endet"] = "Дорога тут закінчується, до цілі ще {0}";
+        t["ansage_vorab"] = "Через {0} метрів: {1}";
+        t["st_route_neu"] = "↻ Маршрут перераховано";
+        t["ktx_hierhin"] = "🥾 Вести сюди";
+        t["ktx_von_hier"] = "📍 Почати звідси";
+        t["st_start_gesetzt"] = "Старт задано – торкнися цілі";
+        t["poi_wohin"] = "Куди?";
+        t["poi_nach_name"] = "🔍 Пошук за назвою…";
+        t["poi_orte_suchen_titel"] = "Пошук місць";
+        t["poi_orte_suchen_msg"] = "Назва місця або визначної пам'ятки:";
+        t["poi_suchen_btn"] = "Шукати";
+        t["poi_placeholder"] = "напр. музей";
+        t["st_suche"] = "Триває пошук…";
+        t["st_nichts_gefunden"] = "На цій ділянці карти нічого не знайдено";
+        t["poi_treffer"] = "Знайдено: {0}";
+        t["poi_dorthin_navigieren"] = "Прокласти маршрут туди?";
+        t["poi_navigieren_btn"] = "Вести";
+        t["st_suche_fehlgeschlagen"] = "Пошук не вдався";
+        t["ansage_sprachansagen_an"] = "Голосові підказки ввімкнено.";
+        t["st_route_umgekehrt"] = "🔄 Маршрут тепер іде у зворотному напрямку";
+        t["st_anfahrt_berechnet"] = "Розраховується шлях до старту…";
+        t["st_keine_anfahrt"] = "Шлях до старту не знайдено";
+        t["st_anfahrt_nicht_erreichbar"] = "Шлях до старту зараз недоступний";
+        t["notif_navigation"] = "Навігація";
+        t["ue_such_placeholder"] = "Шукати тур або місце…";
+        t["ue_suche_kompakt"] = "Пошук";
+        t["ue_standort_btn"] = "📍 Місце";
+        t["ue_ort_placeholder"] = "Місце/адреса як центр";
+        t["ue_umkreis"] = "Шукати поруч";
+        t["ue_bahnhof"] = "🚉 Станція біля старту";
+        t["ue_radius"] = "Радіус:";
+        t["ue_dlg_navi"] = "🧭 Почати навігацію";
+        t["ue_dlg_gpx"] = "⬇ Маршрут GPX";
+        t["ue_dlg_termine"] = "Подробиці й дати";
+        t["ue_dlg_poi_titel"] = "✨ Цікаве дорогою";
+
+        // Facetten-Chips
+        t["fac_alle"] = "Усі";
+        t["fac_stadt"] = "🏙 Місто";
+        t["fac_see"] = "🌊 Озера й вода";
+        t["fac_wandern_kurz"] = "🥾 до 5 км";
+        t["fac_wandern_lang"] = "🥾 від 15 км";
+        t["fac_wandern"] = "🥾 Похід";
+        t["fac_radtour"] = "🚴 Велотур";
+        t["fac_rundtour"] = "🔄 Кільцевий";
+        t["fac_bahnanreise"] = "🚉 Потяг";
+        t["fac_qualitytour"] = "⭐ QualityTour";
+
+        // Uebersicht Status / Dialoge
+        t["ue_st_touren_laden"] = "Тури завантажуються…";
+        t["ue_st_touren_fehler"] = "Не вдалося завантажити тури";
+        t["ue_st_ort_suchen"] = "Пошук місця…";
+        t["ue_st_ort_nicht_gefunden"] = "Місце не знайдено";
+        t["ue_st_ortssuche_fehlgeschlagen"] = "Пошук місця не вдався";
+        t["ue_st_kein_standort"] = "Немає розташування";
+        t["ue_st_standort_nicht_verfuegbar"] = "Розташування недоступне";
+        t["ue_st_fotos_laden"] = "Фото завантажуються…";
+        t["ue_st_fotos_nicht_verfuegbar"] = "Фото недоступні";
+        t["ue_kein_kompass"] = "У пристрої немає компаса – карта повернеться за напрямком руху, щойно ти підеш.";
+        t["mittelpunkt_label"] = "Центр: {0}";
+        t["mittelpunkt_kartenmitte"] = "Центр карти";
+        t["mittelpunkt_standort"] = "моє місце";
+        t["ue_treffer"] = "Знайдено: {0}";
+        t["foto_navigieren"] = "🧭 Вести сюди";
+        t["ktx_navigation_zu"] = "🧭 Вести до";
+        t["ktx_neue_wanderung"] = "🥾 Новий похід звідси";
+        t["ktx_marker_setzen"] = "📌 Поставити мітку";
+        t["marker_titel"] = "Поставити мітку";
+        t["marker_msg"] = "Назва мітки:";
+        t["marker_setzen_btn"] = "Поставити";
+        t["marker_placeholder"] = "напр. місце зустрічі";
+        t["marker_default"] = "Мітка";
+        t["marker_gesetzt"] = "📌 {0} – мітку поставлено";
+        t["nw_titel"] = "Новий похід – якої довжини?";
+        t["nw_5km"] = "5 км пішки";
+        t["nw_10km"] = "10 км пішки";
+        t["nw_15km"] = "15 км пішки";
+        t["nw_20km_rad"] = "20 км велосипедом";
+        t["nw_erzeuge"] = "⏳ Створюються тури на {0:0} км…";
+        t["nw_keine"] = "Похід не знайдено.";
+        t["ue_gen_loeschen"] = "🗑 Видалити розраховані маршрути";
+        t["ue_gen_geloescht"] = "Розраховані маршрути видалено";
+        t["ue_gen_kat"] = "Розрахований кільцевий тур";
+        t["dlg_dauer_min"] = "{0} хв";
+        t["poi_dist"] = "{0} м від дороги";
+        t["poi_dist_kat"] = "{0} · {1} м від дороги";
+        t["sp_untertitel"] = "Відкрий для себе Берлін і Бранденбург – тури й навігація";
+        t["sp_navigation"] = "🧭 Навігація";
+        t["sp_uebersicht"] = "🗺 Оглядова карта";
+        t["sp_touren"] = "Тури";
+        t["sp_tour_suche"] = "Шукати тур…";
+        t["sp_leer_laden"] = "Тури завантажуються…";
+        t["sp_leer_fehler"] = "Не вдалося завантажити тури.";
+    }
+}

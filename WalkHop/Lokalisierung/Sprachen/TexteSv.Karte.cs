@@ -1,0 +1,252 @@
+namespace WalkHop;
+
+// Schwedisch, zweiter Teil: Offline-Karten, Konto, Navigation, Übersicht.
+internal static partial class TexteSv
+{
+    private static void KarteUndKonto(Dictionary<string, string> t)
+    {
+        t["einst_sec_offline"] = "OFFLINEKARTOR";
+        t["einst_offline_info"] = "Sparar kartan runt din position (3 km) för när du är ute utan nät.";
+        t["einst_offline_laden_btn"] = "📥 Ladda ner omgivningen";
+        t["einst_cache_leeren_btn"] = "🗑 Ta bort alla offlinekartor";
+
+        // Offline-Regionen + Pakete
+        t["region_keine"] = "Inga regioner tillgängliga.";
+        t["region_kein_netz"] = "Ingen anslutning till servern. Listan behöver internet en gång.";
+        t["einst_sec_regionen"] = "LADDA NER EN HEL REGION";
+        t["region_laden_knopf"] = "📥 Ladda ner region";
+        t["region_info"] = "Visar alla regioner som kan laddas ner, till exempel Lanzarote. Kartan ”Vandring” sparas.";
+        t["region_wahl_fein"] = "Nivå {0}, fler detaljer · ca {1} MB";
+        t["region_wahl_normal"] = "Nivå {0} · ca {1} MB";
+        t["region_wahl_titel"] = "Zoomnivå för {0}";
+        t["region_feiner"] = "Tryck för fler detaljer (nivå {0})";
+        t["region_stufe_mb"] = "Nivå {0}: ca {1} MB";
+        t["region_liste_laedt"] = "Laddar regioner …";
+        t["region_nochmal"] = "↻ Försök igen";
+        t["region_geladen"] = "Nedladdad · nivå {1} · {0} kartrutor · kartan fungerar utan internet";
+        t["region_geladen_navi"] = "Nedladdad · nivå {1} · {0} kartrutor · karta och navigering fungerar utan internet";
+        t["region_netz_fehlt"] = "Kartan är nedladdad, vägnätet saknas – tryck för att hämta det";
+        t["region_angefangen"] = "Ofullständig: {0} av {1} kartrutor (nivå {2}) – tryck för att fortsätta";
+        t["region_schon_da"] = "”{0}” är redan helt nedladdad.";
+        t["region_unvollstaendig"] = "Bara {0} av cirka {1} kartrutor laddades ner. Tryck igen när du har wifi; det nedladdade finns kvar.";
+        t["region_fertig"] = "Regionen ”{0}” sparad: {1} kartrutor, {2} foton ({3} MB).";
+        t["region_fortschritt_kacheln"] = "Kartor … {0}/{1}";
+        t["region_fortschritt_netz"] = "Laddar vägnätet …";
+        t["region_zeile_navi"] = "{0} · {1} · med navigering";
+        t["region_fertig_navi"] = "Rutter och platssökning fungerar nu här även utan internet.";
+        t["region_ohne_netz"] = "Kartan är sparad, men vägnätet för navigering utan internet saknas. Tryck igen när du har wifi; det nedladdade finns kvar.";
+        t["region_fortschritt_fotos"] = "Foton … {0}/{1}";
+        t["offline_pakete_titel"] = "Mina offlinekartor";
+        t["region_hier"] = "📍 Du är här";
+        t["offline_paket_angefangen"] = "Nedladdningen är inte klar";
+        t["region_andere_art"] = "Nedladdad för en annan karttyp, inte för ”{0}” än.";
+        t["offline_ausschnitt"] = "Utsnitt från {0}";
+        t["offline_loeschen_btn"] = "🗑 Ta bort";
+        t["offline_loeschen_titel"] = "Ta bort offlinekarta";
+        t["offline_loeschen_frage"] = "Ta bort ”{0}” från mobilen? Du kan ladda ner kartan igen senare.";
+        t["offline_loeschen_ja"] = "Ta bort";
+        t["offline_loeschen_netz"] = "Den här kartan sparades med en äldre version av appen. För att ta bort den behövs internet en gång.";
+        t["offline_pakete_leer"] = "Inga offlinepaket sparade än.";
+        t["offline_paket_detail"] = "{0} kartrutor · {1} foton";
+        t["offline_paket_fertig"] = "”{0}” sparad offline: {1} kartrutor, {2} foton ({3} MB).";
+        t["dlg_offline_btn"] = "💾 Spara turen offline";
+        t["dlg_offline_da"] = "Sparad ✓";
+        t["tour_streifen_titel"] = "Hur bred ska kartan vara längs turen?";
+        t["tour_streifen"] = "{0} per sida · {1} bilder · {2} MB";
+
+        // Cache-/Standardpunkt-Anzeige (Code)
+        t["cache_strich"] = "Använt utrymme: –";
+        t["cache_leer"] = "Använt utrymme: 0 MB";
+        t["cache_info"] = "Använt utrymme: {0:0.0} MB";
+        t["offline_fortschritt"] = "Laddar ner … {0}/{1}";
+        t["standardname_berlin"] = "Brandenburger Tor";
+        t["standardname_eigener"] = "egen punkt";
+        t["entfernung_zeile"] = "📏 Avstånd: {0}";
+        t["entfernung_zeile_von"] = "📏 Avstånd: {0} (från {1})";
+
+        // Offline-/Standardpunkt-/Cache-Dialoge (Einstellungen)
+        t["offline_titel"] = "Offlinekartor";
+        t["offline_laden_titel"] = "Ladda ner för offline";
+        t["offline_kein_standort"] = "Aktuell position är inte tillgänglig – slå på GPS och försök igen.";
+        t["offline_gespeichert"] = "{0} kartrutor runt din position har sparats offline.";
+        t["offline_fehler"] = "Ett fel uppstod vid nedladdningen.";
+        t["offline_nichts_geladen"] = "Inga kartor laddades ner. Kontrollera internetanslutningen.";
+        t["offline_tagesgrenze"] = "Det räcker för i dag: appen laddar inte ner fler än {0} kartbilder per dag för att skona kartservern. Det nedladdade finns kvar; fortsätt i morgon.";
+        t["offline_nur_wandern"] = "Utan nät ser du kartan om du väljer kartläget ”{0}”.";
+        t["standardpunkt_titel"] = "Reservposition";
+        t["standardpunkt_kein_standort"] = "Aktuell position är inte tillgänglig.";
+        t["standardpunkt_gesetzt"] = "Din aktuella position är nu reservposition.";
+        t["standort_keine_berechtigung"] = "Platsbehörighet saknas. Tillåt åtkomst till plats i appens inställningar.";
+        t["standort_gps_aus"] = "Platstjänsterna är avstängda. Slå på GPS/plats och försök igen.";
+        t["standort_fehler"] = "Positionen kunde inte fastställas. Försök igen.";
+        t["cache_leeren_titel"] = "Ta bort alla offlinekartor";
+        t["cache_leeren_frage"] = "Alla nedladdade regioner, turer och omgivningar med foton samt de senast visade kartorna tas bort. Dina rutter finns kvar.";
+        t["cache_leeren_btn"] = "Ta bort";
+        t["konto_titel"] = "Konto";
+        t["konto_testkonto"] = "Utan inloggning";
+
+        // Registrierungs-Bestätigung + Demo-Limit-Hinweis
+        t["konto_bestaetigung_titel"] = "Nästan klart!";
+        t["konto_bestaetigung_text"] = "Vi har skickat ett mejl till dig. Bekräfta din adress via länken i det. Under tiden kan du använda appen som vanligt.";
+        t["demo_limit_titel"] = "Demogränsen är nådd";
+        t["demo_limit_zeit"] = "Du har använt upp dagens demotid. Registrera dig gratis för att använda mer – eller kom tillbaka i morgon.";
+        t["demo_limit_funktion"] = "Du har använt upp dagens demokvot. Registrera dig gratis för att använda mer – eller kom tillbaka i morgon.";
+        t["demo_limit_registrieren"] = "Registrera dig";
+        t["demo_limit_spaeter"] = "Senare";
+        t["konto_status_angemeldet"] = "Inloggad som {0}";
+        t["konto_status_anonym"] = "Du provar appen utan inloggning.";
+        t["konto_loeschen"] = "Ta bort konto";
+        t["konto_loeschen_anonym"] = "Ta bort mina data på servern";
+        t["konto_loeschen_frage"] = "Din inloggning tas bort, och på servern även dina rutter, inspelningar, omdömen och loggar. Det går inte att ångra. Kartor och rutter på den här mobilen finns kvar.";
+        t["konto_loeschen_frage_anonym"] = "På servern tas dina rutter, inspelningar, omdömen och loggar bort. Det går inte att ångra. Kartor och rutter på den här mobilen finns kvar.";
+        t["konto_loeschen_gruppe"] = "Du lämnar då även din grupp.";
+        t["konto_loeschen_passwort"] = "Ange ditt lösenord för säkerhets skull:";
+        t["konto_loeschen_ja"] = "Ta bort för alltid";
+        t["konto_loeschen_ok"] = "Dina data på servern har tagits bort. Du kan fortsätta använda appen utan inloggning.";
+        t["konto_loeschen_fehler"] = "Borttagningen misslyckades (fel {0}). Försök igen senare.";
+        t["konto_server_weg"] = "Servern går inte att nå just nu. Försök igen senare.";
+        t["auth_titel_anlegen"] = "Skapa konto eller logga in";
+        t["auth_titel_anmelden"] = "Logga in";
+        t["auth_titel_anmelden_oder_anlegen"] = "Logga in eller skapa konto";
+        t["auth_sub_konto"] = "Så att dina rutter finns på alla dina enheter.";
+        t["feld_vorname"] = "Förnamn";
+        t["feld_name"] = "Namn";
+        t["feld_email"] = "E-post";
+        t["feld_passwort"] = "Lösenord";
+        t["btn_anmelden"] = "Logga in";
+        t["btn_registrieren"] = "Registrera dig";
+        t["btn_abmelden"] = "Logga ut";
+        t["ueber_titel"] = "Om appen";
+        t["ueber_datenschutz"] = "Dataskydd";
+        t["ueber_impressum"] = "Juridisk information";
+        t["ueber_lizenzen"] = "Använd programvara";
+        t["version_label"] = "Version {0} (build {1})";
+        t["server_label"] = "Server: {0}";
+
+        // Tarife
+        t["mp_start"] = "Start";
+        t["mp_stop"] = "Stopp";
+        t["tageslimit_titel"] = "Gränsen för i dag är nådd";
+        t["tageslimit_routen"] = "Du har redan använt alla rutter som servern beräknar per dag. Det går vidare i morgon.";
+        t["tageslimit_suche"] = "Du har redan använt alla sökningar som är möjliga per dag. Det går vidare i morgon.";
+        t["mp_zurueck"] = "Tillbaka";
+        t["mp_tour_titel"] = "TUR";
+        t["mp_zum_startpunkt"] = "🏁 Till startpunkten";
+        t["mp_zum_naechsten"] = "📍 Till närmaste punkt";
+        t["mp_route_umkehren"] = "🔄 Vänd rutten";
+        t["mp_richtung"] = "Riktning";
+        t["mp_hoehenprofil"] = "Höjdprofil";
+        t["mp_hoehenprofil_werte"] = "Höjdprofil  ↑ {0:0} m  ↓ {1:0} m";
+        t["mp_route_umgekehrt"] = "Rutten är omvänd";
+        t["mp_anfahrt_tour"] = "Väg till start + tur";
+        t["route_zusammenfassung"] = "{0} · {1:0} min";
+
+        // MainPage Status / Ansagen / Dialoge
+        t["st_tour_vorbereiten"] = "Förbereder turen …";
+        t["st_gps_nicht_verfuegbar"] = "GPS är inte tillgängligt";
+        t["st_warte_gps"] = "Väntar på GPS-position …";
+        t["st_noch_kein_gps"] = "Ingen GPS-position än";
+        t["st_start_standardpunkt"] = "Ingen GPS – start vid reservpositionen ({0})";
+        t["st_route_berechnet"] = "Beräknar rutt …";
+        t["st_keine_route"] = "Ingen rutt hittades";
+        t["st_routing_nicht_erreichbar"] = "Ruttjänsten går inte att nå just nu";
+        t["st_route_ungueltig"] = "Ogiltig rutt";
+        t["ansage_ziel_erreicht"] = "Du är framme vid målet.";
+        t["st_ziel_erreicht"] = "🏁 Framme vid målet";
+        t["st_schon_am_ziel"] = "Du är redan vid ruttens mål";
+        t["ansage_weg_endet"] = "Här slutar vägen. Det är {0} meter kvar till målet.";
+        t["st_weg_endet"] = "Här slutar vägen, {0} kvar till målet";
+        t["ansage_vorab"] = "Om {0} meter: {1}";
+        t["st_route_neu"] = "↻ Rutten har räknats om";
+        t["ktx_hierhin"] = "🥾 Navigera hit";
+        t["ktx_von_hier"] = "📍 Starta härifrån";
+        t["st_start_gesetzt"] = "Starten är satt – tryck på målet";
+        t["poi_wohin"] = "Vart?";
+        t["poi_nach_name"] = "🔍 Sök efter namn …";
+        t["poi_orte_suchen_titel"] = "Sök platser";
+        t["poi_orte_suchen_msg"] = "Namn på en plats eller sevärdhet:";
+        t["poi_suchen_btn"] = "Sök";
+        t["poi_placeholder"] = "t.ex. museum";
+        t["st_suche"] = "Söker …";
+        t["st_nichts_gefunden"] = "Inget hittades i kartutsnittet";
+        t["poi_treffer"] = "{0} träffar";
+        t["poi_dorthin_navigieren"] = "Navigera dit?";
+        t["poi_navigieren_btn"] = "Navigera";
+        t["st_suche_fehlgeschlagen"] = "Sökningen misslyckades";
+        t["ansage_sprachansagen_an"] = "Röstanvisningar är på.";
+        t["st_route_umgekehrt"] = "🔄 Rutten går nu åt andra hållet";
+        t["st_anfahrt_berechnet"] = "Beräknar vägen till start …";
+        t["st_keine_anfahrt"] = "Ingen väg till start hittades";
+        t["st_anfahrt_nicht_erreichbar"] = "Vägen till start kan inte hämtas just nu";
+        t["notif_navigation"] = "Navigering";
+        t["ue_such_placeholder"] = "Sök tur eller plats …";
+        t["ue_suche_kompakt"] = "Sök";
+        t["ue_standort_btn"] = "📍 Position";
+        t["ue_ort_placeholder"] = "Plats/adress som mittpunkt";
+        t["ue_umkreis"] = "Sök i närheten";
+        t["ue_bahnhof"] = "🚉 Station vid start";
+        t["ue_radius"] = "Radie:";
+        t["ue_dlg_navi"] = "🧭 Starta navigering";
+        t["ue_dlg_gpx"] = "⬇ GPX-rutt";
+        t["ue_dlg_termine"] = "Detaljer och datum";
+        t["ue_dlg_poi_titel"] = "✨ Sevärdheter längs vägen";
+
+        // Facetten-Chips
+        t["fac_alle"] = "Alla";
+        t["fac_stadt"] = "🏙 Stad";
+        t["fac_see"] = "🌊 Sjö och vatten";
+        t["fac_wandern_kurz"] = "🥾 upp till 5 km";
+        t["fac_wandern_lang"] = "🥾 från 15 km";
+        t["fac_wandern"] = "🥾 Vandring";
+        t["fac_radtour"] = "🚴 Cykeltur";
+        t["fac_rundtour"] = "🔄 Rundtur";
+        t["fac_bahnanreise"] = "🚉 Tåg";
+        t["fac_qualitytour"] = "⭐ QualityTour";
+
+        // Uebersicht Status / Dialoge
+        t["ue_st_touren_laden"] = "Laddar turer …";
+        t["ue_st_touren_fehler"] = "Turerna kunde inte laddas";
+        t["ue_st_ort_suchen"] = "Söker platsen …";
+        t["ue_st_ort_nicht_gefunden"] = "Platsen hittades inte";
+        t["ue_st_ortssuche_fehlgeschlagen"] = "Platssökningen misslyckades";
+        t["ue_st_kein_standort"] = "Ingen position";
+        t["ue_st_standort_nicht_verfuegbar"] = "Positionen är inte tillgänglig";
+        t["ue_st_fotos_laden"] = "Laddar foton …";
+        t["ue_st_fotos_nicht_verfuegbar"] = "Foton är inte tillgängliga";
+        t["ue_kein_kompass"] = "Enheten har ingen kompass – kartan vrids i gångriktningen så fort du går.";
+        t["mittelpunkt_label"] = "Mittpunkt: {0}";
+        t["mittelpunkt_kartenmitte"] = "Kartans mitt";
+        t["mittelpunkt_standort"] = "min position";
+        t["ue_treffer"] = "Träffar: {0}";
+        t["foto_navigieren"] = "🧭 Navigera hit";
+        t["ktx_navigation_zu"] = "🧭 Navigera till";
+        t["ktx_neue_wanderung"] = "🥾 Ny vandring härifrån";
+        t["ktx_marker_setzen"] = "📌 Sätt markör";
+        t["marker_titel"] = "Sätt markör";
+        t["marker_msg"] = "Markörens namn:";
+        t["marker_setzen_btn"] = "Sätt";
+        t["marker_placeholder"] = "t.ex. mötesplats";
+        t["marker_default"] = "Markör";
+        t["marker_gesetzt"] = "📌 {0} är satt";
+        t["nw_titel"] = "Ny vandring – hur lång?";
+        t["nw_5km"] = "5 km till fots";
+        t["nw_10km"] = "10 km till fots";
+        t["nw_15km"] = "15 km till fots";
+        t["nw_20km_rad"] = "20 km med cykel";
+        t["nw_erzeuge"] = "⏳ Skapar turer på {0:0} km …";
+        t["nw_keine"] = "Ingen vandring hittades.";
+        t["ue_gen_loeschen"] = "🗑 Ta bort beräknade rutter";
+        t["ue_gen_geloescht"] = "Beräknade rutter har tagits bort";
+        t["ue_gen_kat"] = "Beräknad rundtur";
+        t["dlg_dauer_min"] = "{0} min";
+        t["poi_dist"] = "{0} m från vägen";
+        t["poi_dist_kat"] = "{0} · {1} m från vägen";
+        t["sp_untertitel"] = "Upptäck Berlin och Brandenburg – turer och navigering";
+        t["sp_navigation"] = "🧭 Navigering";
+        t["sp_uebersicht"] = "🗺 Översiktskarta";
+        t["sp_touren"] = "Turer";
+        t["sp_tour_suche"] = "Sök tur …";
+        t["sp_leer_laden"] = "Laddar turer …";
+        t["sp_leer_fehler"] = "Turerna kunde inte laddas.";
+    }
+}

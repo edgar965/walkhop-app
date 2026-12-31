@@ -79,8 +79,8 @@ public abstract class AppBasis
         {
             try { Tap(ResId("kopf_menue")); } catch (WebDriverException) { }   // noch nicht da → nächster Versuch
             Warte(900);
-            // „Beenden" gibt es NUR im Flyout → verlässlicher Beleg, dass es offen ist.
-            if (Da(Text("Beenden"), 1500)) return;
+            // „App beenden" gibt es NUR im Flyout → verlässlicher Beleg, dass es offen ist.
+            if (Da(Text("App beenden"), 1500)) return;
         }
     }
 

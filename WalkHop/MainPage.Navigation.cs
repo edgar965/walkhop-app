@@ -35,7 +35,7 @@ public partial class MainPage
         catch (Exception ex) { Debug.WriteLine(ex); }
         var punkte = erg != null && erg.Punkte.Count >= 2 ? erg.Punkte : tour.Route;
         var man = erg?.Manoever ?? new List<Manoever>();
-        _istTour = true; _tourOriginal = _tourGanz = punkte; _navZiel = punkte[^1]; _anfrageStart = null;
+        _istTour = true; _tourOriginal = _tourGanz = punkte; _navZiel = punkte[^1]; _anfrageStart = null; _zielName = null;
         double dauer = erg != null && erg.Minuten > 0 ? erg.Minuten : tour.DauerMin;
         _navMinuten = dauer;
         var ank = DateTime.Now.AddMinutes(dauer).ToString("HH:mm");
@@ -59,15 +59,15 @@ public partial class MainPage
         bool standardStart = false;
         if (start == null)
         {
-            // Kein GPS (z. B. drinnen) → statt Abbruch vom Standard-Punkt (Einstellungen → Karte, Default
-            // „Berlin Mitte") aus routen, damit man die Navigation auch ohne Empfang planen/ausprobieren kann.
+            // Kein GPS (z. B. drinnen) → statt Abbruch vom Ersatz-Standort (Einstellungen → Karte, Vorgabe
+            // Brandenburger Tor) aus routen, damit man die Navigation auch ohne Empfang planen/ausprobieren kann.
             start = (Einst.StandardLat, Einst.StandardLng);
             standardStart = true;
         }
         // Nur eine GPS-basierte Vorschau darf sich bei Standort-Korrektur selbst neu berechnen
         // (nicht bei „von hier" oder Standard-Punkt – die sind bewusst gesetzt).
         bool gpsStart = _startUeberschreibung == null && !standardStart;
-        Meldung.Notiz("NAV", $"RouteZu Start={start.Value.lat:F5},{start.Value.lon:F5} override={_startUeberschreibung != null} standard={standardStart} Ziel={zielLat:F5},{zielLon:F5}");
+        Meldung.Notiz("NAV", $"RouteZu Luftlinie={NavGeo.Haversine(start.Value.lat, start.Value.lon, zielLat, zielLon):0}m override={_startUeberschreibung != null} standard={standardStart}");
         Status(standardStart
             ? L.T("st_start_standardpunkt", Standort.StandardnameAnzeige(Einst.StandardName))
             : L.T("st_route_berechnet"));
@@ -83,6 +83,7 @@ public partial class MainPage
                 zielLat, zielLon, Einst.Profil, opt, Einst.NaviLocale, 2, folge);
             if (haupt == null || haupt.Punkte.Count < 2) { Status(L.T("st_keine_route"), autoAus: true); return false; }
             _startUeberschreibung = null;
+            if (_navZiel != (zielLat, zielLon)) _zielName = null;   // beim Umrouten bleibt der Name stehen
             _istTour = false; _tourOriginal = _tourGanz = null; _navZiel = (zielLat, zielLon);
             _anfrageStart = start;
             _navStartGeo = gpsStart ? start : null;   // Basis für die Vorschau-Neuberechnung bei GPS-Korrektur
@@ -95,17 +96,16 @@ public partial class MainPage
             _ = Auth.AktualisiereAsync();   // Tageszähler im Konto aktualisieren
             return true;
         }
-        catch (PaywallException) { await Paywall(); }
+        catch (PaywallException) { await TageslimitZeigen("tageslimit_routen"); }
         catch (Exception ex) { Debug.WriteLine(ex); Status(L.T("st_routing_nicht_erreichbar"), autoAus: true); }
         return false;
     }
 
-    private async Task Paywall(string? text = null)
+    // Ohne Kaufhinweis: siehe KontoBereich.
+    private async Task TageslimitZeigen(string schluessel)
     {
         Status(null);
-        text ??= L.T("paywall_text", Auth.GratisProTag);
-        bool hin = await DisplayAlertAsync(L.T("paywall_titel"), text, L.T("paywall_btn"), L.T("schliessen"));
-        if (hin) await Shell.Current.GoToAsync("//konto");
+        await DisplayAlertAsync(L.T("tageslimit_titel"), L.T(schluessel), L.T("ok"));
     }
 
     // ---- gemeinsame Navigations-/Routen-Anzeige ----------------------------
@@ -135,6 +135,7 @@ public partial class MainPage
         _navPunkte = punkte;
         _navKum = NavGeo.Kumulativ(punkte);
         AnmarschBeginnen(punkte);
+        manoever = ZielBeginnen(punkte, manoever);
         _navManoever = manoever;
         _navManoeverBegin = manoever.Select(m => m.BeginIndex).ToArray();   // 1× vorberechnet für NaviLogik.NaechstesManoever
         _navGesamt = _navKum[^1];
@@ -151,8 +152,10 @@ public partial class MainPage
         _ = HoeheLaden(punkte);   // Höhenprofil der (gewählten) Route IMMER laden – sonst steht beim Vorschlag-Wechsel ein falsches Profil
         DistNaechstLabel.Text = "";
         NaviInfoLabel.Text = infoText;
-        ZielLabel.Text = string.IsNullOrEmpty(infoText) ? L.T("ziel") : infoText;
-        VorschauSummary.Text = $"{FmtZeit(_navMinuten)} · {FmtKm(_navGesamt)}";   // Vorschau-Zusammenfassung
+        _zielInfo = infoText;
+        ZielZeileSetzen();
+        double ohneWeg = Zielweg.Zaehlt(_zielweg.Luecke);
+        VorschauSummary.Text = $"{FmtZeit(_navMinuten + Zielweg.Minuten(ohneWeg))} · {FmtKm(_navGesamt + ohneWeg)}";   // Vorschau-Zusammenfassung
         TabsMarkieren();
         NaviZustandAnzeigen();
         AltAnzeigen();
@@ -249,7 +252,8 @@ public partial class MainPage
 
     private bool AmZiel(double lat, double lon, double rest, double abstand)
     {
-        double direkt = _navZiel is { } nz ? NavGeo.Haversine(lat, lon, nz.lat, nz.lon) : double.MaxValue;
+        double direkt = LuftlinieZumZiel(lat, lon);
+        if (_zielweg.Weiter) return direkt < ZielRadiusMeter;   // die Route endet vor dem Ziel
         return NaviLogik.ZielErreicht(rest, abstand, direkt, ZielRadiusMeter, RerouteSchwelleMeter);
     }
 
@@ -264,14 +268,18 @@ public partial class MainPage
         _navIdx = idx;   // Fenster-Hinweis für den nächsten Tick (O(1) statt O(n))
         _weg.Melden(entlang);
         double rest = NaviLogik.Reststrecke(_navGesamt, entlang);
+        double direkt = LuftlinieZumZiel(lat, lon);
+        ZielwegPruefen(lat, lon, rest, abstand, direkt);
         RichtungPfeilAktualisieren(entlang);   // Richtungspfeil (Routenfarbe) voraus mitführen
 
         // Auto-Reroute bei Abweichung von der Route (>50 m), gedrosselt. Schonfrist nach Start/Reroute
         // (10 s): verhindert den spurious Sofort-Reroute am (Rundtour-)Start, der die volle Tour durch
         // ein Fragment ersetzt + zurück in die „Start"-Vorschau springt, bevor der Nutzer auf der Route ist.
         // Auf der gepunkteten Strecke bis zum Anfang der Route ist man immer abseits (Anmarsch): Dort nur neu rechnen,
-        // wenn man sich entfernt.
-        bool neuRechnen = _anmarsch.Laeuft ? _anmarsch.Entfernt(abstand) : NaviLogik.IstAbseitsRoute(abstand, RerouteSchwelleMeter);
+        // wenn man sich entfernt. Ebenso auf dem Stück vom Ende der Route bis zum Ziel (Zielweg).
+        bool neuRechnen = _zielweg.Laeuft ? _zielweg.Entfernt(direkt)
+            : _anmarsch.Laeuft ? _anmarsch.Entfernt(abstand)
+            : NaviLogik.IstAbseitsRoute(abstand, RerouteSchwelleMeter);
         AnmarschZeichnen(lat, lon);
         if (neuRechnen && !_reroutLaeuft
             && Environment.TickCount64 - _letztRerouteMs > 6000 && Environment.TickCount64 - _navStartMs > 10000)
@@ -282,8 +290,9 @@ public partial class MainPage
         }
 
         // Unten-Leiste (maps.me-Stil): Distanz zum Ziel · Restzeit · Ankunft (live aktualisiert).
-        double restMin = _navGesamt > 1 ? _navMinuten * rest / _navGesamt : 0;
-        DistZielLabel.Text = FmtKm(rest);
+        double aufWeg = _zielweg.Laeuft ? 0 : rest, ohneWeg = _zielweg.Offen(direkt);
+        double restMin = (_navGesamt > 1 ? _navMinuten * aufWeg / _navGesamt : 0) + Zielweg.Minuten(ohneWeg);
+        DistZielLabel.Text = FmtKm(aufWeg + ohneWeg);
         ZeitLabel.Text = FmtZeit(restMin);
         AnkunftLabel.Text = DateTime.Now.AddMinutes(restMin).ToString("HH:mm");
 
@@ -306,7 +315,8 @@ public partial class MainPage
         // nächstes Manöver = erstes, das DISTANZMÄSSIG noch vor uns liegt (Logik in NaviLogik):
         // Distanz statt reinem Index-Vergleich ist robust gegen GPS-Sprünge, die idx genau auf
         // einen Manöver-Stützpunkt setzen, und überspringt das Start-Manöver (Distanz 0).
-        int next = NaviLogik.NaechstesManoever(_navManoeverBegin, _navKum, idx, entlang);
+        // Hinter dem Ende der Route gibt es keine mehr.
+        int next = _zielweg.Laeuft ? -1 : NaviLogik.NaechstesManoever(_navManoeverBegin, _navKum, idx, entlang);
 
         if (next >= 0)
         {
@@ -391,9 +401,10 @@ public partial class MainPage
                 if (_seiteLebt && _navAktiv && ReferenceEquals(_navPunkte, fahrt) && r != null && r.Punkte.Count >= 2)   // noch dieselbe Fahrt?
                 {
                     _alternativen = alt; _navMinuten = r.Minuten; _anfrageStart = (lat, lon);
-                    var ank = DateTime.Now.AddMinutes(r.Minuten).ToString("HH:mm");
+                    var (km, minuten) = MitZielweg(r);
+                    var ank = DateTime.Now.AddMinutes(minuten).ToString("HH:mm");
                     // imLauf: Route im Lauf austauschen, OHNE in die „Start"-Vorschau zu fallen (bleibt aktiv).
-                    NavStart(r.Punkte, r.Manoever, L.T("route_zusammenfassung", FmtKmVon(r.Km), r.Minuten), ank, fitKamera: false, imLauf: true);
+                    NavStart(r.Punkte, r.Manoever, L.T("route_zusammenfassung", FmtKmVon(km), minuten), ank, fitKamera: false, imLauf: true);
                     Status(L.T("st_route_neu"), autoAus: true);
                     if (Einst.Benachrichtigungstoene) NaviNotif.Signalton();   // Hinweis-Ton bei „Route neu"
                 }
@@ -519,11 +530,7 @@ public partial class MainPage
         try
         {
             var locales = await TextToSpeech.Default.GetLocalesAsync();
-            // Bevorzugt eine Stimme mit passender Sprache (de/en); das Land (de-DE/de-AT …) ist egal.
-            // StartsWith ist tolerant gegenüber 2-/3-Buchstaben-Codes je Plattform (de vs. deu).
-            _ttsLocale = locales.FirstOrDefault(x =>
-                !string.IsNullOrEmpty(x.Language) &&
-                x.Language.StartsWith(sprache, StringComparison.OrdinalIgnoreCase));
+            _ttsLocale = locales.FirstOrDefault(x => Sprachen.Finde(sprache).PasstZu(x.Language));
         }
         catch (Exception ex) { Debug.WriteLine(ex); }
     }
@@ -584,6 +591,7 @@ public partial class MainPage
         _routeLayer.Features = new List<IFeature>();
         _routeLayer.DataHasChanged();
         AnmarschEnde();
+        ZielEnde();
         RichtungAus();   // Richtungspfeil entfernen
         AnweisungBox.IsVisible = false;
         RichtungBtn.IsVisible = false;   // ohne Route kein Richtungs-Umkehr-Knopf
@@ -640,6 +648,7 @@ public partial class MainPage
         {
             try { name = await GeocodeService.ReverseAsync(lat, lon); } catch (Exception ex) { Debug.WriteLine(ex); }
         }
+        if (_navZiel == (lat, lon) && !string.IsNullOrEmpty(name)) { _zielName = name; ZielZeileSetzen(); }
         ZielMerken(lat, lon, string.IsNullOrEmpty(name) ? L.T("ziel") : name);
     }
 

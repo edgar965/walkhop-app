@@ -38,11 +38,17 @@ public partial class MainPage
             _anmarschLayer.DataHasChanged();
             return;
         }
-        var (x1, y1) = ZuMercator(lat, lon);
-        var (x2, y2) = ZuMercator(_navPunkte[0].lat, _navPunkte[0].lon);
-        var linie = new[] { new Coordinate(x1, y1), new Coordinate(x2, y2) };
-        _anmarschLayer.Features = new List<IFeature> { Gepunktet(linie, "#ffffff", 11), Gepunktet(linie, RouteFarbeHex, 7) };
+        _anmarschLayer.Features = GepunkteteLinie((lat, lon), _navPunkte[0]);
         _anmarschLayer.DataHasChanged();
+    }
+
+    // Luftlinie ohne Weg, am Anfang wie am Ende der Route (MainPage.Ziel.cs) gleich: weißer Rand, Punkte in Routenfarbe.
+    private List<IFeature> GepunkteteLinie((double lat, double lon) von, (double lat, double lon) nach)
+    {
+        var (x1, y1) = ZuMercator(von.lat, von.lon);
+        var (x2, y2) = ZuMercator(nach.lat, nach.lon);
+        var linie = new[] { new Coordinate(x1, y1), new Coordinate(x2, y2) };
+        return new List<IFeature> { Gepunktet(linie, "#ffffff", 11), Gepunktet(linie, RouteFarbeHex, 7) };
     }
 
     private void AnmarschEnde()

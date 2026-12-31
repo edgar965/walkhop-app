@@ -36,20 +36,22 @@ public static class EuropaKarte
 
     private static readonly Quelle _hell = new(false), _dunkel = new(true);
 
-    public static TileLayer Ebene(Kartenmodus m)
-    {
-        bool dunkel = m == Kartenmodus.Dunkel;
-        return new TileLayer(dunkel ? _dunkel : _hell) { Name = Name, Tag = dunkel };
-    }
+    /// <summary>So stark deckt die gewählte Karte nachts über der dunklen Grundkarte.</summary>
+    private const double NachtDeckung = 0.5;
+
+    public static TileLayer Ebene(bool nacht) => new(nacht ? _dunkel : _hell) { Name = Name, Tag = nacht };
+
+    /// <summary>Die gewählte Karte; nachts halb durchsichtig, damit die dunkle Grundkarte sie abdunkelt.</summary>
+    public static TileLayer Basis(Kartenmodus m, bool nacht) =>
+        new(MapQuellen.Quelle(m)) { Name = "Basis", Opacity = nacht ? NachtDeckung : 1 };
 
     /// <summary>Tauscht die Basiskarte an ihrem Platz und, beim Wechsel hell/dunkel, auch die Grundkarte.</summary>
-    public static TileLayer BasisTauschen(Mapsui.Map karte, TileLayer alt, Kartenmodus m)
+    public static TileLayer BasisTauschen(Mapsui.Map karte, TileLayer alt, Kartenmodus m, bool nacht)
     {
-        var neu = new TileLayer(MapQuellen.Quelle(m)) { Name = "Basis" };
+        var neu = Basis(m, nacht);
         Tausche(karte, alt, neu);
-        if (karte.Layers.FirstOrDefault(l => l.Name == Name) is TileLayer grund
-            && !Equals(grund.Tag, m == Kartenmodus.Dunkel))
-            Tausche(karte, grund, Ebene(m));
+        if (karte.Layers.FirstOrDefault(l => l.Name == Name) is TileLayer grund && !Equals(grund.Tag, nacht))
+            Tausche(karte, grund, Ebene(nacht));
         karte.RefreshGraphics();
         return neu;
     }

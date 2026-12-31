@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Einstellungen → Konto: Status, Anmelden/Registrieren, Konto löschen. Bis 31.12.2026 eine eigene Seite im Menü. -->
+<VerticalStackLayout xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+                     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+                     xmlns:loc="clr-namespace:WalkHop"
+                     x:Class="WalkHop.KontoBereich"
+                     Spacing="12">
+    <VerticalStackLayout.Resources>
+        <Style x:Key="Karte" TargetType="Border">
+            <Setter Property="StrokeThickness" Value="0" />
+            <Setter Property="BackgroundColor" Value="White" />
+            <Setter Property="StrokeShape" Value="RoundRectangle 14" />
+            <Setter Property="Padding" Value="16" />
+        </Style>
+    </VerticalStackLayout.Resources>
+
+    <!-- Status -->
+    <Border Style="{StaticResource Karte}">
+        <VerticalStackLayout Spacing="6">
+            <Label x:Name="StatusTitel" AutomationId="konto_status" FontSize="18" FontAttributes="Bold" TextColor="#0f172a" />
+            <Label x:Name="StatusZeile" FontSize="14" TextColor="#475569" />
+        </VerticalStackLayout>
+    </Border>
+
+    <!-- Anmelden / Registrieren -->
+    <Border x:Name="AuthCard" Style="{StaticResource Karte}">
+        <VerticalStackLayout Spacing="10">
+            <Label x:Name="AuthTitel" FontSize="16" FontAttributes="Bold" TextColor="#0f172a" />
+            <Label Text="{loc:Translate auth_sub_konto}" FontSize="13" TextColor="#475569" />
+            <Entry x:Name="VornameFeld" Placeholder="{loc:Translate feld_vorname}" />
+            <Entry x:Name="NameFeld" Placeholder="{loc:Translate feld_name}" />
+            <Entry x:Name="EmailFeld" Placeholder="{loc:Translate feld_email}" Keyboard="Email" />
+            <Entry x:Name="PasswortFeld" Placeholder="{loc:Translate feld_passwort}" IsPassword="True" />
+            <Label x:Name="FehlerLabel" TextColor="#e2231a" FontSize="13" IsVisible="False" />
+            <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
+                <Button Grid.Column="0" AutomationId="konto_anmelden" Text="{loc:Translate btn_anmelden}" Clicked="OnLogin"
+                        BackgroundColor="#0d9488" TextColor="White" CornerRadius="10" />
+                <Button Grid.Column="1" AutomationId="konto_registrieren" Text="{loc:Translate btn_registrieren}" Clicked="OnRegister"
+                        BackgroundColor="#003153" TextColor="White" CornerRadius="10" />
+            </Grid>
+        </VerticalStackLayout>
+    </Border>
+
+    <Button x:Name="AbmeldenBtn" AutomationId="konto_abmelden" Text="{loc:Translate btn_abmelden}" Clicked="OnAbmelden"
+            BackgroundColor="#e2231a" TextColor="White" CornerRadius="10" IsVisible="False" />
+
+    <!-- Konto löschen (Apple 5.1.1(v)). Das Passwort steht in einem eigenen Feld: Die Eingabe-Abfrage von MAUI
+         zeigt es im Klartext. -->
+    <Button x:Name="LoeschenBtn" AutomationId="konto_loeschen" Clicked="OnLoeschenAuf"
+            BackgroundColor="Transparent" TextColor="#b91c1c" BorderColor="#b91c1c" BorderWidth="1" CornerRadius="10" />
+    <Border x:Name="LoeschCard" Style="{StaticResource Karte}" IsVisible="False">
+        <VerticalStackLayout Spacing="10">
+            <Label x:Name="LoeschText" FontSize="14" TextColor="#0f172a" />
+            <Entry x:Name="LoeschPasswort" AutomationId="konto_loeschen_passwort" Placeholder="{loc:Translate feld_passwort}" IsPassword="True" />
+            <Label x:Name="LoeschFehler" AutomationId="konto_loeschen_fehler" TextColor="#b91c1c" FontSize="14" IsVisible="False" />
+            <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
+                <Button Grid.Column="0" AutomationId="konto_loeschen_abbrechen" Text="{loc:Translate abbrechen}" Clicked="OnLoeschenZu"
+                        BackgroundColor="#475569" TextColor="White" CornerRadius="10" />
+                <Button x:Name="LoeschJaBtn" Grid.Column="1" AutomationId="konto_loeschen_ja" Text="{loc:Translate konto_loeschen_ja}" Clicked="OnLoeschenJa"
+                        BackgroundColor="#b91c1c" TextColor="White" CornerRadius="10" />
+            </Grid>
+        </VerticalStackLayout>
+    </Border>
+</VerticalStackLayout>

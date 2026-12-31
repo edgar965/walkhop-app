@@ -39,32 +39,32 @@ public static class KarteHelfer
     }
 
     // ---- Standort-Beam (Google-Stil) ---------------------------------------
-    // Einmalig (prozessweit) gerenderte Bitmap: dunkelgrüner Punkt + breiter Trichter
-    // (radialer Alpha-Verlauf ab der Position, dunkelgrün → transparent, ohne Ring/Kontur).
+    // Je Farbe einmalig (prozessweit) gerenderte Bitmap: Punkt + breiter Trichter
+    // (radialer Alpha-Verlauf ab der Position, Farbe → transparent, ohne Ring/Kontur).
     // Beide Seiten nutzen exakt dieselbe Grafik → genau EINE Registrierung statt zweier
     // pixelgleicher Bitmaps. Bildschirm-konstant verwendet, dreht mit Kompass/GPS-Kurs.
-    private static int _beamBitmapId = -1;
+    private static readonly Dictionary<string, int> _beamBitmaps = new();
     private static readonly object _beamLock = new();
 
-    public static int BeamBitmapId()
+    private static int BeamBitmapId(string hex)
     {
         lock (_beamLock)
         {
-            if (_beamBitmapId >= 0) return _beamBitmapId;
+            if (_beamBitmaps.TryGetValue(hex, out int fertig)) return fertig;
             const int g = 240;                                   // Bitmapgröße (px); per SymbolScale verkleinert
             const float c = g / 2f;                              // Mitte = Standortpunkt = Drehzentrum
             const float radius = 104f;                           // Beam-Länge
             const float halb = 39f * (float)(Math.PI / 180);     // halber Öffnungswinkel
-            var dunkel = new SkiaSharp.SKColor(22, 101, 52);     // Dunkelgrün (#166534): Punkt UND Trichter-Basis
+            var farbe = SkiaSharp.SKColor.Parse(hex);            // Punkt UND Trichter-Basis
             using var bitmap = new SkiaSharp.SKBitmap(g, g);
             using (var canvas = new SkiaSharp.SKCanvas(bitmap))
             {
                 canvas.Clear(SkiaSharp.SKColors.Transparent);
                 // Trichter: Sektor nach oben, beginnt DIREKT an der Position (Verlauf ab 0, kein Loch),
-                // dunkelgrün an der Position → nach außen transparent. Kein weißer Ring.
+                // volle Farbe an der Position → nach außen transparent. Kein weißer Ring.
                 using var shader = SkiaSharp.SKShader.CreateRadialGradient(
                     new SkiaSharp.SKPoint(c, c), radius,
-                    new[] { dunkel.WithAlpha(210), dunkel.WithAlpha(0) },
+                    new[] { farbe.WithAlpha(210), farbe.WithAlpha(0) },
                     new[] { 0f, 1f }, SkiaSharp.SKShaderTileMode.Clamp);
                 using var beam = new SkiaSharp.SKPaint { Shader = shader, IsAntialias = true, Style = SkiaSharp.SKPaintStyle.Fill };
                 using var pfad = new SkiaSharp.SKPath();
@@ -76,14 +76,15 @@ public static class KarteHelfer
                 }
                 pfad.Close();
                 canvas.DrawPath(pfad, beam);
-                // Standortpunkt: nur dunkelgrün, KEIN weißer Ring.
-                using var fuell = new SkiaSharp.SKPaint { Color = dunkel, IsAntialias = true };
+                // Standortpunkt: nur die Farbe, KEIN weißer Ring.
+                using var fuell = new SkiaSharp.SKPaint { Color = farbe, IsAntialias = true };
                 canvas.DrawCircle(c, c, 15f, fuell);
             }
             using var img = SkiaSharp.SKImage.FromBitmap(bitmap);
             using var png = img.Encode(SkiaSharp.SKEncodedImageFormat.Png, 100);
-            _beamBitmapId = Mapsui.Styles.BitmapRegistry.Instance.Register(new System.IO.MemoryStream(png.ToArray()), "walkhop_positions_beam");
-            return _beamBitmapId;
+            int id = Mapsui.Styles.BitmapRegistry.Instance.Register(new System.IO.MemoryStream(png.ToArray()), "walkhop_positions_beam" + hex);
+            _beamBitmaps[hex] = id;
+            return id;
         }
     }
 
@@ -101,7 +102,7 @@ public static class KarteHelfer
         var f = new GeometryFeature { Geometry = new NetTopologySuite.Geometries.Point(pos.X, pos.Y) };
         f.Styles.Add(new SymbolStyle
         {
-            BitmapId = BeamBitmapId(),
+            BitmapId = BeamBitmapId(Kartenfarbe.Position.Hex),
             SymbolScale = 0.5,
             SymbolRotation = kursGrad,    // dreht in Blickrichtung …
             RotateWithMap = true,         // … und mit der Karte (Norden-/Fahrtrichtungs-Ansicht korrekt)

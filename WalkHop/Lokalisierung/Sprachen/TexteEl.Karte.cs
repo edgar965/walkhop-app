@@ -1,0 +1,252 @@
+namespace WalkHop;
+
+// Griechisch, zweiter Teil: Offline-Karten, Konto, Navigation, Übersicht.
+internal static partial class TexteEl
+{
+    private static void KarteUndKonto(Dictionary<string, string> t)
+    {
+        t["einst_sec_offline"] = "ΧΑΡΤΕΣ ΕΚΤΟΣ ΣΥΝΔΕΣΗΣ";
+        t["einst_offline_info"] = "Αποθηκεύει τον χάρτη γύρω από τη θέση σου (3 χλμ.) για όταν δεν υπάρχει δίκτυο.";
+        t["einst_offline_laden_btn"] = "📥 Λήψη γύρω περιοχής";
+        t["einst_cache_leeren_btn"] = "🗑 Διαγραφή όλων των χαρτών εκτός σύνδεσης";
+
+        // Offline-Regionen + Pakete
+        t["region_keine"] = "Δεν υπάρχουν διαθέσιμες περιοχές.";
+        t["region_kein_netz"] = "Δεν υπάρχει σύνδεση με τον διακομιστή. Η λίστα χρειάζεται μία φορά διαδίκτυο.";
+        t["einst_sec_regionen"] = "ΛΗΨΗ ΟΛΟΚΛΗΡΗΣ ΠΕΡΙΟΧΗΣ";
+        t["region_laden_knopf"] = "📥 Λήψη περιοχής";
+        t["region_info"] = "Δείχνει όλες τις περιοχές για λήψη, για παράδειγμα το Λανθαρότε. Αποθηκεύεται ο χάρτης «Πεζοπορία».";
+        t["region_wahl_fein"] = "Επίπεδο {0}, περισσότερες λεπτομέρειες · περ. {1} MB";
+        t["region_wahl_normal"] = "Επίπεδο {0} · περ. {1} MB";
+        t["region_wahl_titel"] = "Επίπεδο εστίασης για {0}";
+        t["region_feiner"] = "Πάτησε για περισσότερες λεπτομέρειες (επίπεδο {0})";
+        t["region_stufe_mb"] = "Επίπεδο {0}: περ. {1} MB";
+        t["region_liste_laedt"] = "Φόρτωση περιοχών…";
+        t["region_nochmal"] = "↻ Δοκίμασε ξανά";
+        t["region_geladen"] = "Έγινε λήψη · επίπεδο {1} · πλακίδια: {0} · ο χάρτης λειτουργεί χωρίς διαδίκτυο";
+        t["region_geladen_navi"] = "Έγινε λήψη · επίπεδο {1} · πλακίδια: {0} · χάρτης και πλοήγηση λειτουργούν χωρίς διαδίκτυο";
+        t["region_netz_fehlt"] = "Ο χάρτης υπάρχει, λείπει το οδικό δίκτυο – πάτησε για λήψη";
+        t["region_angefangen"] = "Ελλιπής: {0} από {1} πλακίδια (επίπεδο {2}) – πάτησε για συνέχεια";
+        t["region_schon_da"] = "Η λήψη έχει ήδη ολοκληρωθεί: «{0}».";
+        t["region_unvollstaendig"] = "Έγινε λήψη μόνο {0} από περίπου {1} πλακίδια. Πάτησε ξανά όταν έχεις Wi-Fi· όσα κατέβηκαν μένουν αποθηκευμένα.";
+        t["region_fertig"] = "Η περιοχή «{0}» αποθηκεύτηκε, πλακίδια: {1}, φωτογραφίες: {2} ({3} MB).";
+        t["region_fortschritt_kacheln"] = "Χάρτες… {0}/{1}";
+        t["region_fortschritt_netz"] = "Λήψη οδικού δικτύου…";
+        t["region_zeile_navi"] = "{0} · {1} · με πλοήγηση";
+        t["region_fertig_navi"] = "Οι διαδρομές και η αναζήτηση τόπων λειτουργούν πλέον εδώ και χωρίς διαδίκτυο.";
+        t["region_ohne_netz"] = "Ο χάρτης αποθηκεύτηκε, αλλά για πλοήγηση χωρίς διαδίκτυο λείπει το οδικό δίκτυο. Πάτησε ξανά όταν έχεις Wi-Fi· όσα κατέβηκαν μένουν αποθηκευμένα.";
+        t["region_fortschritt_fotos"] = "Φωτογραφίες… {0}/{1}";
+        t["offline_pakete_titel"] = "Οι χάρτες μου εκτός σύνδεσης";
+        t["region_hier"] = "📍 Είσαι εδώ";
+        t["offline_paket_angefangen"] = "Η λήψη δεν ολοκληρώθηκε";
+        t["region_andere_art"] = "Έγινε λήψη για άλλον τύπο χάρτη, όχι ακόμη για «{0}».";
+        t["offline_ausschnitt"] = "Τμήμα: {0}";
+        t["offline_loeschen_btn"] = "🗑 Διαγραφή";
+        t["offline_loeschen_titel"] = "Διαγραφή χάρτη εκτός σύνδεσης";
+        t["offline_loeschen_frage"] = "Διαγραφή από το τηλέφωνο: «{0}»; Μπορείς να κατεβάσεις ξανά τον χάρτη αργότερα.";
+        t["offline_loeschen_ja"] = "Διαγραφή";
+        t["offline_loeschen_netz"] = "Αυτός ο χάρτης αποθηκεύτηκε με παλαιότερη έκδοση της εφαρμογής. Για τη διαγραφή χρειάζεται μία φορά διαδίκτυο.";
+        t["offline_pakete_leer"] = "Δεν υπάρχουν ακόμη πακέτα εκτός σύνδεσης.";
+        t["offline_paket_detail"] = "πλακίδια: {0} · φωτογραφίες: {1}";
+        t["offline_paket_fertig"] = "Αποθηκεύτηκε εκτός σύνδεσης: «{0}», πλακίδια: {1}, φωτογραφίες: {2} ({3} MB).";
+        t["dlg_offline_btn"] = "💾 Αποθήκευση εκτός σύνδεσης";
+        t["dlg_offline_da"] = "Αποθηκεύτηκε ✓";
+        t["tour_streifen_titel"] = "Πόσο πλατύς να είναι ο χάρτης κατά μήκος της διαδρομής;";
+        t["tour_streifen"] = "{0} σε κάθε πλευρά · εικόνες: {1} · {2} MB";
+
+        // Cache-/Standardpunkt-Anzeige (Code)
+        t["cache_strich"] = "Χώρος που χρησιμοποιείται: –";
+        t["cache_leer"] = "Χώρος που χρησιμοποιείται: 0 MB";
+        t["cache_info"] = "Χώρος που χρησιμοποιείται: {0:0.0} MB";
+        t["offline_fortschritt"] = "Λήψη… {0}/{1}";
+        t["standardname_berlin"] = "Πύλη του Βρανδεμβούργου";
+        t["standardname_eigener"] = "δικό σου σημείο";
+        t["entfernung_zeile"] = "📏 Απόσταση: {0}";
+        t["entfernung_zeile_von"] = "📏 Απόσταση: {0} (από: {1})";
+
+        // Offline-/Standardpunkt-/Cache-Dialoge (Einstellungen)
+        t["offline_titel"] = "Χάρτες εκτός σύνδεσης";
+        t["offline_laden_titel"] = "Λήψη για χρήση εκτός σύνδεσης";
+        t["offline_kein_standort"] = "Η τρέχουσα θέση δεν είναι διαθέσιμη – ενεργοποίησε το GPS και δοκίμασε ξανά.";
+        t["offline_gespeichert"] = "Πλακίδια που αποθηκεύτηκαν γύρω από τη θέση σου: {0}.";
+        t["offline_fehler"] = "Παρουσιάστηκε σφάλμα κατά τη λήψη.";
+        t["offline_nichts_geladen"] = "Δεν έγινε λήψη χαρτών. Έλεγξε τη σύνδεση στο διαδίκτυο.";
+        t["offline_tagesgrenze"] = "Αρκετά για σήμερα: η εφαρμογή κατεβάζει έως {0} εικόνες χάρτη την ημέρα, για να μην επιβαρύνει τον διακομιστή χαρτών. Όσα κατέβηκαν μένουν· συνέχισε αύριο.";
+        t["offline_nur_wandern"] = "Χωρίς δίκτυο βλέπεις τον χάρτη αν επιλέξεις τον τύπο χάρτη «{0}».";
+        t["standardpunkt_titel"] = "Εφεδρική θέση";
+        t["standardpunkt_kein_standort"] = "Η τρέχουσα θέση δεν είναι διαθέσιμη.";
+        t["standardpunkt_gesetzt"] = "Η τρέχουσα θέση σου είναι πλέον η εφεδρική θέση.";
+        t["standort_keine_berechtigung"] = "Λείπει η άδεια τοποθεσίας. Επίτρεψε την πρόσβαση στην τοποθεσία στις ρυθμίσεις της εφαρμογής.";
+        t["standort_gps_aus"] = "Οι υπηρεσίες τοποθεσίας είναι κλειστές. Ενεργοποίησε το GPS και δοκίμασε ξανά.";
+        t["standort_fehler"] = "Η θέση δεν βρέθηκε. Δοκίμασε ξανά.";
+        t["cache_leeren_titel"] = "Διαγραφή όλων των χαρτών εκτός σύνδεσης";
+        t["cache_leeren_frage"] = "Θα διαγραφούν όλες οι περιοχές, οι περιηγήσεις και οι γύρω περιοχές που κατέβασες μαζί με τις φωτογραφίες, καθώς και οι χάρτες που είδες πρόσφατα. Οι διαδρομές σου παραμένουν.";
+        t["cache_leeren_btn"] = "Διαγραφή";
+        t["konto_titel"] = "Λογαριασμός";
+        t["konto_testkonto"] = "Χωρίς σύνδεση";
+
+        // Registrierungs-Bestätigung + Demo-Limit-Hinweis
+        t["konto_bestaetigung_titel"] = "Σχεδόν έτοιμο!";
+        t["konto_bestaetigung_text"] = "Σου στείλαμε ένα e-mail. Επιβεβαίωσε τη διεύθυνσή σου με τον σύνδεσμο που περιέχει. Μέχρι τότε χρησιμοποιείς την εφαρμογή κανονικά.";
+        t["demo_limit_titel"] = "Έφτασες το όριο του demo";
+        t["demo_limit_zeit"] = "Εξάντλησες τον σημερινό χρόνο του demo. Κάνε δωρεάν εγγραφή για περισσότερα – ή έλα ξανά αύριο.";
+        t["demo_limit_funktion"] = "Εξάντλησες το σημερινό όριο του demo. Κάνε δωρεάν εγγραφή για περισσότερα – ή έλα ξανά αύριο.";
+        t["demo_limit_registrieren"] = "Εγγραφή";
+        t["demo_limit_spaeter"] = "Αργότερα";
+        t["konto_status_angemeldet"] = "Σύνδεση ως {0}";
+        t["konto_status_anonym"] = "Δοκιμάζεις την εφαρμογή χωρίς σύνδεση.";
+        t["konto_loeschen"] = "Διαγραφή λογαριασμού";
+        t["konto_loeschen_anonym"] = "Διαγραφή των δεδομένων μου από τον διακομιστή";
+        t["konto_loeschen_frage"] = "Θα διαγραφούν ο λογαριασμός σου και, από τον διακομιστή, οι διαδρομές, οι καταγραφές, οι αξιολογήσεις και τα αρχεία διάγνωσης. Αυτό δεν αναιρείται. Οι χάρτες και οι διαδρομές σε αυτό το τηλέφωνο παραμένουν.";
+        t["konto_loeschen_frage_anonym"] = "Από τον διακομιστή θα διαγραφούν οι διαδρομές, οι καταγραφές, οι αξιολογήσεις και τα αρχεία διάγνωσης. Αυτό δεν αναιρείται. Οι χάρτες και οι διαδρομές σε αυτό το τηλέφωνο παραμένουν.";
+        t["konto_loeschen_gruppe"] = "Έτσι αποχωρείς και από την ομάδα σου.";
+        t["konto_loeschen_passwort"] = "Για ασφάλεια γράψε τον κωδικό πρόσβασής σου:";
+        t["konto_loeschen_ja"] = "Οριστική διαγραφή";
+        t["konto_loeschen_ok"] = "Τα δεδομένα σου στον διακομιστή διαγράφηκαν. Μπορείς να συνεχίσεις να χρησιμοποιείς την εφαρμογή χωρίς σύνδεση.";
+        t["konto_loeschen_fehler"] = "Η διαγραφή απέτυχε (σφάλμα {0}). Δοκίμασε ξανά αργότερα.";
+        t["konto_server_weg"] = "Ο διακομιστής δεν είναι διαθέσιμος τώρα. Δοκίμασε ξανά αργότερα.";
+        t["auth_titel_anlegen"] = "Δημιουργία λογαριασμού ή σύνδεση";
+        t["auth_titel_anmelden"] = "Σύνδεση";
+        t["auth_titel_anmelden_oder_anlegen"] = "Συνδέσου ή δημιούργησε λογαριασμό";
+        t["auth_sub_konto"] = "Για να έχεις τις διαδρομές σου σε όλες τις συσκευές σου.";
+        t["feld_vorname"] = "Όνομα";
+        t["feld_name"] = "Επώνυμο";
+        t["feld_email"] = "E-mail";
+        t["feld_passwort"] = "Κωδικός πρόσβασης";
+        t["btn_anmelden"] = "Σύνδεση";
+        t["btn_registrieren"] = "Εγγραφή";
+        t["btn_abmelden"] = "Αποσύνδεση";
+        t["ueber_titel"] = "Σχετικά";
+        t["ueber_datenschutz"] = "Απόρρητο";
+        t["ueber_impressum"] = "Νομικές πληροφορίες";
+        t["ueber_lizenzen"] = "Λογισμικό που χρησιμοποιείται";
+        t["version_label"] = "Έκδοση {0} (build {1})";
+        t["server_label"] = "Διακομιστής: {0}";
+
+        // Tarife
+        t["mp_start"] = "Έναρξη";
+        t["mp_stop"] = "Διακοπή";
+        t["tageslimit_titel"] = "Έφτασες το σημερινό όριο";
+        t["tageslimit_routen"] = "Χρησιμοποίησες ήδη σήμερα όλες τις διαδρομές που υπολογίζει ο διακομιστής ανά ημέρα. Αύριο μπορείς να συνεχίσεις.";
+        t["tageslimit_suche"] = "Χρησιμοποίησες ήδη σήμερα όλες τις δυνατές αναζητήσεις ανά ημέρα. Αύριο μπορείς να συνεχίσεις.";
+        t["mp_zurueck"] = "Πίσω";
+        t["mp_tour_titel"] = "ΠΕΡΙΗΓΗΣΗ";
+        t["mp_zum_startpunkt"] = "🏁 Προς το σημείο εκκίνησης";
+        t["mp_zum_naechsten"] = "📍 Προς το πλησιέστερο σημείο";
+        t["mp_route_umkehren"] = "🔄 Αντιστροφή διαδρομής";
+        t["mp_richtung"] = "Κατεύθυνση";
+        t["mp_hoehenprofil"] = "Υψομετρικό προφίλ";
+        t["mp_hoehenprofil_werte"] = "Υψομετρικό προφίλ  ↑ {0:0} m  ↓ {1:0} m";
+        t["mp_route_umgekehrt"] = "Η διαδρομή αντιστράφηκε";
+        t["mp_anfahrt_tour"] = "Μετάβαση + περιήγηση";
+        t["route_zusammenfassung"] = "{0} · {1:0} λεπτά";
+
+        // MainPage Status / Ansagen / Dialoge
+        t["st_tour_vorbereiten"] = "Προετοιμασία περιήγησης…";
+        t["st_gps_nicht_verfuegbar"] = "Το GPS δεν είναι διαθέσιμο";
+        t["st_warte_gps"] = "Αναμονή για θέση GPS…";
+        t["st_noch_kein_gps"] = "Δεν υπάρχει ακόμη θέση GPS";
+        t["st_start_standardpunkt"] = "Χωρίς GPS – εκκίνηση από την εφεδρική θέση ({0})";
+        t["st_route_berechnet"] = "Υπολογισμός διαδρομής…";
+        t["st_keine_route"] = "Δεν βρέθηκε διαδρομή";
+        t["st_routing_nicht_erreichbar"] = "Ο υπολογισμός διαδρομής δεν είναι διαθέσιμος τώρα";
+        t["st_route_ungueltig"] = "Μη έγκυρη διαδρομή";
+        t["ansage_ziel_erreicht"] = "Έφτασες στον προορισμό σου.";
+        t["st_ziel_erreicht"] = "🏁 Έφτασες στον προορισμό";
+        t["st_schon_am_ziel"] = "Είσαι ήδη στον προορισμό αυτής της διαδρομής";
+        t["ansage_weg_endet"] = "Ο δρόμος τελειώνει εδώ. Απομένουν {0} μέτρα ως τον προορισμό.";
+        t["st_weg_endet"] = "Ο δρόμος τελειώνει εδώ, απομένουν {0} ως τον προορισμό";
+        t["ansage_vorab"] = "Σε {0} μέτρα: {1}";
+        t["st_route_neu"] = "↻ Νέος υπολογισμός διαδρομής";
+        t["ktx_hierhin"] = "🥾 Πλοήγηση εδώ";
+        t["ktx_von_hier"] = "📍 Εκκίνηση από εδώ";
+        t["st_start_gesetzt"] = "Η εκκίνηση ορίστηκε – πάτησε τον προορισμό";
+        t["poi_wohin"] = "Για πού;";
+        t["poi_nach_name"] = "🔍 Αναζήτηση με όνομα…";
+        t["poi_orte_suchen_titel"] = "Αναζήτηση τόπων";
+        t["poi_orte_suchen_msg"] = "Όνομα τόπου ή αξιοθέατου:";
+        t["poi_suchen_btn"] = "Αναζήτηση";
+        t["poi_placeholder"] = "π.χ. μουσείο";
+        t["st_suche"] = "Αναζήτηση…";
+        t["st_nichts_gefunden"] = "Δεν βρέθηκε τίποτα σε αυτό το τμήμα του χάρτη";
+        t["poi_treffer"] = "{0} αποτελέσματα";
+        t["poi_dorthin_navigieren"] = "Πλοήγηση προς τα εκεί;";
+        t["poi_navigieren_btn"] = "Πλοήγηση";
+        t["st_suche_fehlgeschlagen"] = "Η αναζήτηση απέτυχε";
+        t["ansage_sprachansagen_an"] = "Οι φωνητικές οδηγίες είναι ενεργές.";
+        t["st_route_umgekehrt"] = "🔄 Η διαδρομή πηγαίνει τώρα αντίστροφα";
+        t["st_anfahrt_berechnet"] = "Υπολογισμός μετάβασης…";
+        t["st_keine_anfahrt"] = "Δεν βρέθηκε δρόμος για τη μετάβαση";
+        t["st_anfahrt_nicht_erreichbar"] = "Η μετάβαση δεν είναι διαθέσιμη τώρα";
+        t["notif_navigation"] = "Πλοήγηση";
+        t["ue_such_placeholder"] = "Αναζήτηση περιήγησης ή τόπου…";
+        t["ue_suche_kompakt"] = "Αναζήτηση";
+        t["ue_standort_btn"] = "📍 Θέση";
+        t["ue_ort_placeholder"] = "Τόπος/διεύθυνση ως κέντρο";
+        t["ue_umkreis"] = "Αναζήτηση γύρω";
+        t["ue_bahnhof"] = "🚉 Σταθμός στην εκκίνηση";
+        t["ue_radius"] = "Ακτίνα:";
+        t["ue_dlg_navi"] = "🧭 Έναρξη πλοήγησης";
+        t["ue_dlg_gpx"] = "⬇ Διαδρομή GPX";
+        t["ue_dlg_termine"] = "Λεπτομέρειες και ημερομηνίες";
+        t["ue_dlg_poi_titel"] = "✨ Αξιοθέατα στη διαδρομή";
+
+        // Facetten-Chips
+        t["fac_alle"] = "Όλες";
+        t["fac_stadt"] = "🏙 Πόλη";
+        t["fac_see"] = "🌊 Λίμνες και νερό";
+        t["fac_wandern_kurz"] = "🥾 έως 5 km";
+        t["fac_wandern_lang"] = "🥾 από 15 km";
+        t["fac_wandern"] = "🥾 Πεζοπορία";
+        t["fac_radtour"] = "🚴 Ποδήλατο";
+        t["fac_rundtour"] = "🔄 Κυκλική";
+        t["fac_bahnanreise"] = "🚉 Τρένο";
+        t["fac_qualitytour"] = "⭐ QualityTour";
+
+        // Uebersicht Status / Dialoge
+        t["ue_st_touren_laden"] = "Φόρτωση περιηγήσεων…";
+        t["ue_st_touren_fehler"] = "Οι περιηγήσεις δεν φορτώθηκαν";
+        t["ue_st_ort_suchen"] = "Αναζήτηση τόπου…";
+        t["ue_st_ort_nicht_gefunden"] = "Ο τόπος δεν βρέθηκε";
+        t["ue_st_ortssuche_fehlgeschlagen"] = "Η αναζήτηση τόπου απέτυχε";
+        t["ue_st_kein_standort"] = "Χωρίς θέση";
+        t["ue_st_standort_nicht_verfuegbar"] = "Η θέση δεν είναι διαθέσιμη";
+        t["ue_st_fotos_laden"] = "Φόρτωση φωτογραφιών…";
+        t["ue_st_fotos_nicht_verfuegbar"] = "Οι φωτογραφίες δεν είναι διαθέσιμες";
+        t["ue_kein_kompass"] = "Η συσκευή δεν έχει πυξίδα – ο χάρτης στρέφεται προς την πορεία σου μόλις ξεκινήσεις.";
+        t["mittelpunkt_label"] = "Κέντρο: {0}";
+        t["mittelpunkt_kartenmitte"] = "Κέντρο χάρτη";
+        t["mittelpunkt_standort"] = "η θέση μου";
+        t["ue_treffer"] = "Αποτελέσματα: {0}";
+        t["foto_navigieren"] = "🧭 Πλοήγηση εδώ";
+        t["ktx_navigation_zu"] = "🧭 Πλοήγηση προς";
+        t["ktx_neue_wanderung"] = "🥾 Νέα πεζοπορία από εδώ";
+        t["ktx_marker_setzen"] = "📌 Τοποθέτηση δείκτη";
+        t["marker_titel"] = "Τοποθέτηση δείκτη";
+        t["marker_msg"] = "Όνομα του δείκτη:";
+        t["marker_setzen_btn"] = "Τοποθέτηση";
+        t["marker_placeholder"] = "π.χ. σημείο συνάντησης";
+        t["marker_default"] = "Δείκτης";
+        t["marker_gesetzt"] = "📌 {0} – ο δείκτης τοποθετήθηκε";
+        t["nw_titel"] = "Νέα πεζοπορία – πόσο μεγάλη;";
+        t["nw_5km"] = "5 km με τα πόδια";
+        t["nw_10km"] = "10 km με τα πόδια";
+        t["nw_15km"] = "15 km με τα πόδια";
+        t["nw_20km_rad"] = "20 km με ποδήλατο";
+        t["nw_erzeuge"] = "⏳ Δημιουργία περιηγήσεων {0:0} km…";
+        t["nw_keine"] = "Δεν βρέθηκε πεζοπορία.";
+        t["ue_gen_loeschen"] = "🗑 Διαγραφή υπολογισμένων διαδρομών";
+        t["ue_gen_geloescht"] = "Οι υπολογισμένες διαδρομές αφαιρέθηκαν";
+        t["ue_gen_kat"] = "Υπολογισμένη κυκλική διαδρομή";
+        t["dlg_dauer_min"] = "{0} λεπτά";
+        t["poi_dist"] = "{0} m από τον δρόμο";
+        t["poi_dist_kat"] = "{0} · {1} m από τον δρόμο";
+        t["sp_untertitel"] = "Ανακάλυψε το Βερολίνο και το Βρανδεμβούργο – περιηγήσεις και πλοήγηση";
+        t["sp_navigation"] = "🧭 Πλοήγηση";
+        t["sp_uebersicht"] = "🗺 Γενικός χάρτης";
+        t["sp_touren"] = "Περιηγήσεις";
+        t["sp_tour_suche"] = "Αναζήτηση περιήγησης…";
+        t["sp_leer_laden"] = "Φόρτωση περιηγήσεων…";
+        t["sp_leer_fehler"] = "Οι περιηγήσεις δεν φορτώθηκαν.";
+    }
+}

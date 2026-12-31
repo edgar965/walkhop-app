@@ -1,0 +1,252 @@
+namespace WalkHop;
+
+// Rumänisch, zweiter Teil: Offline-Karten, Konto, Navigation, Übersicht.
+internal static partial class TexteRo
+{
+    private static void KarteUndKonto(Dictionary<string, string> t)
+    {
+        t["einst_sec_offline"] = "HĂRȚI OFFLINE";
+        t["einst_offline_info"] = "Salvează harta din jurul locației tale (3 km) pentru când nu ai rețea.";
+        t["einst_offline_laden_btn"] = "📥 Descarcă împrejurimile";
+        t["einst_cache_leeren_btn"] = "🗑 Șterge toate hărțile offline";
+
+        // Offline-Regionen + Pakete
+        t["region_keine"] = "Nu există regiuni disponibile.";
+        t["region_kein_netz"] = "Fără conexiune la server. Lista are nevoie o dată de internet.";
+        t["einst_sec_regionen"] = "DESCARCĂ O REGIUNE ÎNTREAGĂ";
+        t["region_laden_knopf"] = "📥 Descarcă o regiune";
+        t["region_info"] = "Arată toate regiunile care pot fi descărcate, de exemplu Lanzarote. Se salvează harta „Drumeție”.";
+        t["region_wahl_fein"] = "Nivel {0}, mai multe detalii · cca {1} MB";
+        t["region_wahl_normal"] = "Nivel {0} · cca {1} MB";
+        t["region_wahl_titel"] = "Nivel de zoom pentru {0}";
+        t["region_feiner"] = "Atinge pentru mai multe detalii (nivel {0})";
+        t["region_stufe_mb"] = "Nivel {0}: cca {1} MB";
+        t["region_liste_laedt"] = "Se încarcă regiunile…";
+        t["region_nochmal"] = "↻ Încearcă din nou";
+        t["region_geladen"] = "Descărcat · nivel {1} · dale: {0} · harta merge fără internet";
+        t["region_geladen_navi"] = "Descărcat · nivel {1} · dale: {0} · harta și navigația merg fără internet";
+        t["region_netz_fehlt"] = "Harta e descărcată, lipsește rețeaua de drumuri – atinge pentru a o descărca";
+        t["region_angefangen"] = "Incomplet: {0} din {1} dale (nivel {2}) – atinge pentru a continua";
+        t["region_schon_da"] = "„{0}” este deja descărcat complet.";
+        t["region_unvollstaendig"] = "S-au descărcat doar {0} din aproximativ {1} dale. Atinge din nou când ai Wi-Fi; ce s-a descărcat rămâne salvat.";
+        t["region_fertig"] = "Regiunea „{0}” a fost salvată, dale: {1}, fotografii: {2} ({3} MB).";
+        t["region_fortschritt_kacheln"] = "Hărți… {0}/{1}";
+        t["region_fortschritt_netz"] = "Se descarcă rețeaua de drumuri…";
+        t["region_zeile_navi"] = "{0} · {1} · cu navigație";
+        t["region_fertig_navi"] = "Traseele și căutarea de locuri funcționează acum aici și fără internet.";
+        t["region_ohne_netz"] = "Harta este salvată, dar lipsește rețeaua de drumuri pentru navigația fără internet. Atinge din nou când ai Wi-Fi; ce s-a descărcat rămâne salvat.";
+        t["region_fortschritt_fotos"] = "Fotografii… {0}/{1}";
+        t["offline_pakete_titel"] = "Hărțile mele offline";
+        t["region_hier"] = "📍 Ești aici";
+        t["offline_paket_angefangen"] = "Descărcare neterminată";
+        t["region_andere_art"] = "Descărcat pentru alt tip de hartă, încă nu pentru „{0}”.";
+        t["offline_ausschnitt"] = "Porțiune din {0}";
+        t["offline_loeschen_btn"] = "🗑 Șterge";
+        t["offline_loeschen_titel"] = "Șterge harta offline";
+        t["offline_loeschen_frage"] = "Ștergi „{0}” de pe telefon? Poți descărca harta din nou mai târziu.";
+        t["offline_loeschen_ja"] = "Șterge";
+        t["offline_loeschen_netz"] = "Această hartă a fost salvată cu o versiune mai veche a aplicației. Pentru ștergere e nevoie o dată de internet.";
+        t["offline_pakete_leer"] = "Încă nu sunt salvate pachete offline.";
+        t["offline_paket_detail"] = "dale: {0} · fotografii: {1}";
+        t["offline_paket_fertig"] = "„{0}” salvat offline, dale: {1}, fotografii: {2} ({3} MB).";
+        t["dlg_offline_btn"] = "💾 Salvează tura offline";
+        t["dlg_offline_da"] = "Salvat ✓";
+        t["tour_streifen_titel"] = "Cât de lată să fie harta de-a lungul turei?";
+        t["tour_streifen"] = "{0} pe fiecare parte · imagini: {1} · {2} MB";
+
+        // Cache-/Standardpunkt-Anzeige (Code)
+        t["cache_strich"] = "Spațiu ocupat: –";
+        t["cache_leer"] = "Spațiu ocupat: 0 MB";
+        t["cache_info"] = "Spațiu ocupat: {0:0.0} MB";
+        t["offline_fortschritt"] = "Se descarcă… {0}/{1}";
+        t["standardname_berlin"] = "Poarta Brandenburg";
+        t["standardname_eigener"] = "punct propriu";
+        t["entfernung_zeile"] = "📏 Distanță: {0}";
+        t["entfernung_zeile_von"] = "📏 Distanță: {0} (de la {1})";
+
+        // Offline-/Standardpunkt-/Cache-Dialoge (Einstellungen)
+        t["offline_titel"] = "Hărți offline";
+        t["offline_laden_titel"] = "Descarcă offline";
+        t["offline_kein_standort"] = "Locația actuală nu este disponibilă – activează GPS-ul și încearcă din nou.";
+        t["offline_gespeichert"] = "Dale salvate offline în jurul locației tale: {0}.";
+        t["offline_fehler"] = "A apărut o eroare la descărcare.";
+        t["offline_nichts_geladen"] = "Nu s-a descărcat nicio hartă. Verifică conexiunea la internet.";
+        t["offline_tagesgrenze"] = "Gata pentru azi: aplicația nu descarcă mai mult de {0} imagini de hartă pe zi, ca să menajeze serverul de hărți. Ce s-a descărcat rămâne; continuă mâine.";
+        t["offline_nur_wandern"] = "Fără rețea, vezi harta dacă alegi tipul de hartă „{0}”.";
+        t["standardpunkt_titel"] = "Locație de rezervă";
+        t["standardpunkt_kein_standort"] = "Locația actuală nu este disponibilă.";
+        t["standardpunkt_gesetzt"] = "Locația ta actuală este acum locația de rezervă.";
+        t["standort_keine_berechtigung"] = "Lipsește permisiunea pentru locație. Permite accesul la locație în setările aplicației.";
+        t["standort_gps_aus"] = "Serviciile de localizare sunt oprite. Activează GPS-ul/locația și încearcă din nou.";
+        t["standort_fehler"] = "Locația nu a putut fi stabilită. Încearcă din nou.";
+        t["cache_leeren_titel"] = "Șterge toate hărțile offline";
+        t["cache_leeren_frage"] = "Se șterg toate regiunile, turele și împrejurimile descărcate, cu fotografii, și ultimele hărți vizualizate. Traseele tale rămân.";
+        t["cache_leeren_btn"] = "Șterge";
+        t["konto_titel"] = "Cont";
+        t["konto_testkonto"] = "Neconectat";
+
+        // Registrierungs-Bestätigung + Demo-Limit-Hinweis
+        t["konto_bestaetigung_titel"] = "Aproape gata!";
+        t["konto_bestaetigung_text"] = "Ți-am trimis un e-mail. Confirmă-ți adresa prin linkul din el. Până atunci poți folosi aplicația ca de obicei.";
+        t["demo_limit_titel"] = "Limita demo a fost atinsă";
+        t["demo_limit_zeit"] = "Ai folosit tot timpul demo de azi. Înregistrează-te gratuit ca să folosești mai mult – sau revino mâine.";
+        t["demo_limit_funktion"] = "Ai folosit toată cota demo de azi. Înregistrează-te gratuit ca să folosești mai mult – sau revino mâine.";
+        t["demo_limit_registrieren"] = "Înregistrează-te";
+        t["demo_limit_spaeter"] = "Mai târziu";
+        t["konto_status_angemeldet"] = "Conectat ca {0}";
+        t["konto_status_anonym"] = "Încerci aplicația fără să te conectezi.";
+        t["konto_loeschen"] = "Șterge contul";
+        t["konto_loeschen_anonym"] = "Șterge datele mele de pe server";
+        t["konto_loeschen_frage"] = "Se șterg datele tale de conectare și, de pe server, traseele, înregistrările, evaluările și jurnalele tale. Acțiunea nu poate fi anulată. Hărțile și traseele de pe acest telefon rămân.";
+        t["konto_loeschen_frage_anonym"] = "Se șterg de pe server traseele, înregistrările, evaluările și jurnalele tale. Acțiunea nu poate fi anulată. Hărțile și traseele de pe acest telefon rămân.";
+        t["konto_loeschen_gruppe"] = "Astfel părăsești și grupul tău.";
+        t["konto_loeschen_passwort"] = "Pentru siguranță, introdu parola:";
+        t["konto_loeschen_ja"] = "Șterge definitiv";
+        t["konto_loeschen_ok"] = "Datele tale de pe server au fost șterse. Poți folosi aplicația mai departe fără să te conectezi.";
+        t["konto_loeschen_fehler"] = "Ștergerea nu a reușit (eroare {0}). Încearcă din nou mai târziu.";
+        t["konto_server_weg"] = "Serverul nu este disponibil acum. Încearcă din nou mai târziu.";
+        t["auth_titel_anlegen"] = "Creează cont sau conectează-te";
+        t["auth_titel_anmelden"] = "Conectare";
+        t["auth_titel_anmelden_oder_anlegen"] = "Conectează-te sau creează un cont";
+        t["auth_sub_konto"] = "Ca să ai traseele tale pe toate dispozitivele.";
+        t["feld_vorname"] = "Prenume";
+        t["feld_name"] = "Nume";
+        t["feld_email"] = "E-mail";
+        t["feld_passwort"] = "Parolă";
+        t["btn_anmelden"] = "Conectare";
+        t["btn_registrieren"] = "Înregistrare";
+        t["btn_abmelden"] = "Deconectare";
+        t["ueber_titel"] = "Despre";
+        t["ueber_datenschutz"] = "Protecția datelor";
+        t["ueber_impressum"] = "Informații legale";
+        t["ueber_lizenzen"] = "Software utilizat";
+        t["version_label"] = "Versiunea {0} (build {1})";
+        t["server_label"] = "Server: {0}";
+
+        // Tarife
+        t["mp_start"] = "Start";
+        t["mp_stop"] = "Stop";
+        t["tageslimit_titel"] = "Limita de azi a fost atinsă";
+        t["tageslimit_routen"] = "Ai folosit deja azi toate traseele pe care serverul le calculează pe zi. Mâine poți continua.";
+        t["tageslimit_suche"] = "Ai folosit deja azi toate căutările posibile pe zi. Mâine poți continua.";
+        t["mp_zurueck"] = "Înapoi";
+        t["mp_tour_titel"] = "TURĂ";
+        t["mp_zum_startpunkt"] = "🏁 La punctul de pornire";
+        t["mp_zum_naechsten"] = "📍 La cel mai apropiat punct";
+        t["mp_route_umkehren"] = "🔄 Inversează traseul";
+        t["mp_richtung"] = "Direcție";
+        t["mp_hoehenprofil"] = "Profil de altitudine";
+        t["mp_hoehenprofil_werte"] = "Profil de altitudine  ↑ {0:0} m  ↓ {1:0} m";
+        t["mp_route_umgekehrt"] = "Traseu inversat";
+        t["mp_anfahrt_tour"] = "Drumul până la start + tura";
+        t["route_zusammenfassung"] = "{0} · {1:0} min";
+
+        // MainPage Status / Ansagen / Dialoge
+        t["st_tour_vorbereiten"] = "Se pregătește tura…";
+        t["st_gps_nicht_verfuegbar"] = "GPS indisponibil";
+        t["st_warte_gps"] = "Se așteaptă locația GPS…";
+        t["st_noch_kein_gps"] = "Încă nu există locație GPS";
+        t["st_start_standardpunkt"] = "Fără GPS – pornire de la locația de rezervă ({0})";
+        t["st_route_berechnet"] = "Se calculează traseul…";
+        t["st_keine_route"] = "Nu s-a găsit niciun traseu";
+        t["st_routing_nicht_erreichbar"] = "Calculul traseelor nu este disponibil acum";
+        t["st_route_ungueltig"] = "Traseu nevalid";
+        t["ansage_ziel_erreicht"] = "Ai ajuns la destinație.";
+        t["st_ziel_erreicht"] = "🏁 Destinație atinsă";
+        t["st_schon_am_ziel"] = "Ești deja la destinația acestui traseu";
+        t["ansage_weg_endet"] = "Aici se termină drumul. Mai sunt {0} metri până la destinație.";
+        t["st_weg_endet"] = "Aici se termină drumul, mai sunt {0} până la destinație";
+        t["ansage_vorab"] = "Peste {0} metri: {1}";
+        t["st_route_neu"] = "↻ Traseu recalculat";
+        t["ktx_hierhin"] = "🥾 Navighează aici";
+        t["ktx_von_hier"] = "📍 Pornește de aici";
+        t["st_start_gesetzt"] = "Pornire setată – atinge destinația";
+        t["poi_wohin"] = "Încotro?";
+        t["poi_nach_name"] = "🔍 Caută după nume…";
+        t["poi_orte_suchen_titel"] = "Caută locuri";
+        t["poi_orte_suchen_msg"] = "Numele unui loc sau obiectiv:";
+        t["poi_suchen_btn"] = "Caută";
+        t["poi_placeholder"] = "de ex. muzeu";
+        t["st_suche"] = "Se caută…";
+        t["st_nichts_gefunden"] = "Nimic găsit în această zonă a hărții";
+        t["poi_treffer"] = "{0} rezultate";
+        t["poi_dorthin_navigieren"] = "Navighezi acolo?";
+        t["poi_navigieren_btn"] = "Navighează";
+        t["st_suche_fehlgeschlagen"] = "Căutarea a eșuat";
+        t["ansage_sprachansagen_an"] = "Instrucțiunile vocale sunt activate.";
+        t["st_route_umgekehrt"] = "🔄 Traseul merge acum în sens invers";
+        t["st_anfahrt_berechnet"] = "Se calculează drumul până la start…";
+        t["st_keine_anfahrt"] = "Nu s-a găsit un drum până la start";
+        t["st_anfahrt_nicht_erreichbar"] = "Drumul până la start nu este disponibil acum";
+        t["notif_navigation"] = "Navigație";
+        t["ue_such_placeholder"] = "Caută o tură sau un loc…";
+        t["ue_suche_kompakt"] = "Caută";
+        t["ue_standort_btn"] = "📍 Locație";
+        t["ue_ort_placeholder"] = "Loc/adresă ca centru";
+        t["ue_umkreis"] = "Caută în jur";
+        t["ue_bahnhof"] = "🚉 Gară la start";
+        t["ue_radius"] = "Rază:";
+        t["ue_dlg_navi"] = "🧭 Pornește navigația";
+        t["ue_dlg_gpx"] = "⬇ Traseu GPX";
+        t["ue_dlg_termine"] = "Detalii și date";
+        t["ue_dlg_poi_titel"] = "✨ Obiective pe drum";
+
+        // Facetten-Chips
+        t["fac_alle"] = "Toate";
+        t["fac_stadt"] = "🏙 Oraș";
+        t["fac_see"] = "🌊 Lacuri și apă";
+        t["fac_wandern_kurz"] = "🥾 până la 5 km";
+        t["fac_wandern_lang"] = "🥾 peste 15 km";
+        t["fac_wandern"] = "🥾 Drumeție";
+        t["fac_radtour"] = "🚴 Bicicletă";
+        t["fac_rundtour"] = "🔄 Circuit";
+        t["fac_bahnanreise"] = "🚉 Tren";
+        t["fac_qualitytour"] = "⭐ QualityTour";
+
+        // Uebersicht Status / Dialoge
+        t["ue_st_touren_laden"] = "Se încarcă turele…";
+        t["ue_st_touren_fehler"] = "Turele nu au putut fi încărcate";
+        t["ue_st_ort_suchen"] = "Se caută locul…";
+        t["ue_st_ort_nicht_gefunden"] = "Locul nu a fost găsit";
+        t["ue_st_ortssuche_fehlgeschlagen"] = "Căutarea locului a eșuat";
+        t["ue_st_kein_standort"] = "Fără locație";
+        t["ue_st_standort_nicht_verfuegbar"] = "Locație indisponibilă";
+        t["ue_st_fotos_laden"] = "Se încarcă fotografiile…";
+        t["ue_st_fotos_nicht_verfuegbar"] = "Fotografii indisponibile";
+        t["ue_kein_kompass"] = "Dispozitivul nu are busolă – harta se rotește în direcția de mers imediat ce pornești.";
+        t["mittelpunkt_label"] = "Centru: {0}";
+        t["mittelpunkt_kartenmitte"] = "Centrul hărții";
+        t["mittelpunkt_standort"] = "locația mea";
+        t["ue_treffer"] = "Rezultate: {0}";
+        t["foto_navigieren"] = "🧭 Navighează aici";
+        t["ktx_navigation_zu"] = "🧭 Navighează la";
+        t["ktx_neue_wanderung"] = "🥾 Drumeție nouă de aici";
+        t["ktx_marker_setzen"] = "📌 Pune un marcaj";
+        t["marker_titel"] = "Pune un marcaj";
+        t["marker_msg"] = "Numele marcajului:";
+        t["marker_setzen_btn"] = "Pune";
+        t["marker_placeholder"] = "de ex. punct de întâlnire";
+        t["marker_default"] = "Marcaj";
+        t["marker_gesetzt"] = "📌 {0} – marcat";
+        t["nw_titel"] = "Drumeție nouă – cât de lungă?";
+        t["nw_5km"] = "5 km pe jos";
+        t["nw_10km"] = "10 km pe jos";
+        t["nw_15km"] = "15 km pe jos";
+        t["nw_20km_rad"] = "20 km cu bicicleta";
+        t["nw_erzeuge"] = "⏳ Se creează ture de {0:0} km…";
+        t["nw_keine"] = "Nu s-a găsit nicio drumeție.";
+        t["ue_gen_loeschen"] = "🗑 Șterge traseele calculate";
+        t["ue_gen_geloescht"] = "Traseele calculate au fost eliminate";
+        t["ue_gen_kat"] = "Circuit calculat";
+        t["dlg_dauer_min"] = "{0} min";
+        t["poi_dist"] = "la {0} m de drum";
+        t["poi_dist_kat"] = "{0} · la {1} m de drum";
+        t["sp_untertitel"] = "Descoperă Berlinul și Brandenburgul – ture și navigație";
+        t["sp_navigation"] = "🧭 Navigație";
+        t["sp_uebersicht"] = "🗺 Hartă generală";
+        t["sp_touren"] = "Ture";
+        t["sp_tour_suche"] = "Caută o tură…";
+        t["sp_leer_laden"] = "Se încarcă turele…";
+        t["sp_leer_fehler"] = "Turele nu au putut fi încărcate.";
+    }
+}

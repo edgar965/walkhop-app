@@ -10,7 +10,7 @@ namespace WalkHop;
 /// Wirft nie und fragt nie nach der Standort-Freigabe: Eine Gruppe entsteht auch ohne Ort.</summary>
 public sealed class GruppenOrt
 {
-    private const double UmkreisKm = 5;
+    internal const double UmkreisKm = 5;
     private static readonly HttpClient _http = new() { Timeout = TimeSpan.FromSeconds(12) };
 
     private readonly Task<string?> _server, _listen;

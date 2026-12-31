@@ -34,6 +34,12 @@ public partial class UebersichtPage
     {
         StatusKurz(L.T("ue_treffer", treffer.Count));
         var punkte = treffer.SelectMany(t => t.Route).Select(p => SphericalMercator.FromLonLat(p.lon, p.lat)).ToList();
+        AusschnittZeigen(punkte);
+    }
+
+    // Karte so weit herausziehen, dass alle Punkte zu sehen sind, auch über dem offenen Fenster.
+    private void AusschnittZeigen(List<(double x, double y)> punkte)
+    {
         if (punkte.Count == 0) return;
         _folgen = false;   // wie beim Sprung zu einem Ort
         KompassIconAktualisieren();
@@ -72,7 +78,7 @@ public partial class UebersichtPage
     {
         _suche = (e.NewTextValue ?? "").Trim();
         var meins = _suche;   // Debounce: erst nach 280 ms ohne weitere Eingabe filtern/zeichnen
-        Dispatcher.DispatchDelayed(TimeSpan.FromMilliseconds(280), () => { if (_suche == meins) Anwenden(); });
+        Dispatcher.Spaeter(TimeSpan.FromMilliseconds(280), () => { if (_suche == meins) Anwenden(); });
     }
 
     // Kompakter Suchmodus (Einst.KompakteSuche): ist er aktiv, zeigt der Peek statt des dauerhaft

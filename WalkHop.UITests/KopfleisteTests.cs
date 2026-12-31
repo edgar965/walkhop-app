@@ -13,10 +13,10 @@ public class KopfleisteTests : AppBasis
     [Test]
     public void Seite_zweimal_oeffnen_Leiste_bleibt_an_ihrer_Stelle()
     {
-        GehZu("Konto");
+        GehZu("Einstellungen");
         int erst = Driver.FindElement(ResId("kopf_menue")).Location.Y;
         GehZu("Karte");
-        GehZu("Konto");
+        GehZu("Einstellungen");
         Assert.That(Driver.FindElement(ResId("kopf_menue")).Location.Y, Is.EqualTo(erst));
         GehZu("Karte");   // gelingt nur, wenn der Menüknopf noch reagiert
     }
@@ -27,6 +27,6 @@ public class KopfleisteTests : AppBasis
         OeffneFlyout();
         Driver.Navigate().Back();
         Assert.That(Da(ResId("kopf_menue")), "App ist nicht mehr vorn");
-        Assert.That(Fehlt(Text("Beenden")), "Menü ist noch offen");
+        Assert.That(Fehlt(Text("App beenden")), "Menü ist noch offen");
     }
 }

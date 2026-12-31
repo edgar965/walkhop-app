@@ -1,0 +1,252 @@
+namespace WalkHop;
+
+// Türkisch, zweiter Teil: Offline-Karten, Konto, Navigation, Übersicht.
+internal static partial class TexteTr
+{
+    private static void KarteUndKonto(Dictionary<string, string> t)
+    {
+        t["einst_sec_offline"] = "ÇEVRİMDIŞI HARİTALAR";
+        t["einst_offline_info"] = "Ağ olmayan yerler için konumunun çevresindeki haritayı (3 km) kaydeder.";
+        t["einst_offline_laden_btn"] = "📥 Çevreyi indir";
+        t["einst_cache_leeren_btn"] = "🗑 Tüm çevrimdışı haritaları sil";
+
+        // Offline-Regionen + Pakete
+        t["region_keine"] = "Kullanılabilir bölge yok.";
+        t["region_kein_netz"] = "Sunucuya bağlanılamıyor. Liste için bir kez internet gerekir.";
+        t["einst_sec_regionen"] = "BÖLGENİN TAMAMINI İNDİR";
+        t["region_laden_knopf"] = "📥 Bölge indir";
+        t["region_info"] = "İndirilebilecek tüm bölgeleri gösterir, örneğin Lanzarote. “Yürüyüş” haritası kaydedilir.";
+        t["region_wahl_fein"] = "Düzey {0}, daha fazla ayrıntı · yaklaşık {1} MB";
+        t["region_wahl_normal"] = "Düzey {0} · yaklaşık {1} MB";
+        t["region_wahl_titel"] = "{0} için yakınlaştırma düzeyi";
+        t["region_feiner"] = "Daha fazla ayrıntı için dokun (düzey {0})";
+        t["region_stufe_mb"] = "Düzey {0}: yaklaşık {1} MB";
+        t["region_liste_laedt"] = "Bölgeler yükleniyor…";
+        t["region_nochmal"] = "↻ Tekrar dene";
+        t["region_geladen"] = "İndirildi · düzey {1} · {0} karo · harita internetsiz çalışır";
+        t["region_geladen_navi"] = "İndirildi · düzey {1} · {0} karo · harita ve navigasyon internetsiz çalışır";
+        t["region_netz_fehlt"] = "Harita indirildi, yol ağı eksik – indirmek için dokun";
+        t["region_angefangen"] = "Eksik: {0} / {1} karo (düzey {2}) – devam etmek için dokun";
+        t["region_schon_da"] = "“{0}” zaten tamamen indirildi.";
+        t["region_unvollstaendig"] = "Yaklaşık {1} karodan yalnızca {0} tanesi indirildi. Wi-Fi varken tekrar dokun; indirilenler saklanır.";
+        t["region_fertig"] = "“{0}” bölgesi kaydedildi: {1} karo, {2} fotoğraf ({3} MB).";
+        t["region_fortschritt_kacheln"] = "Haritalar… {0}/{1}";
+        t["region_fortschritt_netz"] = "Yol ağı indiriliyor…";
+        t["region_zeile_navi"] = "{0} · {1} · navigasyonlu";
+        t["region_fertig_navi"] = "Rotalar ve yer arama artık burada internetsiz de çalışıyor.";
+        t["region_ohne_netz"] = "Harita kaydedildi, ancak internetsiz navigasyon için yol ağı eksik. Wi-Fi varken tekrar dokun; indirilenler saklanır.";
+        t["region_fortschritt_fotos"] = "Fotoğraflar… {0}/{1}";
+        t["offline_pakete_titel"] = "Çevrimdışı haritalarım";
+        t["region_hier"] = "📍 Buradasın";
+        t["offline_paket_angefangen"] = "İndirme tamamlanmadı";
+        t["region_andere_art"] = "Başka bir harita türü için indirildi, “{0}” için henüz değil.";
+        t["offline_ausschnitt"] = "Kesit: {0}";
+        t["offline_loeschen_btn"] = "🗑 Sil";
+        t["offline_loeschen_titel"] = "Çevrimdışı haritayı sil";
+        t["offline_loeschen_frage"] = "“{0}” telefondan silinsin mi? Haritayı daha sonra tekrar indirebilirsin.";
+        t["offline_loeschen_ja"] = "Sil";
+        t["offline_loeschen_netz"] = "Bu harita uygulamanın eski bir sürümüyle kaydedildi. Silmek için bir kez internet gerekir.";
+        t["offline_pakete_leer"] = "Henüz kayıtlı çevrimdışı paket yok.";
+        t["offline_paket_detail"] = "{0} karo · {1} fotoğraf";
+        t["offline_paket_fertig"] = "“{0}” çevrimdışı kaydedildi: {1} karo, {2} fotoğraf ({3} MB).";
+        t["dlg_offline_btn"] = "💾 Turu çevrimdışı kaydet";
+        t["dlg_offline_da"] = "Kaydedildi ✓";
+        t["tour_streifen_titel"] = "Tur boyunca harita ne kadar geniş olsun?";
+        t["tour_streifen"] = "Her yanda {0} · {1} görsel · {2} MB";
+
+        // Cache-/Standardpunkt-Anzeige (Code)
+        t["cache_strich"] = "Kullanılan alan: –";
+        t["cache_leer"] = "Kullanılan alan: 0 MB";
+        t["cache_info"] = "Kullanılan alan: {0:0.0} MB";
+        t["offline_fortschritt"] = "İndiriliyor… {0}/{1}";
+        t["standardname_berlin"] = "Brandenburg Kapısı";
+        t["standardname_eigener"] = "kendi noktan";
+        t["entfernung_zeile"] = "📏 Mesafe: {0}";
+        t["entfernung_zeile_von"] = "📏 Mesafe: {0} (başlangıç: {1})";
+
+        // Offline-/Standardpunkt-/Cache-Dialoge (Einstellungen)
+        t["offline_titel"] = "Çevrimdışı haritalar";
+        t["offline_laden_titel"] = "Çevrimdışı indir";
+        t["offline_kein_standort"] = "Geçerli konum alınamıyor – GPS'i aç ve tekrar dene.";
+        t["offline_gespeichert"] = "Konumunun çevresinde {0} karo çevrimdışı kaydedildi.";
+        t["offline_fehler"] = "İndirme sırasında bir hata oluştu.";
+        t["offline_nichts_geladen"] = "Hiç harita indirilmedi. İnternet bağlantını kontrol et.";
+        t["offline_tagesgrenze"] = "Bugünlük bu kadar: harita sunucusunu yormamak için uygulama günde {0} harita görselinden fazlasını indirmez. İndirilenler kalır; yarın devam et.";
+        t["offline_nur_wandern"] = "Ağ yokken haritayı görmek için “{0}” harita türünü seç.";
+        t["standardpunkt_titel"] = "Yedek konum";
+        t["standardpunkt_kein_standort"] = "Geçerli konum alınamıyor.";
+        t["standardpunkt_gesetzt"] = "Geçerli konumun artık yedek konum.";
+        t["standort_keine_berechtigung"] = "Konum izni yok. Uygulama ayarlarında konum erişimine izin ver.";
+        t["standort_gps_aus"] = "Konum hizmetleri kapalı. GPS'i/konumu aç ve tekrar dene.";
+        t["standort_fehler"] = "Konum belirlenemedi. Tekrar dene.";
+        t["cache_leeren_titel"] = "Tüm çevrimdışı haritaları sil";
+        t["cache_leeren_frage"] = "İndirilen tüm bölgeler, turlar ve çevreler fotoğraflarıyla birlikte, ayrıca son bakılan haritalar silinir. Rotaların kalır.";
+        t["cache_leeren_btn"] = "Sil";
+        t["konto_titel"] = "Hesap";
+        t["konto_testkonto"] = "Oturum açılmadı";
+
+        // Registrierungs-Bestätigung + Demo-Limit-Hinweis
+        t["konto_bestaetigung_titel"] = "Neredeyse tamam!";
+        t["konto_bestaetigung_text"] = "Sana bir e-posta gönderdik. İçindeki bağlantıyla adresini onayla. O zamana kadar uygulamayı her zamanki gibi kullanabilirsin.";
+        t["demo_limit_titel"] = "Demo sınırına ulaşıldı";
+        t["demo_limit_zeit"] = "Bugünkü demo süreni doldurdun. Daha fazlası için ücretsiz kaydol – veya yarın tekrar gel.";
+        t["demo_limit_funktion"] = "Bugünkü demo hakkını doldurdun. Daha fazlası için ücretsiz kaydol – veya yarın tekrar gel.";
+        t["demo_limit_registrieren"] = "Kaydol";
+        t["demo_limit_spaeter"] = "Daha sonra";
+        t["konto_status_angemeldet"] = "Oturum açan: {0}";
+        t["konto_status_anonym"] = "Uygulamayı oturum açmadan deniyorsun.";
+        t["konto_loeschen"] = "Hesabı sil";
+        t["konto_loeschen_anonym"] = "Sunucudaki verilerimi sil";
+        t["konto_loeschen_frage"] = "Oturum bilgilerin ve sunucudaki rotaların, kayıtların, değerlendirmelerin ve günlüklerin silinir. Bu işlem geri alınamaz. Bu telefondaki haritalar ve rotalar kalır.";
+        t["konto_loeschen_frage_anonym"] = "Sunucudaki rotaların, kayıtların, değerlendirmelerin ve günlüklerin silinir. Bu işlem geri alınamaz. Bu telefondaki haritalar ve rotalar kalır.";
+        t["konto_loeschen_gruppe"] = "Bununla grubundan da ayrılırsın.";
+        t["konto_loeschen_passwort"] = "Güvenlik için lütfen parolanı gir:";
+        t["konto_loeschen_ja"] = "Kalıcı olarak sil";
+        t["konto_loeschen_ok"] = "Sunucudaki verilerin silindi. Uygulamayı oturum açmadan kullanmaya devam edebilirsin.";
+        t["konto_loeschen_fehler"] = "Silme başarısız oldu (hata {0}). Daha sonra tekrar dene.";
+        t["konto_server_weg"] = "Sunucuya şu anda ulaşılamıyor. Daha sonra tekrar dene.";
+        t["auth_titel_anlegen"] = "Hesap oluştur veya oturum aç";
+        t["auth_titel_anmelden"] = "Oturum aç";
+        t["auth_titel_anmelden_oder_anlegen"] = "Oturum aç veya hesap oluştur";
+        t["auth_sub_konto"] = "Rotaların tüm cihazlarında bulunsun diye.";
+        t["feld_vorname"] = "Ad";
+        t["feld_name"] = "Soyadı";
+        t["feld_email"] = "E-posta";
+        t["feld_passwort"] = "Parola";
+        t["btn_anmelden"] = "Oturum aç";
+        t["btn_registrieren"] = "Kaydol";
+        t["btn_abmelden"] = "Oturumu kapat";
+        t["ueber_titel"] = "Hakkında";
+        t["ueber_datenschutz"] = "Gizlilik";
+        t["ueber_impressum"] = "Yasal bilgiler";
+        t["ueber_lizenzen"] = "Kullanılan yazılımlar";
+        t["version_label"] = "Sürüm {0} (derleme {1})";
+        t["server_label"] = "Sunucu: {0}";
+
+        // Tarife
+        t["mp_start"] = "Başlat";
+        t["mp_stop"] = "Durdur";
+        t["tageslimit_titel"] = "Bugünkü sınıra ulaşıldı";
+        t["tageslimit_routen"] = "Sunucunun günlük hesapladığı tüm rotaları bugün kullandın. Yarın devam edebilirsin.";
+        t["tageslimit_suche"] = "Günlük tüm arama hakkını bugün kullandın. Yarın devam edebilirsin.";
+        t["mp_zurueck"] = "Geri";
+        t["mp_tour_titel"] = "TUR";
+        t["mp_zum_startpunkt"] = "🏁 Başlangıç noktasına";
+        t["mp_zum_naechsten"] = "📍 En yakın noktaya";
+        t["mp_route_umkehren"] = "🔄 Rotayı ters çevir";
+        t["mp_richtung"] = "Yön";
+        t["mp_hoehenprofil"] = "Yükseklik profili";
+        t["mp_hoehenprofil_werte"] = "Yükseklik profili  ↑ {0:0} m  ↓ {1:0} m";
+        t["mp_route_umgekehrt"] = "Rota ters çevrildi";
+        t["mp_anfahrt_tour"] = "Başlangıca yol + tur";
+        t["route_zusammenfassung"] = "{0} · {1:0} dk.";
+
+        // MainPage Status / Ansagen / Dialoge
+        t["st_tour_vorbereiten"] = "Tur hazırlanıyor…";
+        t["st_gps_nicht_verfuegbar"] = "GPS kullanılamıyor";
+        t["st_warte_gps"] = "GPS konumu bekleniyor…";
+        t["st_noch_kein_gps"] = "Henüz GPS konumu yok";
+        t["st_start_standardpunkt"] = "GPS yok – yedek konumdan başlanıyor ({0})";
+        t["st_route_berechnet"] = "Rota hesaplanıyor…";
+        t["st_keine_route"] = "Rota bulunamadı";
+        t["st_routing_nicht_erreichbar"] = "Rota hesaplama şu anda kullanılamıyor";
+        t["st_route_ungueltig"] = "Geçersiz rota";
+        t["ansage_ziel_erreicht"] = "Hedefine ulaştın.";
+        t["st_ziel_erreicht"] = "🏁 Hedefe ulaşıldı";
+        t["st_schon_am_ziel"] = "Zaten bu rotanın hedefindesin";
+        t["ansage_weg_endet"] = "Yol burada bitiyor. Hedefe {0} metre kaldı.";
+        t["st_weg_endet"] = "Yol burada bitiyor, hedefe {0} kaldı";
+        t["ansage_vorab"] = "{0} metre sonra: {1}";
+        t["st_route_neu"] = "↻ Rota yeniden hesaplandı";
+        t["ktx_hierhin"] = "🥾 Buraya git";
+        t["ktx_von_hier"] = "📍 Buradan başla";
+        t["st_start_gesetzt"] = "Başlangıç ayarlandı – hedefe dokun";
+        t["poi_wohin"] = "Nereye?";
+        t["poi_nach_name"] = "🔍 Ada göre ara…";
+        t["poi_orte_suchen_titel"] = "Yer ara";
+        t["poi_orte_suchen_msg"] = "Bir yerin veya gezi noktasının adı:";
+        t["poi_suchen_btn"] = "Ara";
+        t["poi_placeholder"] = "örn. müze";
+        t["st_suche"] = "Aranıyor…";
+        t["st_nichts_gefunden"] = "Haritanın bu bölümünde bir şey bulunamadı";
+        t["poi_treffer"] = "{0} sonuç";
+        t["poi_dorthin_navigieren"] = "Oraya gidilsin mi?";
+        t["poi_navigieren_btn"] = "Git";
+        t["st_suche_fehlgeschlagen"] = "Arama başarısız";
+        t["ansage_sprachansagen_an"] = "Sesli yönlendirme açık.";
+        t["st_route_umgekehrt"] = "🔄 Rota artık ters yönde";
+        t["st_anfahrt_berechnet"] = "Başlangıca yol hesaplanıyor…";
+        t["st_keine_anfahrt"] = "Başlangıca yol bulunamadı";
+        t["st_anfahrt_nicht_erreichbar"] = "Başlangıca yol şu anda alınamıyor";
+        t["notif_navigation"] = "Navigasyon";
+        t["ue_such_placeholder"] = "Tur veya yer ara…";
+        t["ue_suche_kompakt"] = "Ara";
+        t["ue_standort_btn"] = "📍 Konum";
+        t["ue_ort_placeholder"] = "Merkez olarak yer/adres";
+        t["ue_umkreis"] = "Çevrede ara";
+        t["ue_bahnhof"] = "🚉 Başlangıçta istasyon";
+        t["ue_radius"] = "Yarıçap:";
+        t["ue_dlg_navi"] = "🧭 Navigasyonu başlat";
+        t["ue_dlg_gpx"] = "⬇ GPX rotası";
+        t["ue_dlg_termine"] = "Ayrıntılar ve tarihler";
+        t["ue_dlg_poi_titel"] = "✨ Yol üzerindeki gezi noktaları";
+
+        // Facetten-Chips
+        t["fac_alle"] = "Tümü";
+        t["fac_stadt"] = "🏙 Şehir";
+        t["fac_see"] = "🌊 Göl ve su";
+        t["fac_wandern_kurz"] = "🥾 5 km'ye kadar";
+        t["fac_wandern_lang"] = "🥾 15 km üzeri";
+        t["fac_wandern"] = "🥾 Yürüyüş";
+        t["fac_radtour"] = "🚴 Bisiklet turu";
+        t["fac_rundtour"] = "🔄 Döngü tur";
+        t["fac_bahnanreise"] = "🚉 Tren";
+        t["fac_qualitytour"] = "⭐ QualityTour";
+
+        // Uebersicht Status / Dialoge
+        t["ue_st_touren_laden"] = "Turlar yükleniyor…";
+        t["ue_st_touren_fehler"] = "Turlar yüklenemedi";
+        t["ue_st_ort_suchen"] = "Yer aranıyor…";
+        t["ue_st_ort_nicht_gefunden"] = "Yer bulunamadı";
+        t["ue_st_ortssuche_fehlgeschlagen"] = "Yer araması başarısız";
+        t["ue_st_kein_standort"] = "Konum yok";
+        t["ue_st_standort_nicht_verfuegbar"] = "Konum kullanılamıyor";
+        t["ue_st_fotos_laden"] = "Fotoğraflar yükleniyor…";
+        t["ue_st_fotos_nicht_verfuegbar"] = "Fotoğraflar kullanılamıyor";
+        t["ue_kein_kompass"] = "Cihazda pusula yok – yürümeye başladığında harita yürüyüş yönüne döner.";
+        t["mittelpunkt_label"] = "Merkez: {0}";
+        t["mittelpunkt_kartenmitte"] = "Harita merkezi";
+        t["mittelpunkt_standort"] = "konumum";
+        t["ue_treffer"] = "Sonuçlar: {0}";
+        t["foto_navigieren"] = "🧭 Buraya git";
+        t["ktx_navigation_zu"] = "🧭 Şuraya git";
+        t["ktx_neue_wanderung"] = "🥾 Buradan yeni yürüyüş";
+        t["ktx_marker_setzen"] = "📌 İşaret koy";
+        t["marker_titel"] = "İşaret koy";
+        t["marker_msg"] = "İşaretin adı:";
+        t["marker_setzen_btn"] = "Koy";
+        t["marker_placeholder"] = "örn. buluşma noktası";
+        t["marker_default"] = "İşaret";
+        t["marker_gesetzt"] = "📌 {0} konuldu";
+        t["nw_titel"] = "Yeni yürüyüş – ne kadar uzun?";
+        t["nw_5km"] = "5 km yürüyerek";
+        t["nw_10km"] = "10 km yürüyerek";
+        t["nw_15km"] = "15 km yürüyerek";
+        t["nw_20km_rad"] = "20 km bisikletle";
+        t["nw_erzeuge"] = "⏳ {0:0} km'lik turlar oluşturuluyor…";
+        t["nw_keine"] = "Yürüyüş bulunamadı.";
+        t["ue_gen_loeschen"] = "🗑 Hesaplanan rotaları sil";
+        t["ue_gen_geloescht"] = "Hesaplanan rotalar kaldırıldı";
+        t["ue_gen_kat"] = "Hesaplanan döngü tur";
+        t["dlg_dauer_min"] = "{0} dk.";
+        t["poi_dist"] = "yoldan {0} m";
+        t["poi_dist_kat"] = "{0} · yoldan {1} m";
+        t["sp_untertitel"] = "Berlin ve Brandenburg'u keşfet – turlar ve navigasyon";
+        t["sp_navigation"] = "🧭 Navigasyon";
+        t["sp_uebersicht"] = "🗺 Genel harita";
+        t["sp_touren"] = "Turlar";
+        t["sp_tour_suche"] = "Tur ara…";
+        t["sp_leer_laden"] = "Turlar yükleniyor…";
+        t["sp_leer_fehler"] = "Turlar yüklenemedi.";
+    }
+}

@@ -75,7 +75,7 @@ public partial class EinstellungenPage
         {
             OfflinePaketeBox.Children.Add(new Label
             {
-                Text = L.T("offline_pakete_leer"), FontSize = 12, TextColor = Color.FromArgb("#94a3b8"),
+                Text = L.T("offline_pakete_leer"), FontSize = 14, TextColor = Color.FromArgb("#475569"),
             });
             return;
         }

@@ -5,7 +5,11 @@ namespace WalkHop;
 
 /// <summary>Durch diese Klasse laufen auf iOS alle Berührungen, auch die in Meldungsfenstern. Sie reicht sie
 /// unverändert weiter und nennt nur den Beginn jeder Berührung der <see cref="Bedienung"/> – vorher, damit die Zeile
-/// auch dann steht, wenn die Berührung die App aufhängt.</summary>
+/// auch dann steht, wenn die Berührung die App aufhängt.
+///
+/// Hier liegt auch das <see cref="Sicherheitsnetz"/> für Tippen und Wischen. iOS reicht einen .NET-Fehler aus einem
+/// Klick als NSException durch UIKit, und die Laufzeit macht daraus an diesem Aufruf wieder den ursprünglichen Fehler
+/// (macios runtime.m, xamarin_process_nsexception_using_mode; Vorgabe ThrowManagedException).</summary>
 [Register("WalkHopAnwendung")]
 public sealed class WalkHopAnwendung : UIApplication
 {
@@ -15,7 +19,8 @@ public sealed class WalkHopAnwendung : UIApplication
     {
         try { Mitschreiben(uievent); }
         catch (Exception ex) { System.Diagnostics.Debug.WriteLine(ex); }
-        base.SendEvent(uievent);
+        try { base.SendEvent(uievent); }
+        catch (Exception ex) when (Sicherheitsnetz.Fangen(ex)) { }
     }
 
     private static void Mitschreiben(UIEvent ereignis)

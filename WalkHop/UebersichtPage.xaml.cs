@@ -25,14 +25,14 @@ public partial class UebersichtPage : ContentPage
         ("", "fac_alle"), ("stadt", "fac_stadt"), ("see", "fac_see"),
         ("wandern_kurz", "fac_wandern_kurz"), ("wandern_mittel", "fac_wandern_mittel"), ("wandern_lang", "fac_wandern_lang"),
         ("wandern", "fac_wandern"), ("radtour", "fac_radtour"), ("rundtour", "fac_rundtour"),
-        ("bahnanreise", "fac_bahnanreise"), ("qualitytour", "fac_qualitytour"), ("edgars", "fac_edgars"),
+        ("bahnanreise", "fac_bahnanreise"), ("qualitytour", "fac_qualitytour"),
     };
     private static readonly int[] RadiusPresets = { 5, 15, 30, 60 };
 
     private Mapsui.Map _map = null!;
     private KartenWaechter _waechter = null!;   // gegen eingefrorenes Kartenbild
     private TileLayer _basisLayer = null!;
-    private MemoryLayer _tourLayer = null!;
+    private readonly TourEbene _tourEbene = new();
     private MemoryLayer _fotoLayer = null!;
     private MemoryLayer _kreisLayer = null!;
     private MemoryLayer _markerLayer = null!;
@@ -81,6 +81,7 @@ public partial class UebersichtPage : ContentPage
     private int _fotoPinBitmapId = -1;
     // Zoom-Glättung: schwere Tour-/Foto-Vektoren während der Zoom-Geste ausblenden (nur Kacheln
     // bleiben sichtbar → flüssig), nach kurzer Ruhe wieder einblenden. Verhindert das Ruckeln.
+    private readonly TageswegEbene _tagesweg;   // heute gewanderter Weg
     private double _letzteZoomRes = -1;
     private bool _vektorenVerborgen;
     private IDispatcherTimer? _zoomTimer;
@@ -91,15 +92,18 @@ public partial class UebersichtPage : ContentPage
         InitializeComponent();
 
         _map = new Mapsui.Map();
-        _map.Layers.Add(EuropaKarte.Ebene(_modus));   // grobe Grundkarte, auch ohne Internet
-        _basisLayer = new TileLayer(MapQuellen.Quelle(_modus)) { Name = "Basis" };
+        _map.Layers.Add(EuropaKarte.Ebene(nacht: false));   // grobe Grundkarte, auch ohne Internet
+        _basisLayer = EuropaKarte.Basis(_modus, nacht: false);
+        Quelle.Zeigen(_modus);
         _map.Layers.Add(_basisLayer);
         // Überall Style = null: Die Vorgabe von Mapsui malt Flächen deckend weiß (die Umkreis-Suche verdeckte so
         // die ganze Karte), Linien mit schwarzer Haarlinie und Punkte mit weißem Kreis. Jedes Feature hat eigene Stile.
         _kreisLayer = new MemoryLayer("Umkreis") { Style = null };
         _map.Layers.Add(_kreisLayer);
-        _tourLayer = new MemoryLayer("Touren") { Style = null };
-        _map.Layers.Add(_tourLayer);
+        _map.Layers.Add(_tourEbene.Ebene);
+        _tagesweg = new TageswegEbene(Dispatcher);   // über den Touren, unter Fotos und Markern
+        _map.Layers.Add(_tagesweg.Ebene);
+        _map.Layers.Add(_routeLayer);
         _fotoLayer = new MemoryLayer("Fotos") { Style = null };
         _map.Layers.Add(_fotoLayer);
         _markerLayer = new MemoryLayer("Marker") { Style = null };
@@ -131,7 +135,7 @@ public partial class UebersichtPage : ContentPage
             _letztLangdruckMs = Environment.TickCount64;
             var welt = _map.Navigator.Viewport.ScreenToWorld(e.ScreenPosition.X, e.ScreenPosition.Y);
             var (lon, lat) = SphericalMercator.ToLonLat(welt.X, welt.Y);
-            MainThread.BeginInvokeOnMainThread(() =>
+            Hauptfaden.Tun(() =>
             {
                 if (NaechsteGenWanderung(lat, lon) is { } gw) { DialogZeigen(GenZuTour(gw)); return; }
                 if (NaechsteTourRoute(lat, lon) is { } tour) { DialogZeigen(tour); return; }
@@ -147,7 +151,7 @@ public partial class UebersichtPage : ContentPage
 
         // Bei Laufzeit-Sprachwechsel die im Code erzeugten Chip-Beschriftungen neu setzen
         // (alle statischen XAML-Texte aktualisieren sich über {loc:Translate} selbst).
-        L.Geaendert += () => MainThread.BeginInvokeOnMainThread(ChipsTexteSetzen);
+        L.Geaendert += () => Hauptfaden.Tun(ChipsTexteSetzen);
 
 #if IOS
         // iOS rendert das innere Suchfeld (UISearchTextField) im Dunkelmodus schwarz. Explizit hell
@@ -173,9 +177,17 @@ public partial class UebersichtPage : ContentPage
     protected override void OnAppearing()
     {
         base.OnAppearing();
+        Sicherheitsnetz.Geschuetzt(Erscheinen);
+    }
+
+    private void Erscheinen()
+    {
         _waechter.Start();
+        _tagesweg.Start();
+        PositionZeichnen();      // Farbe des Standorts kann in den Einstellungen geändert worden sein
         _ = SensorenStarten();   // Live-Standort-Beam + Kompass (jedes Mal, da OnDisappearing stoppt)
         KompassIconAktualisieren();
+        RouteUebernehmen();
         KompakteSucheAnwenden();   // kompakten Suchmodus aus den Einstellungen übernehmen (beim Erscheinen)
         // Gruppen-Live: Marker/Knopf an die gemeinsame Komponente koppeln und Polling fortsetzen.
         GruppeLive.Mitglieder += GruppeMarkerZeichnen;
@@ -194,7 +206,13 @@ public partial class UebersichtPage : ContentPage
     protected override void OnDisappearing()
     {
         base.OnDisappearing();
+        Sicherheitsnetz.Geschuetzt(Verschwinden);
+    }
+
+    private void Verschwinden()
+    {
         _waechter.Stopp();
+        _tagesweg.Stopp();
         SensorenStoppen();   // Akku/Leaks: Standort-Schleife + Kompass beim Verlassen stoppen
         GruppeLive.Mitglieder -= GruppeMarkerZeichnen;
         GruppeLive.Geaendert -= GruppeIconAktualisieren;

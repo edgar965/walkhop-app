@@ -11,15 +11,18 @@ public class FlyoutTests : AppBasis
 
     [TestCase("Karte")]
     [TestCase("Navigation")]
-    [TestCase("Konto")]
     [TestCase("Einstellungen")]
-    [TestCase("Beenden")]            // umbenannt von „Logout"
+    [TestCase("App beenden")]
     public void Flyout_zeigt_Eintrag(string eintrag)
         => Assert.That(Da(Text(eintrag)), Is.True, $"Flyout-Eintrag '{eintrag}' fehlt");
 
     [Test]
-    public void Flyout_hat_kein_Logout_mehr()
-        => Assert.That(Da(Text("Logout"), 1200), Is.False, "Alter 'Logout'-Eintrag sollte 'Beenden' heißen");
+    public void Konto_steht_nicht_mehr_im_Menue()
+        => Assert.That(Da(Text("Konto"), 1200), Is.False, "Das Konto liegt in den Einstellungen");
+
+    [Test]
+    public void Flyout_hat_kein_Abmelden()
+        => Assert.That(Da(Text("Abmelden"), 1200), Is.False, "Abmelden gehört in die Einstellungen, nicht ins Menü");
 }
 
 /// <summary>Navigationsseite: Icon-Leiste (resource-ids) + kein Zahnrad.</summary>

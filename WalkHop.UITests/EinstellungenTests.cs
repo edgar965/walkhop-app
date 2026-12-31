@@ -11,14 +11,12 @@ public class EinstAllgemeinTests : AppBasis
 
     [TestCase("App-Sprache")]
     [TestCase("Einstellung der Einheiten")]
-    [TestCase("Bildschirm entsperren")]
+    [TestCase("Bildschirm anlassen")]
     [TestCase("Kompakter Suchmodus")]
-    [TestCase("Track automatisch aufzeichnen")]   // neue Auto-Aufnahme (statt Tracker-Knopf)
-    [TestCase("Fotos nur über WLAN")]
-    // Diagnose-Protokoll (Logging): Abschnitt + beide Knöpfe
-    [TestCase("DIAGNOSE-PROTOKOLL")]
-    [TestCase("Logs an Server")]
-    [TestCase("Logs löschen")]
+    [TestCase("Nur über WLAN hochladen")]
+    // Protokoll und Server-Adresse stecken zugeklappt darunter (ProtokollFunktionTests klappt auf)
+    [TestCase("Für Entwickler")]
+    [TestCase("Verwendete Software")]
     public void Allgemein_zeigt(string label)
         => Assert.That(DaText(label), Is.True, $"'{label}' fehlt im Tab Allgemein");
 }
@@ -51,7 +49,6 @@ public class EinstNavigationTests : AppBasis
     // Gewanderte Route (Anzeige + Farbe) – neuer Abschnitt
     [TestCase("GEWANDERTE ROUTE")]
     [TestCase("Gewanderte Route auf der Karte anzeigen")]
-    [TestCase("Farbe der gewanderten Route")]
     [TestCase("Sprachnavigation")]
     [TestCase("Lautstärke der Anweisungen")]
     [TestCase("Abbiege-Töne")]   // umbenannt von „Benachrichtigungstöne"
@@ -73,33 +70,47 @@ public class EinstKarteTests : AppBasis
     [TestCase("Wandern")]
     [TestCase("Standard")]
     [TestCase("Satellit")]
-    [TestCase("Dunkel")]
-    [TestCase("Wander-/Radwege-Overlay")]
+    [TestCase("Markierte Wege zeigen")]
     // „Schattiertes Relief" + „Hangneigung" entfernt (keine zuverlässige freie Tile-Quelle).
     [TestCase("Manuelle Kartendrehung")]
     [TestCase("OFFLINE-KARTEN")]
-    [TestCase("Zwischenspeicher")]
-    [TestCase("Offline-Cache leeren")]
+    [TestCase("Belegter Platz")]
+    [TestCase("Alle Offline-Karten löschen")]
     public void Karte_zeigt(string label)
         => Assert.That(DaText(label), Is.True, $"'{label}' fehlt im Tab Karte");
 }
 
-/// <summary>Tab „Anmeldung/Premium".</summary>
+/// <summary>Tab „Routen": die gelaufenen Wege.</summary>
 [TestFixture]
-public class EinstAnmeldungTests : AppBasis
+public class EinstRoutenTests : AppBasis
 {
     [OneTimeSetUp]
-    public void Auf() { Neustart(); EinstTab("Anmeldung"); }
+    public void Auf() { Neustart(); EinstTab("Routen"); }
+
+    [TestCase("Meine Routen speichern")]
+    [TestCase("Abstand der Punkte")]
+    [TestCase("Auch auf dem Server speichern")]
+    [TestCase("MEINE ROUTEN")]
+    public void Routen_zeigt(string label)
+        => Assert.That(DaText(label), Is.True, $"'{label}' fehlt im Tab Routen");
+}
+
+/// <summary>Tab „Konto" (bis 31.12.2026 „Anmeldung" und die Menüseite „Konto").</summary>
+[TestFixture]
+public class EinstKontoTests : AppBasis
+{
+    [OneTimeSetUp]
+    public void Auf() { Neustart(); EinstTab("Konto"); }
 
     [TestCase("Konto anlegen oder anmelden")]
     [TestCase("Anmelden")]
     [TestCase("Registrieren")]
-    [TestCase("Premium freischalten")]
+    [TestCase("Meine Daten auf dem Server löschen")]
     [TestCase("Über")]
     [TestCase("Version")]
     [TestCase("Server")]
-    public void Anmeldung_zeigt(string label)
-        => Assert.That(DaText(label), Is.True, $"'{label}' fehlt im Tab Anmeldung");
+    public void Konto_zeigt(string label)
+        => Assert.That(DaText(label), Is.True, $"'{label}' fehlt im Tab Konto");
 }
 
 /// <summary>Funktional: Einheiten umschalten (metrisch ↔ imperial) wirkt auf die Anzeige.</summary>

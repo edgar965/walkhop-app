@@ -1,0 +1,3 @@
+NSLocationWhenInUseUsageDescription = "WalkHop ukazuje tvou polohu na mapě a vede tě k cíli. Když se přidáš ke skupině, její členové vidí tvou polohu a poslední úsek cesty, i když je obrazovka zamčená.";
+NSLocationAlwaysAndWhenInUseUsageDescription = "WalkHop ukazuje tvou polohu na mapě a vede tě k cíli. Když se přidáš ke skupině, její členové vidí tvou polohu a poslední úsek cesty, i když je obrazovka zamčená.";
+NSMotionUsageDescription = "Kompas (směr chůze) používá pohybové senzory k natočení mapy.";

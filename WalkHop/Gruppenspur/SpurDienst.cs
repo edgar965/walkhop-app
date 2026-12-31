@@ -13,7 +13,7 @@ public enum SpurErgebnis
     Spaeter,
     /// <summary>Der Server kennt den Schlüssel nicht mehr: aus der Gruppe entfernt.</summary>
     KeinMitglied,
-    /// <summary>Die Gruppe hat schon so viele Mitglieder, wie der Server zulässt.</summary>
+    /// <summary>Die Gruppe hat schon so viele Mitglieder, wie ihr Ersteller zulässt.</summary>
     Voll,
 }
 
@@ -31,9 +31,10 @@ public sealed class SpurDienst
         _http.Timeout = TimeSpan.FromSeconds(15);
     }
 
-    public async Task<(SpurErgebnis Ergebnis, string Schluessel)> BeitretenAsync(string code, string name)
+    /// <summary>Tritt bei. <paramref name="groesse"/> gilt nur, wenn die Gruppe dadurch entsteht.</summary>
+    public async Task<(SpurErgebnis Ergebnis, string Schluessel)> BeitretenAsync(string code, string name, int groesse)
     {
-        var (ergebnis, text) = await RufeAsync(HttpMethod.Post, code, "beitreten.json", "", new { name });
+        var (ergebnis, text) = await RufeAsync(HttpMethod.Post, code, "beitreten.json", "", new { name, groesse });
         if (ergebnis != SpurErgebnis.Ok) return (ergebnis, "");
         try
         {
@@ -62,6 +63,9 @@ public sealed class SpurDienst
 
     public async Task<SpurErgebnis> UmbenennenAsync(string code, string schluessel, string name)
         => (await RufeAsync(HttpMethod.Post, code, "mitglied.json", schluessel, new { name })).Ergebnis;
+
+    public async Task<SpurErgebnis> GroesseSetzenAsync(string code, string schluessel, int groesse)
+        => (await RufeAsync(HttpMethod.Post, code, "groesse.json", schluessel, new { groesse })).Ergebnis;
 
     public async Task<SpurErgebnis> VerlassenAsync(string code, string schluessel)
         => (await RufeAsync(HttpMethod.Delete, code, "mitglied.json", schluessel)).Ergebnis;

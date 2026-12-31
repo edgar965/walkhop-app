@@ -15,32 +15,29 @@ public partial class MainPage
     // ---- Routenvorschläge (Google-Stil) ------------------------------------
     // Bei „Navigation zu" werden bis zu drei Varianten berechnet und farbig auf der Karte gezeigt;
     // Antippen (Karte ODER Chip) wählt eine aus, „Start" navigiert die gewählte.
-    //   • Vorschlag 1 (blau, RouteFarbeHex): wie in den Einstellungen (inkl. Offroad-Prozent).
-    //   • Vorschlag 2 (violett): die schnellste/direkte Route.
-    //   • Vorschlag 3 (orange): ein Mittelding (halber Offroad-Prozent).
-    private const string VorschlagSchnellHex = "#7c3aed";   // violett – schnellste
-    private const string VorschlagMittelHex = "#f59e0b";    // orange – Mittelding
-
-    private sealed record Vorschlag(RouteErgebnis Route, string FarbeHex, string Label);
+    // Die gewählte Variante hat die Farbe der Route, alle anderen die der Alternativen (bis 31.12.2026: blau,
+    // violett und orange je Variante). Beide Farben stehen in den Einstellungen.
+    private sealed record Vorschlag(RouteErgebnis Route, string Label);
     private List<Vorschlag> _vorschlaege = new();
     private int _vorschlagWahl;
 
+    private string VorschlagFarbe(int i) => i == _vorschlagWahl ? RouteFarbeHex : Kartenfarbe.Alternative.Hex;
+
     /// <summary>Baut die Vorschlagsliste aus Hauptroute + ECHTEN Alternativen (Valhalla „alternates"):
-    /// „Empfohlen" (blau) + bis zu zwei topologisch verschiedene Alternativen (violett/orange), Doubletten
+    /// „Empfohlen" + bis zu zwei topologisch verschiedene Alternativen, Doubletten
     /// entfernt. Grund: Costing-Varianten (Offroad-%) liefern im Stadtgebiet fast immer dieselbe Route –
     /// die Alternativen des Routers sind der zuverlässige Weg zu 3 unterschiedlichen Vorschlägen.</summary>
     private List<Vorschlag> VorschlaegeAusRoute(RouteErgebnis haupt, List<RouteErgebnis> alternativen)
     {
         var liste = new List<Vorschlag>
         {
-            new(haupt, RouteFarbeHex, L.T("vorschlag_einst")),
+            new(haupt, L.T("vorschlag_einst")),
         };
-        string[] farben = { VorschlagSchnellHex, VorschlagMittelHex };   // violett, orange für die Alternativen
         foreach (var a in alternativen)
         {
             if (liste.Count >= 3) break;
             if (a.Punkte.Count < 2 || liste.Any(v => NavGeo.RoutenAehnlich(v.Route, a))) continue;   // Doublette überspringen
-            liste.Add(new Vorschlag(a, farben[liste.Count - 1], L.T("vorschlag_alt")));
+            liste.Add(new Vorschlag(a, L.T("vorschlag_alt")));
         }
         return liste;
     }
@@ -53,13 +50,14 @@ public partial class MainPage
         _vorschlagWahl = i;
         var v = _vorschlaege[i];
         _navMinuten = v.Route.Minuten;
-        var ank = DateTime.Now.AddMinutes(v.Route.Minuten).ToString("HH:mm");
+        var (km, minuten) = MitZielweg(v.Route);
+        var ank = DateTime.Now.AddMinutes(minuten).ToString("HH:mm");
         NavStart(v.Route.Punkte, v.Route.Manoever,
-            L.T("route_zusammenfassung", FmtKmVon(v.Route.Km), v.Route.Minuten), ank, fitKamera: fit, vorschlagModus: true);
+            L.T("route_zusammenfassung", FmtKmVon(km), minuten), ank, fitKamera: fit, vorschlagModus: true);
         VorschlagChipsAktualisieren();
     }
 
-    /// <summary>Zeichnet alle Vorschläge farbig in die Routen-Ebene: nicht gewählte dünn + halbtransparent
+    /// <summary>Zeichnet alle Vorschläge farbig in die Routen-Ebene: nicht gewählte dünn
     /// (darunter), die gewählte kräftig + oben. Optional wird die Kamera auf die gewählte Route gefittet.</summary>
     private void VorschlaegeZeichnen(bool fit)
     {
@@ -82,25 +80,9 @@ public partial class MainPage
         var casing = new GeometryFeature { Geometry = new LineString(coords) };
         casing.Styles.Add(new VectorStyle { Line = new Pen(Mapsui.Styles.Color.FromString("#ffffff"), gewaehlt ? 11 : 8) });
         features.Add(casing);
-        var farbe = gewaehlt ? Mapsui.Styles.Color.FromString(_vorschlaege[i].FarbeHex) : HexArgb(_vorschlaege[i].FarbeHex, 140);
         var line = new GeometryFeature { Geometry = new LineString(coords) };
-        line.Styles.Add(new VectorStyle { Line = new Pen(farbe, gewaehlt ? 7 : 5) });
+        line.Styles.Add(new VectorStyle { Line = new Pen(KarteHelfer.Farbe(VorschlagFarbe(i)), gewaehlt ? 7 : 5) });
         features.Add(line);
-    }
-
-    // „#rrggbb" + Alpha → Mapsui-Farbe (ohne Abhängigkeit von Farb-Kanal-Properties).
-    // Bei ungültigem Hex ein neutrales Grau statt einer Exception (defensiv wie KarteHelfer.Farbe).
-    private static Mapsui.Styles.Color HexArgb(string hex, int alpha)
-    {
-        try
-        {
-            hex = hex.TrimStart('#');
-            int r = Convert.ToInt32(hex.Substring(0, 2), 16);
-            int g = Convert.ToInt32(hex.Substring(2, 2), 16);
-            int b = Convert.ToInt32(hex.Substring(4, 2), 16);
-            return Mapsui.Styles.Color.FromArgb(alpha, r, g, b);
-        }
-        catch { return Mapsui.Styles.Color.FromArgb(alpha, 107, 114, 128); }   // #6b7280
     }
 
     /// <summary>Kamera auf eine Punktliste fitten (Bounding-Box + Rand), Ansicht um eine halbe Peek-Höhe
@@ -108,7 +90,8 @@ public partial class MainPage
     private void KameraAufPunkte(List<(double lat, double lon)> pts)
     {
         if (pts.Count < 2) return;
-        if (_anfrageStart is { } von) pts = [von, .. pts];   // die gepunktete Linie gehört mit ins Bild
+        if (_anfrageStart is { } von) pts = [von, .. pts];   // die gepunkteten Linien gehören mit ins Bild
+        if (_navZiel is { } ziel) pts = [.. pts, ziel];
         double minx = double.MaxValue, miny = double.MaxValue, maxx = double.MinValue, maxy = double.MinValue;
         foreach (var p in pts)
         {
@@ -161,14 +144,14 @@ public partial class MainPage
             var punkt = new Border
             {
                 WidthRequest = 12, HeightRequest = 12, VerticalOptions = LayoutOptions.Center,
-                BackgroundColor = Microsoft.Maui.Graphics.Color.FromArgb(v.FarbeHex), StrokeThickness = 0,
+                BackgroundColor = Microsoft.Maui.Graphics.Color.FromArgb(VorschlagFarbe(i)), StrokeThickness = 0,
                 StrokeShape = new RoundRectangle { CornerRadius = 6 },
             };
             var text = new Label
             {
-                Text = $"{v.Label} · {FmtZeit(v.Route.Minuten)}", FontSize = 12, VerticalOptions = LayoutOptions.Center,
+                Text = $"{v.Label} · {FmtZeit(MitZielweg(v.Route).minuten)}", FontSize = 12, VerticalOptions = LayoutOptions.Center,
                 FontAttributes = sel ? FontAttributes.Bold : FontAttributes.None,
-                TextColor = Microsoft.Maui.Graphics.Color.FromArgb(sel ? "#0f172a" : "#64748b"),
+                TextColor = Microsoft.Maui.Graphics.Color.FromArgb(sel ? "#0f172a" : "#475569"),
             };
             var zeile = new HorizontalStackLayout { Spacing = 6 };
             zeile.Add(punkt); zeile.Add(text);
@@ -177,7 +160,7 @@ public partial class MainPage
                 Margin = new Thickness(4), Padding = new Thickness(10, 6), Content = zeile,
                 BackgroundColor = Microsoft.Maui.Graphics.Color.FromArgb(sel ? "#e2e8f0" : "#f8fafc"),
                 StrokeThickness = sel ? 2 : 0,
-                Stroke = sel ? Microsoft.Maui.Graphics.Color.FromArgb(v.FarbeHex) : Colors.Transparent,
+                Stroke = sel ? Microsoft.Maui.Graphics.Color.FromArgb(VorschlagFarbe(i)) : Colors.Transparent,
                 StrokeShape = new RoundRectangle { CornerRadius = 14 },
             };
             var tap = new TapGestureRecognizer();

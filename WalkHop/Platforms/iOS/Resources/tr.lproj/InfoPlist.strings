@@ -1,0 +1,3 @@
+NSLocationWhenInUseUsageDescription = "WalkHop konumunu haritada gösterir ve seni hedefe götürür. Bir gruba katılırsan üyeleri, ekran kilitliyken bile konumunu ve son yürüdüğün yolu görür.";
+NSLocationAlwaysAndWhenInUseUsageDescription = "WalkHop konumunu haritada gösterir ve seni hedefe götürür. Bir gruba katılırsan üyeleri, ekran kilitliyken bile konumunu ve son yürüdüğün yolu görür.";
+NSMotionUsageDescription = "Pusula (yürüyüş yönü), haritayı yönlendirmek için hareket sensörlerini kullanır.";

@@ -59,7 +59,7 @@ public partial class MainPage
         try
         {
             var letzte = await Ortung.LetzterAsync();
-            GpsLog($"LastKnown = {(letzte == null ? "NULL" : $"{letzte.Latitude:F5},{letzte.Longitude:F5}")}");
+            GpsLog($"LastKnown = {(letzte == null ? "NULL" : "da")}");
             Meldung.Notiz("GPS", letzte == null ? "LastKnown = NULL"
                 : $"LastKnown {letzte.Latitude:F5},{letzte.Longitude:F5} acc={letzte.Accuracy:0}m alter={(DateTimeOffset.UtcNow - letzte.Timestamp).TotalMinutes:0.0}min");
             if (letzte != null && _letztePos == null) VerarbeitePosition(letzte);
@@ -89,7 +89,7 @@ public partial class MainPage
                 {
                     // Medium (Fused-/Netzwerk-fähig) statt Best (GPS-only) → auch drinnen schnell ein Fix.
                     var loc = await Ortung.HolenAsync(TimeSpan.FromSeconds(10));
-                    GpsLog($"Live-Fix = {(loc == null ? "NULL (Timeout)" : $"{loc.Latitude:F5},{loc.Longitude:F5}")}");
+                    GpsLog($"Live-Fix = {(loc == null ? "NULL (Timeout)" : "da")}");
                     if (loc != null) { VerarbeitePosition(loc); ok = true; }
                 }
                 catch (Exception ex) { GpsLog("Live-Fehler: " + ex.Message); }
@@ -110,7 +110,7 @@ public partial class MainPage
                     {
                         fehlerGemeldet = true;   // dezenter, einmaliger Hinweis statt stillem Dauerfehler
                         Meldung.Notiz("GPS", "Live-Fix Timeout/Fehler – kein Standort erhalten (drinnen? Ortung aus?)");
-                        MainThread.BeginInvokeOnMainThread(() =>
+                        Hauptfaden.Tun(() =>
                         { if (_seiteLebt) Status(L.T("st_gps_nicht_verfuegbar"), autoAus: true); });
                     }
                     int warte = Math.Min(BackoffMaxMs, BackoffBasisMs * (1 << Math.Min(fehler - 1, 4)));
@@ -124,7 +124,7 @@ public partial class MainPage
     private void SensorenStoppen()
     {
         _gpsLaeuft = false;   // beendet die Live-Positions-Schleife (nur Anzeige; das app-weite Dauer-GPS läuft weiter)
-        _breadcrumbTimer?.Stop();   // ausstehende verzögerte Breadcrumb-Zeichnung abbrechen
+        _tagesweg.Stopp();
 #if !IOS
         try { Geolocation.Default.StopListeningForeground(); } catch (Exception ex) { Debug.WriteLine(ex); }
         Geolocation.Default.LocationChanged -= AufPosition;
@@ -158,13 +158,13 @@ public partial class MainPage
             // komp = Kompass hat Wert / Sensor läuft (bestätigt aus der Ferne, ob Bug „Karte dreht nicht" gefixt ist).
             long memMb = GC.GetTotalMemory(false) / (1024 * 1024);
             bool kompMon = false; try { kompMon = Ortung.Kompass.IsMonitoring; } catch (Exception ex) { Debug.WriteLine(ex); }
-            Meldung.Notiz("GPS", $"Fix {loc.Latitude:F5},{loc.Longitude:F5} acc={loc.Accuracy:0}m alter={alter.TotalMinutes:0.0}min mem={memMb}MB komp={(_kompassHatWert ? "ja" : "nein")}/{(kompMon ? "an" : "aus")} → {(verwerfen ? "VERWORFEN" : "ok")}");
+            Meldung.Notiz("GPS", $"Fix acc={loc.Accuracy:0}m alter={alter.TotalMinutes:0.0}min mem={memMb}MB komp={(_kompassHatWert ? "ja" : "nein")}/{(kompMon ? "an" : "aus")} → {(verwerfen ? "VERWORFEN" : "ok")}");
         }
         if (verwerfen) { GpsLog($"Fix verworfen (veraltet {alter.TotalMinutes:0} min)"); return; }
 #if !IOS
         // Fortlaufend PERSISTENT speichern (Android/Windows). Auf iOS übernimmt das der app-weite
         // HintergrundStandort-Manager (speichert auch im Hintergrund) – hier NICHT nochmal (Doppelung).
-        GpsSpeicher.Speichere(loc.Latitude, loc.Longitude, loc.Accuracy ?? 0, loc.Timestamp);
+        GpsVerteiler.Neu(loc.Latitude, loc.Longitude, loc.Accuracy ?? 0, loc.Timestamp);
 #endif
         // Felder dürfen vom Worker-Thread gesetzt werden; UI/Karte nur auf dem UI-Thread.
         // Fahrtrichtung aus der BEWEGUNG berechnen (loc.Course ist auf vielen Geräten leer; N55 hat
@@ -180,44 +180,13 @@ public partial class MainPage
         else _letzteKursGeo = (loc.Latitude, loc.Longitude);
         _letzteGeo = (loc.Latitude, loc.Longitude);
         GruppeLive.Sende(loc.Latitude, loc.Longitude);   // eigene Position in die Gruppe (gedrosselt, wenn aktiv)
-        if (_aufnahme) lock (_trackLock) _track.Add((loc.Latitude, loc.Longitude));
         var (x, y) = ZuMercator(loc.Latitude, loc.Longitude);
         _letztePos = new MPoint(x, y);
-        // Breadcrumb-Spur sammeln: neuen Punkt nur aufnehmen, wenn er spürbar (>8 m) vom letzten
-        // Krumen-Punkt entfernt ist – das filtert GPS-Rauschen im Stand und hält die Linie schlank.
-        bool breadcrumbNeu = false;
-        lock (_breadcrumbLock)
-        {
-            // „Gewanderte Route" nur AB HEUTE: bei Tageswechsel die alte Spur verwerfen.
-            if (_breadcrumbTag != DateTime.Today) { _breadcrumb.Clear(); _breadcrumbTag = DateTime.Today; }
-            double sprung = _breadcrumb.Count == 0 ? 0
-                : NavGeo.Haversine(_breadcrumb[^1].lat, _breadcrumb[^1].lon, loc.Latitude, loc.Longitude);
-            // Sprung > 150 m zwischen zwei Fixes = Rekalibrierung/Lücke (nicht echtes Gehen): NICHT als Linie
-            // verbinden (sonst die „graue Linie" quer über die Karte) – die Spur ab hier frisch beginnen.
-            if (GpsFilter.SpurTrennen(sprung)) _breadcrumb.Clear();
-            if (_breadcrumb.Count == 0 || sprung > 8)
-            {
-                _breadcrumb.Add((loc.Latitude, loc.Longitude));
-                // Deckel: bei Überlauf den ältesten Block in EINEM Rutsch verwerfen (amortisiert O(1)
-                // statt teurem Einzel-Shift je Punkt) – auf ~90 % der Obergrenze zurückstutzen.
-                if (_breadcrumb.Count > MaxBreadcrumb)
-                    _breadcrumb.RemoveRange(0, _breadcrumb.Count - MaxBreadcrumb * 9 / 10);
-                breadcrumbNeu = true;
-            }
-        }
-        MainThread.BeginInvokeOnMainThread(() =>
+        Hauptfaden.Tun(() =>
         {
             if (!_seiteLebt) return;   // Seite verlassen → keine Karten-/UI-Zugriffe mehr (fire-and-forget-Schutz)
             KompassSicherstellen();   // Kompass-Monitoring nach Seitenwechsel selbstheilend sicherstellen (iOS-Reihenfolge-Race)
             PositionZeichnen();
-            // Breadcrumb-Neuaufbau ist O(n) → nur gedrosselt (≤ alle 2,5 s) neu zeichnen; die Punkte
-            // selbst werden weiter sofort gesammelt (oben unter _breadcrumbLock), nur das Zeichnen wartet.
-            if (breadcrumbNeu)
-            {
-                if (Environment.TickCount64 - _letztBreadcrumbMs > BreadcrumbRedrawMs)
-                { _letztBreadcrumbMs = Environment.TickCount64; _breadcrumbTimer?.Stop(); BreadcrumbZeichnen(); }
-                else BreadcrumbNachziehen();   // gedrosselt übersprungen → verzögert nachzeichnen (letztes Segment nicht verlieren)
-            }
             double kurs = _kompassHatWert ? _heading : _gpsKurs;   // ohne Kompass-HW (N55): GPS-Fahrtrichtung
             // Route-VORSCHAU (Route liegt, aber Navigation noch nicht gestartet): die ganze Route bleibt
             // gefittet stehen – NICHT auf die Position folgen/zoomen/drehen (sonst rückt das Ziel aus dem Bild).
@@ -289,7 +258,7 @@ public partial class MainPage
     {
         _heading = e.Reading.HeadingMagneticNorth;
         _kompassHatWert = true;
-        MainThread.BeginInvokeOnMainThread(() =>
+        Hauptfaden.Tun(() =>
         {
             // Chevron nur bei spürbarer Kurs-Änderung neu zeichnen (Redraw drosseln).
             if (KarteHelfer.Winkeldifferenz(_heading, _gezeichnetHeading) > 3)
@@ -311,75 +280,4 @@ public partial class MainPage
         double kursGrad = _kompassHatWert ? _heading : _gpsKurs;   // Blickrichtung in Grad
         KarteHelfer.PositionBeamZeichnen(_positionLayer, pos, kursGrad);
     }
-
-    // „Gewanderte Route": die gesammelte GPS-Spur des zurückgelegten Weges als Linie zeichnen
-    // (Mercator-Geometrie wie die Route, UNTER der aktiven Route). Anzeige + Farbe sind in den
-    // Einstellungen (Navigation) steuerbar – aus → Ebene leeren.
-    private void BreadcrumbZeichnen()
-    {
-        if (!Einst.GewanderteAnzeigen)   // Anzeige der gewanderten Route ausgeschaltet
-        { BreadcrumbLeeren(); return; }
-        List<(double lat, double lon)> pts;
-        lock (_breadcrumbLock) pts = new List<(double lat, double lon)>(_breadcrumb);
-        if (pts.Count < 2) { BreadcrumbLeeren(); return; }
-        var coords = new Coordinate[pts.Count];
-        for (int i = 0; i < pts.Count; i++)
-        { var (x, y) = ZuMercator(pts[i].lat, pts[i].lon); coords[i] = new Coordinate(x, y); }
-        var f = new GeometryFeature { Geometry = new LineString(coords) };
-        // Farbe aus den Einstellungen (Default Grau), kräftig sichtbar – liegt unter der aktiven Route.
-        f.Styles.Add(new VectorStyle { Line = new Pen(KarteHelfer.Farbe(Einst.GewanderteFarbe), 5) });
-        _breadcrumbLayer.Features = new List<IFeature> { f };
-        _breadcrumbLayer.DataHasChanged();
-    }
-
-    private void BreadcrumbLeeren()
-    {
-        if (_breadcrumbLayer.Features.Any())
-        { _breadcrumbLayer.Features = new List<IFeature>(); _breadcrumbLayer.DataHasChanged(); }
-    }
-
-    // Ein gedrosselt übersprungenes Segment einmal verzögert nachzeichnen – so erscheint das letzte Stück
-    // der gewanderten Route auch, wenn der Nutzer stehen bleibt oder die Seite kurz nach dem Punkt verlässt.
-    private void BreadcrumbNachziehen()
-    {
-        if (_breadcrumbTimer == null)
-        {
-            _breadcrumbTimer = Dispatcher.CreateTimer();
-            _breadcrumbTimer.Interval = TimeSpan.FromMilliseconds(BreadcrumbRedrawMs + 200);
-            _breadcrumbTimer.IsRepeating = false;
-            _breadcrumbTimer.Tick += (_, _) =>
-            { if (_seiteLebt) { _letztBreadcrumbMs = Environment.TickCount64; BreadcrumbZeichnen(); } };
-        }
-        _breadcrumbTimer.Stop();
-        _breadcrumbTimer.Start();
-    }
-
-    // ---- Track-Aufnahme (lokal, GPX-Export per Teilen) ---------------------
-    // Aufnahme automatisch beim App-Start beginnen (je nach Einstellung).
-    private void AufnahmeStart()
-    {
-        lock (_trackLock) { _track.Clear(); if (_letzteGeo is { } g) _track.Add((g.lat, g.lon)); }
-        _aufnahme = true;
-        _aufnahmeStart = DateTime.Now;
-    }
-
-    // Laufende Auto-Aufnahme abschließen: lokal speichern (Upload erfolgt beim App-Ende/-Start).
-    private void AufnahmeFinalisieren()
-    {
-        if (!_aufnahme) return;
-        _aufnahme = false;
-        _autoAufnahmeProbiert = false;   // beim nächsten Erscheinen neues Segment aufzeichnen
-        List<(double lat, double lon)> kopie;
-        lock (_trackLock) kopie = new List<(double, double)>(_track);
-        if (kopie.Count < 2) return;
-        try
-        {
-            int dauer = (int)(DateTime.Now - _aufnahmeStart).TotalSeconds;
-            AufnahmeService.SpeichereLokal(kopie, L.T("aufnahme_name", DateTime.Now.ToString("dd.MM. HH:mm")), dauer);
-        }
-        catch (Exception ex) { Debug.WriteLine(ex); Meldung.Fehler("Aufnahme speichern", ex); }
-    }
-
-    /// <summary>Statischer Einsprung fürs App-Lebenszyklus: laufende Aufnahme sichern (vor Upload).</summary>
-    public static void AktiveAufnahmeSichern() => _aktuell?.AufnahmeFinalisieren();
 }

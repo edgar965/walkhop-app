@@ -50,6 +50,7 @@ public partial class UebersichtPage
         bool nurBahnhof = _nurBahnhof, umkreis = _umkreis;
         var zentrum = _zentrum; int radius = _radiusKm;
         bool listeSichtbar = ListePanel.IsVisible;
+        int stufe = Linienzug.Stufe(_map.Navigator.Viewport.Resolution);
         _ = Task.Run(() =>
         {
             IEnumerable<TourInfo> q = alle;
@@ -58,30 +59,32 @@ public partial class UebersichtPage
             if (nurBahnhof)                                   // Checkbox „Bahnhof am Start"
                 q = q.Where(t => t.Bahn);
             if (!string.IsNullOrEmpty(facette))
-                q = q.Where(t => t.Facetten.Contains(facette));
+                q = q.Where(t => t.HatFacette(facette));
             if (umkreis && zentrum is { } z)                  // bei Umkreis: nach Entfernung sortieren
                 q = q.Where(t => ImUmkreis(t, z, radius)).OrderBy(t => Entfernung(t, z));
             var gefiltert = q.ToList();
-            var features = BaueTourFeatures(gefiltert.Take(MaxRouten).ToList());
-            MainThread.BeginInvokeOnMainThread(() =>
+            var gezeichnet = gefiltert.Take(MaxRouten).ToList();
+            var linien = TourEbene.Bauen(gezeichnet, stufe);
+            Hauptfaden.Tun(() =>
             {
                 if (seq != _anwendenSeq) return;   // ein neuerer Filterlauf ist unterwegs → verwerfen
                 // NUR die tatsächlich gezeichneten Routen als „gefiltert" merken (gleicher Deckel wie beim
                 // Zeichnen). Sonst matcht NaechsteTourRoute auch NICHT gezeichnete Routen (>MaxRouten) und
                 // öffnet ein Popup zu einer Route, die gar nicht auf der Karte liegt.
-                _gefiltert = gefiltert.Take(MaxRouten).ToList();
-                _tourLayer.Features = features;
-                _tourLayer.DataHasChanged();
-                // Filter/Suche sichtbar machen: Die Zoom-Glättung deaktiviert _tourLayer (und Fotos)
+                _gefiltert = gezeichnet;
+                _tourEbene.Setzen(gezeichnet, linien, stufe);
+                _tourEbene.NachZoom(_map.Navigator.Viewport.Resolution);   // inzwischen gezoomt?
+                // Filter/Suche sichtbar machen: Die Zoom-Glättung deaktiviert die Touren (und Fotos)
                 // kurzzeitig. Wäre der Layer genau jetzt noch deaktiviert, bliebe die Filteränderung
                 // UNSICHTBAR (die Karte zeigt weiter die alten Routen). Darum die Vektor-Layer sicher
                 // wieder aktivieren und einmal neu rendern – ein Filterlauf ist nie eine Zoom-Geste.
                 _vektorenVerborgen = false;
-                _tourLayer.Enabled = true;
+                WegeSichtbar(true);
+                _tourEbene.Ebene.Enabled = true;
                 _fotoLayer.Enabled = _fotoAn;
                 UmkreisKreisZeichnen();
                 FotoFilterAnwenden();
-                if (listeSichtbar) ListePanel.ItemsSource = gefiltert.Take(MaxRouten).ToList();
+                if (listeSichtbar) ListePanel.ItemsSource = gezeichnet;
                 Status(statusNachher);
                 _map.RefreshGraphics();
             });
@@ -130,56 +133,6 @@ public partial class UebersichtPage
         });
         _kreisLayer.Features = new List<IFeature> { f };
         _kreisLayer.DataHasChanged();
-    }
-
-    // Reine Daten-/Geometrie-Erzeugung (keine UI) → läuft im Hintergrund-Task.
-    private static List<IFeature> BaueTourFeatures(List<TourInfo> touren)
-    {
-        var features = new List<IFeature>();
-        foreach (var t in touren)
-        {
-            if (t.Route.Count < 2)   // Start-only-Tour → Marker am Startpunkt
-            {
-                if (t.Start is not { } s) continue;
-                var (mx, my) = SphericalMercator.FromLonLat(s.lon, s.lat);
-                var mf = new GeometryFeature { Geometry = new NetTopologySuite.Geometries.Point(mx, my) };
-                mf.Styles.Add(new SymbolStyle
-                {
-                    SymbolType = SymbolType.Ellipse, SymbolScale = 0.55,
-                    Fill = new Mapsui.Styles.Brush(KarteHelfer.Farbe(t.Farbe)),
-                    Outline = new Pen(Mapsui.Styles.Color.White, 2),
-                });
-                features.Add(mf);
-                continue;
-            }
-            // Übersichts-Linie stark ausdünnen: nur ~12 Punkte je Tour (Start/Ende behalten).
-            // Die volle Geometrie zeichnet erst die Navi-Seite. So bleibt Verschieben flüssig
-            // (statt 250 × 337 = ~54.000 nur noch ~3.000 Punkte gesamt). Beim Zoom werden die
-            // Vektoren ohnehin kurz ausgeblendet (BeiViewportAenderung).
-            const int maxPunkte = 36;   // feiner als zuvor (12) → die Linie folgt der Route besser,
-            var route = t.Route;        //   damit ein Tipp auf die sichtbare Linie auch die richtige Route trifft
-            int schritt = route.Count <= maxPunkte ? 1 : (int)Math.Ceiling(route.Count / (double)maxPunkte);
-            var liste = new List<Coordinate>(maxPunkte + 2);
-            for (int i = 0; i < route.Count; i += schritt)
-            {
-                var (x, y) = SphericalMercator.FromLonLat(route[i].lon, route[i].lat);
-                liste.Add(new Coordinate(x, y));
-            }
-            if (schritt > 1 && (route.Count - 1) % schritt != 0)   // Endpunkt sicher behalten
-            {
-                var (xe, ye) = SphericalMercator.FromLonLat(route[^1].lon, route[^1].lat);
-                liste.Add(new Coordinate(xe, ye));
-            }
-            var coords = liste.ToArray();
-            bool quali = t.Facetten.Contains("qualitytour");
-            var f = new GeometryFeature { Geometry = new LineString(coords) };
-            f.Styles.Add(new VectorStyle
-            {
-                Line = new Pen(KarteHelfer.Farbe(t.Farbe), quali ? 5 : 3) { PenStyle = PenStyle.Solid }
-            });
-            features.Add(f);
-        }
-        return features;
     }
 
     // Wanderungs-Generator: erzeugt 5 farbige Rundtour-Vorschläge ab dem Punkt (bevorzugt
@@ -268,11 +221,12 @@ public partial class UebersichtPage
         // Sauberen, antippbaren Zustand herstellen, damit ein Tipp auf die freie Karte sofort wieder
         // das Kontextmenü zeigt (neue Wanderung ab Punkt): evtl. hängenden Langdruck-Block lösen,
         // keine „gewählte" Tour mehr halten und die Vektor-Layer (Touren/Fotos) sicher reaktivieren –
-        // die Zoom-Glättung könnte _tourLayer sonst deaktiviert zurückgelassen haben.
+        // die Zoom-Glättung könnte die Touren sonst deaktiviert zurückgelassen haben.
         _letztLangdruckMs = 0;
         _gewaehlt = null;
         _vektorenVerborgen = false;
-        _tourLayer.Enabled = true;
+        WegeSichtbar(true);
+        _tourEbene.Ebene.Enabled = true;
         _fotoLayer.Enabled = _fotoAn;
         _map.RefreshGraphics();
         StatusKurz(L.T("ue_gen_geloescht"), 3);

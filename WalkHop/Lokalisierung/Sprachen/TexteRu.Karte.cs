@@ -1,0 +1,252 @@
+namespace WalkHop;
+
+// Russisch, zweiter Teil: Offline-Karten, Konto, Navigation, Übersicht.
+internal static partial class TexteRu
+{
+    private static void KarteUndKonto(Dictionary<string, string> t)
+    {
+        t["einst_sec_offline"] = "ОФЛАЙН-КАРТЫ";
+        t["einst_offline_info"] = "Сохраняет карту вокруг тебя (3 км) на случай, если в пути не будет сети.";
+        t["einst_offline_laden_btn"] = "📥 Скачать окрестности";
+        t["einst_cache_leeren_btn"] = "🗑 Удалить все офлайн-карты";
+
+        // Offline-Regionen + Pakete
+        t["region_keine"] = "Нет доступных регионов.";
+        t["region_kein_netz"] = "Нет связи с сервером. Для списка один раз нужен интернет.";
+        t["einst_sec_regionen"] = "СКАЧАТЬ ЦЕЛЫЙ РЕГИОН";
+        t["region_laden_knopf"] = "📥 Скачать регион";
+        t["region_info"] = "Показывает все регионы, которые можно скачать, например Лансароте. Сохраняется карта «Поход».";
+        t["region_wahl_fein"] = "Уровень {0}, больше деталей · ок. {1} МБ";
+        t["region_wahl_normal"] = "Уровень {0} · ок. {1} МБ";
+        t["region_wahl_titel"] = "Уровень масштаба для {0}";
+        t["region_feiner"] = "Нажми, чтобы увидеть больше деталей (уровень {0})";
+        t["region_stufe_mb"] = "Уровень {0}: ок. {1} МБ";
+        t["region_liste_laedt"] = "Загрузка регионов…";
+        t["region_nochmal"] = "↻ Повторить";
+        t["region_geladen"] = "Скачано · уровень {1} · плитки: {0} · карта работает без интернета";
+        t["region_geladen_navi"] = "Скачано · уровень {1} · плитки: {0} · карта и навигация работают без интернета";
+        t["region_netz_fehlt"] = "Карта скачана, не хватает сети дорог – нажми, чтобы скачать";
+        t["region_angefangen"] = "Не полностью: плитки {0} из {1} (уровень {2}) – нажми, чтобы продолжить";
+        t["region_schon_da"] = "«{0}» уже полностью скачано.";
+        t["region_unvollstaendig"] = "Скачано плиток: {0} из примерно {1}. Нажми ещё раз, когда будет Wi-Fi; скачанное сохранится.";
+        t["region_fertig"] = "Регион «{0}» сохранён, плитки: {1}, фото: {2} ({3} МБ).";
+        t["region_fortschritt_kacheln"] = "Карты… {0}/{1}";
+        t["region_fortschritt_netz"] = "Скачивается сеть дорог…";
+        t["region_zeile_navi"] = "{0} · {1} · с навигацией";
+        t["region_fertig_navi"] = "Маршруты и поиск мест теперь работают здесь и без интернета.";
+        t["region_ohne_netz"] = "Карта сохранена, но для навигации без интернета не хватает сети дорог. Нажми ещё раз, когда будет Wi-Fi; скачанное сохранится.";
+        t["region_fortschritt_fotos"] = "Фото… {0}/{1}";
+        t["offline_pakete_titel"] = "Мои офлайн-карты";
+        t["region_hier"] = "📍 Ты здесь";
+        t["offline_paket_angefangen"] = "Скачивание не завершено";
+        t["region_andere_art"] = "Скачано для другого типа карты, для «{0}» ещё нет.";
+        t["offline_ausschnitt"] = "Фрагмент: {0}";
+        t["offline_loeschen_btn"] = "🗑 Удалить";
+        t["offline_loeschen_titel"] = "Удалить офлайн-карту";
+        t["offline_loeschen_frage"] = "Удалить «{0}» с телефона? Карту можно будет скачать снова.";
+        t["offline_loeschen_ja"] = "Удалить";
+        t["offline_loeschen_netz"] = "Эта карта сохранена старой версией приложения. Для удаления один раз нужен интернет.";
+        t["offline_pakete_leer"] = "Офлайн-пакетов пока нет.";
+        t["offline_paket_detail"] = "плитки: {0} · фото: {1}";
+        t["offline_paket_fertig"] = "«{0}» сохранено офлайн, плитки: {1}, фото: {2} ({3} МБ).";
+        t["dlg_offline_btn"] = "💾 Сохранить тур офлайн";
+        t["dlg_offline_da"] = "Сохранено ✓";
+        t["tour_streifen_titel"] = "Какой ширины должна быть карта вдоль тура?";
+        t["tour_streifen"] = "{0} с каждой стороны · изображения: {1} · {2} МБ";
+
+        // Cache-/Standardpunkt-Anzeige (Code)
+        t["cache_strich"] = "Занято места: –";
+        t["cache_leer"] = "Занято места: 0 МБ";
+        t["cache_info"] = "Занято места: {0:0.0} МБ";
+        t["offline_fortschritt"] = "Скачивание… {0}/{1}";
+        t["standardname_berlin"] = "Бранденбургские ворота";
+        t["standardname_eigener"] = "своя точка";
+        t["entfernung_zeile"] = "📏 Расстояние: {0}";
+        t["entfernung_zeile_von"] = "📏 Расстояние: {0} (от точки: {1})";
+
+        // Offline-/Standardpunkt-/Cache-Dialoge (Einstellungen)
+        t["offline_titel"] = "Офлайн-карты";
+        t["offline_laden_titel"] = "Скачать офлайн";
+        t["offline_kein_standort"] = "Текущее место недоступно – включи GPS и попробуй ещё раз.";
+        t["offline_gespeichert"] = "Сохранено офлайн вокруг тебя, плитки: {0}.";
+        t["offline_fehler"] = "При скачивании произошла ошибка.";
+        t["offline_nichts_geladen"] = "Карты не скачаны. Проверь подключение к интернету.";
+        t["offline_tagesgrenze"] = "На сегодня хватит: приложение скачивает не более {0} изображений карты в день, чтобы не перегружать картографический сервер. Скачанное сохранится; продолжи завтра.";
+        t["offline_nur_wandern"] = "Без сети карта видна, если выбрать тип карты «{0}».";
+        t["standardpunkt_titel"] = "Запасное место";
+        t["standardpunkt_kein_standort"] = "Текущее место недоступно.";
+        t["standardpunkt_gesetzt"] = "Твоё текущее место теперь запасное.";
+        t["standort_keine_berechtigung"] = "Нет разрешения на геолокацию. Разреши доступ к местоположению в настройках приложения.";
+        t["standort_gps_aus"] = "Геолокация выключена. Включи GPS и попробуй ещё раз.";
+        t["standort_fehler"] = "Не удалось определить место. Попробуй ещё раз.";
+        t["cache_leeren_titel"] = "Удалить все офлайн-карты";
+        t["cache_leeren_frage"] = "Будут удалены все скачанные регионы, туры и окрестности вместе с фото, а также недавно просмотренные карты. Твои маршруты останутся.";
+        t["cache_leeren_btn"] = "Удалить";
+        t["konto_titel"] = "Аккаунт";
+        t["konto_testkonto"] = "Вход не выполнен";
+
+        // Registrierungs-Bestätigung + Demo-Limit-Hinweis
+        t["konto_bestaetigung_titel"] = "Почти готово!";
+        t["konto_bestaetigung_text"] = "Мы отправили тебе письмо. Подтверди адрес по ссылке в нём. До этого можешь пользоваться приложением как обычно.";
+        t["demo_limit_titel"] = "Демо-лимит исчерпан";
+        t["demo_limit_zeit"] = "Демо-время на сегодня закончилось. Зарегистрируйся бесплатно, чтобы пользоваться дольше, – или возвращайся завтра.";
+        t["demo_limit_funktion"] = "Демо-лимит на сегодня исчерпан. Зарегистрируйся бесплатно, чтобы пользоваться дольше, – или возвращайся завтра.";
+        t["demo_limit_registrieren"] = "Регистрация";
+        t["demo_limit_spaeter"] = "Позже";
+        t["konto_status_angemeldet"] = "Вход выполнен: {0}";
+        t["konto_status_anonym"] = "Ты пробуешь приложение без входа.";
+        t["konto_loeschen"] = "Удалить аккаунт";
+        t["konto_loeschen_anonym"] = "Удалить мои данные с сервера";
+        t["konto_loeschen_frage"] = "Будут удалены твой аккаунт, а также маршруты, записи, оценки и журналы на сервере. Это нельзя отменить. Карты и маршруты на этом телефоне останутся.";
+        t["konto_loeschen_frage_anonym"] = "На сервере будут удалены твои маршруты, записи, оценки и журналы. Это нельзя отменить. Карты и маршруты на этом телефоне останутся.";
+        t["konto_loeschen_gruppe"] = "При этом ты также выйдешь из группы.";
+        t["konto_loeschen_passwort"] = "Для безопасности введи пароль:";
+        t["konto_loeschen_ja"] = "Удалить навсегда";
+        t["konto_loeschen_ok"] = "Твои данные на сервере удалены. Приложением можно пользоваться и без входа.";
+        t["konto_loeschen_fehler"] = "Не удалось удалить (ошибка {0}). Попробуй позже.";
+        t["konto_server_weg"] = "Сервер сейчас недоступен. Попробуй позже.";
+        t["auth_titel_anlegen"] = "Создать аккаунт или войти";
+        t["auth_titel_anmelden"] = "Вход";
+        t["auth_titel_anmelden_oder_anlegen"] = "Войди или создай аккаунт";
+        t["auth_sub_konto"] = "Чтобы твои маршруты были на всех твоих устройствах.";
+        t["feld_vorname"] = "Имя";
+        t["feld_name"] = "Фамилия";
+        t["feld_email"] = "E-mail";
+        t["feld_passwort"] = "Пароль";
+        t["btn_anmelden"] = "Войти";
+        t["btn_registrieren"] = "Регистрация";
+        t["btn_abmelden"] = "Выйти";
+        t["ueber_titel"] = "О приложении";
+        t["ueber_datenschutz"] = "Конфиденциальность";
+        t["ueber_impressum"] = "Правовая информация";
+        t["ueber_lizenzen"] = "Используемое ПО";
+        t["version_label"] = "Версия {0} (сборка {1})";
+        t["server_label"] = "Сервер: {0}";
+
+        // Tarife
+        t["mp_start"] = "Старт";
+        t["mp_stop"] = "Стоп";
+        t["tageslimit_titel"] = "Лимит на сегодня исчерпан";
+        t["tageslimit_routen"] = "На сегодня все маршруты, которые сервер рассчитывает за день, использованы. Завтра можно продолжить.";
+        t["tageslimit_suche"] = "На сегодня все возможные за день поиски использованы. Завтра можно продолжить.";
+        t["mp_zurueck"] = "Назад";
+        t["mp_tour_titel"] = "ТУР";
+        t["mp_zum_startpunkt"] = "🏁 К начальной точке";
+        t["mp_zum_naechsten"] = "📍 К ближайшей точке";
+        t["mp_route_umkehren"] = "🔄 Развернуть маршрут";
+        t["mp_richtung"] = "Направление";
+        t["mp_hoehenprofil"] = "Профиль высот";
+        t["mp_hoehenprofil_werte"] = "Профиль высот  ↑ {0:0} м  ↓ {1:0} м";
+        t["mp_route_umgekehrt"] = "Маршрут развёрнут";
+        t["mp_anfahrt_tour"] = "Путь к старту + тур";
+        t["route_zusammenfassung"] = "{0} · {1:0} мин";
+
+        // MainPage Status / Ansagen / Dialoge
+        t["st_tour_vorbereiten"] = "Тур готовится…";
+        t["st_gps_nicht_verfuegbar"] = "GPS недоступен";
+        t["st_warte_gps"] = "Ожидание сигнала GPS…";
+        t["st_noch_kein_gps"] = "Местоположения GPS пока нет";
+        t["st_start_standardpunkt"] = "Нет GPS – старт с запасного места ({0})";
+        t["st_route_berechnet"] = "Маршрут рассчитывается…";
+        t["st_keine_route"] = "Маршрут не найден";
+        t["st_routing_nicht_erreichbar"] = "Расчёт маршрута сейчас недоступен";
+        t["st_route_ungueltig"] = "Недопустимый маршрут";
+        t["ansage_ziel_erreicht"] = "Ты у цели.";
+        t["st_ziel_erreicht"] = "🏁 Цель достигнута";
+        t["st_schon_am_ziel"] = "Ты уже у цели этого маршрута";
+        t["ansage_weg_endet"] = "Дорога здесь заканчивается. До цели ещё {0} метров.";
+        t["st_weg_endet"] = "Дорога здесь заканчивается, до цели ещё {0}";
+        t["ansage_vorab"] = "Через {0} метров: {1}";
+        t["st_route_neu"] = "↻ Маршрут пересчитан";
+        t["ktx_hierhin"] = "🥾 Вести сюда";
+        t["ktx_von_hier"] = "📍 Начать отсюда";
+        t["st_start_gesetzt"] = "Старт задан – нажми на цель";
+        t["poi_wohin"] = "Куда?";
+        t["poi_nach_name"] = "🔍 Поиск по названию…";
+        t["poi_orte_suchen_titel"] = "Поиск мест";
+        t["poi_orte_suchen_msg"] = "Название места или достопримечательности:";
+        t["poi_suchen_btn"] = "Искать";
+        t["poi_placeholder"] = "напр. музей";
+        t["st_suche"] = "Идёт поиск…";
+        t["st_nichts_gefunden"] = "На этом участке карты ничего не найдено";
+        t["poi_treffer"] = "Найдено: {0}";
+        t["poi_dorthin_navigieren"] = "Проложить маршрут туда?";
+        t["poi_navigieren_btn"] = "Вести";
+        t["st_suche_fehlgeschlagen"] = "Поиск не удался";
+        t["ansage_sprachansagen_an"] = "Голосовые подсказки включены.";
+        t["st_route_umgekehrt"] = "🔄 Маршрут теперь идёт в обратную сторону";
+        t["st_anfahrt_berechnet"] = "Рассчитывается путь к старту…";
+        t["st_keine_anfahrt"] = "Путь к старту не найден";
+        t["st_anfahrt_nicht_erreichbar"] = "Путь к старту сейчас недоступен";
+        t["notif_navigation"] = "Навигация";
+        t["ue_such_placeholder"] = "Искать тур или место…";
+        t["ue_suche_kompakt"] = "Поиск";
+        t["ue_standort_btn"] = "📍 Место";
+        t["ue_ort_placeholder"] = "Место/адрес как центр";
+        t["ue_umkreis"] = "Искать рядом";
+        t["ue_bahnhof"] = "🚉 Станция у старта";
+        t["ue_radius"] = "Радиус:";
+        t["ue_dlg_navi"] = "🧭 Начать навигацию";
+        t["ue_dlg_gpx"] = "⬇ Маршрут GPX";
+        t["ue_dlg_termine"] = "Подробности и даты";
+        t["ue_dlg_poi_titel"] = "✨ Интересное по пути";
+
+        // Facetten-Chips
+        t["fac_alle"] = "Все";
+        t["fac_stadt"] = "🏙 Город";
+        t["fac_see"] = "🌊 Озёра и вода";
+        t["fac_wandern_kurz"] = "🥾 до 5 км";
+        t["fac_wandern_lang"] = "🥾 от 15 км";
+        t["fac_wandern"] = "🥾 Поход";
+        t["fac_radtour"] = "🚴 Велотур";
+        t["fac_rundtour"] = "🔄 Кольцевой";
+        t["fac_bahnanreise"] = "🚉 Поезд";
+        t["fac_qualitytour"] = "⭐ QualityTour";
+
+        // Uebersicht Status / Dialoge
+        t["ue_st_touren_laden"] = "Туры загружаются…";
+        t["ue_st_touren_fehler"] = "Не удалось загрузить туры";
+        t["ue_st_ort_suchen"] = "Поиск места…";
+        t["ue_st_ort_nicht_gefunden"] = "Место не найдено";
+        t["ue_st_ortssuche_fehlgeschlagen"] = "Поиск места не удался";
+        t["ue_st_kein_standort"] = "Нет местоположения";
+        t["ue_st_standort_nicht_verfuegbar"] = "Местоположение недоступно";
+        t["ue_st_fotos_laden"] = "Фото загружаются…";
+        t["ue_st_fotos_nicht_verfuegbar"] = "Фото недоступны";
+        t["ue_kein_kompass"] = "В устройстве нет компаса – карта повернётся по направлению движения, как только ты пойдёшь.";
+        t["mittelpunkt_label"] = "Центр: {0}";
+        t["mittelpunkt_kartenmitte"] = "Центр карты";
+        t["mittelpunkt_standort"] = "моё место";
+        t["ue_treffer"] = "Найдено: {0}";
+        t["foto_navigieren"] = "🧭 Вести сюда";
+        t["ktx_navigation_zu"] = "🧭 Вести к";
+        t["ktx_neue_wanderung"] = "🥾 Новый поход отсюда";
+        t["ktx_marker_setzen"] = "📌 Поставить метку";
+        t["marker_titel"] = "Поставить метку";
+        t["marker_msg"] = "Название метки:";
+        t["marker_setzen_btn"] = "Поставить";
+        t["marker_placeholder"] = "напр. место встречи";
+        t["marker_default"] = "Метка";
+        t["marker_gesetzt"] = "📌 {0} – метка поставлена";
+        t["nw_titel"] = "Новый поход – какой длины?";
+        t["nw_5km"] = "5 км пешком";
+        t["nw_10km"] = "10 км пешком";
+        t["nw_15km"] = "15 км пешком";
+        t["nw_20km_rad"] = "20 км на велосипеде";
+        t["nw_erzeuge"] = "⏳ Создаются туры на {0:0} км…";
+        t["nw_keine"] = "Поход не найден.";
+        t["ue_gen_loeschen"] = "🗑 Удалить рассчитанные маршруты";
+        t["ue_gen_geloescht"] = "Рассчитанные маршруты удалены";
+        t["ue_gen_kat"] = "Рассчитанный кольцевой тур";
+        t["dlg_dauer_min"] = "{0} мин";
+        t["poi_dist"] = "{0} м от дороги";
+        t["poi_dist_kat"] = "{0} · {1} м от дороги";
+        t["sp_untertitel"] = "Открой для себя Берлин и Бранденбург – туры и навигация";
+        t["sp_navigation"] = "🧭 Навигация";
+        t["sp_uebersicht"] = "🗺 Обзорная карта";
+        t["sp_touren"] = "Туры";
+        t["sp_tour_suche"] = "Искать тур…";
+        t["sp_leer_laden"] = "Туры загружаются…";
+        t["sp_leer_fehler"] = "Не удалось загрузить туры.";
+    }
+}

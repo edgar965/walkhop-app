@@ -8,6 +8,7 @@ namespace WalkHop.Tests;
 /// dass Meldung robust ist (nie werfend, auch wenn eine Senke wirft oder keine registriert ist).
 /// Die Delegaten filtern auf den test-eigenen Kontext → keine Störung durch parallel laufende Tests,
 /// die (mit null-Delegaten) ebenfalls Meldung.Fehler aufrufen.</summary>
+[Collection("Meldung")]
 public class MeldungTests
 {
     [Fact]

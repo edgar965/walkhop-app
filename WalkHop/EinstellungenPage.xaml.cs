@@ -23,19 +23,14 @@ public partial class EinstellungenPage : ContentPage
     public EinstellungenPage()
     {
         InitializeComponent();
-        VersionLabel.Text = L.T("version_label", AppInfo.Current.VersionString, AppInfo.Current.BuildString);
-        ServerLabel.Text = L.T("server_label", AppConfig.ApiBase);
-
         _laedt = true;
         // Allgemein
         BildschirmSchalter.IsToggled = Einst.BildschirmWach;
         KompaktSchalter.IsToggled = Einst.KompakteSuche;
-        AufnahmeSchalter.IsToggled = Einst.AutoAufnahme;
         FotosStartSchalter.IsToggled = Einst.FotosBeimStart;
         FotosWlanSchalter.IsToggled = Einst.FotosNurWlan;
         SpracheLabelSetzen();
         EinheitenLabelSetzen();
-        KopffarbenZeigen();
         // Navigation
         FortbewegungMarkieren();
         WegtypMarkieren();
@@ -48,8 +43,6 @@ public partial class EinstellungenPage : ContentPage
         OffroadSlider.Value = Einst.OffroadProzent;
         OffroadWertSetzen(Einst.OffroadProzent);
         GewanderteSchalter.IsToggled = Einst.GewanderteAnzeigen;
-        GewanderteFarbenBauen();
-        GewanderteFarbenReihe.IsEnabled = Einst.GewanderteAnzeigen;
         NaviSpracheLabelSetzen();
         FarbmodusMarkieren();
         // Karte
@@ -77,9 +70,10 @@ public partial class EinstellungenPage : ContentPage
         _ = GruppeLive.NameAktualisierenAsync();
         CacheGroesseAnzeigen();
         StandardPunktAnzeigen();
-        ProtokollGroesseAnzeigen();
-        try { await Auth.AktualisiereAsync(); } catch (Exception ex) { Debug.WriteLine(ex); Meldung.Fehler("Konto laden", ex); }
-        KontoAnzeigen();
+        Entwickler.Anzeigen();
+        if (_zumKonto) KontoReiterZeigen();
+        if (TabRouten.IsVisible) _ = Routen.LadenAsync();   // inzwischen gelaufen
+        await Konto.LadenAsync();
     }
 
     protected override void OnDisappearing()
@@ -98,19 +92,22 @@ public partial class EinstellungenPage : ContentPage
         TabOberflaeche.IsVisible = name == "oberflaeche";
         TabNavigation.IsVisible = name == "navigation";
         TabKarte.IsVisible = name == "karte";
+        TabRouten.IsVisible = name == "routen";
         TabGruppe.IsVisible = name == "gruppe";
-        TabAnmeldung.IsVisible = name == "anmeldung";
+        TabKonto.IsVisible = name == "konto";
         SegSet(SegAllg, LblAllg, name == "allgemein");
         SegSet(SegNavi, LblNavi, name == "navigation");
         SegSet(SegKarte, LblKarte, name == "karte");
+        SegSet(SegRouten, LblRouten, name == "routen");
         SegSet(SegGruppe, LblGruppe, name == "gruppe");
-        SegSet(SegKonto, LblKonto, name == "anmeldung");
+        SegSet(SegKonto, LblKonto, name == "konto");
         SegSet(SegOberflaeche, LblOberflaeche, name == "oberflaeche");
         if (name == "gruppe") { GruppeAnzeigen(); _ = GruppeLive.NameAktualisierenAsync(); _ = Spur.LadenAsync(); }
+        if (name == "routen") _ = Routen.LadenAsync();
     }
 
     // Aktives Segment: weißer Pill + grüner, fetter Text; inaktiv: transparent + schwarz (Grau war kaum lesbar).
-    private static void SegSet(Border b, Label l, bool aktiv)
+    internal static void SegSet(Border b, Label l, bool aktiv)
     {
         b.BackgroundColor = aktiv ? Weiss : Colors.Transparent;
         l.TextColor = aktiv ? Aktiv : Inaktiv;
@@ -120,73 +117,8 @@ public partial class EinstellungenPage : ContentPage
     // ---- Allgemein ---------------------------------------------------------
     private void OnBildschirm(object? sender, ToggledEventArgs e) { if (!_laedt) Einst.BildschirmWach = e.Value; }
     private void OnKompakt(object? sender, ToggledEventArgs e) { if (!_laedt) Einst.KompakteSuche = e.Value; }
-    private void OnAutoAufnahme(object? sender, ToggledEventArgs e) { if (!_laedt) Einst.AutoAufnahme = e.Value; }
     private void OnFotosStart(object? sender, ToggledEventArgs e) { if (!_laedt) Einst.FotosBeimStart = e.Value; }
     private void OnFotosWlan(object? sender, ToggledEventArgs e) { if (!_laedt) Einst.FotosNurWlan = e.Value; }
-
-    // „Ignorierte Fehler zurücksetzen": dauerhaft unterdrückte Fehlerarten wieder freigeben,
-    // sodass sie erneut als Dialog erscheinen. Kurze Bestätigung anzeigen.
-    private async void OnFehlerReset(object? sender, EventArgs e)
-    {
-        Meldung.IgnorierteZuruecksetzen();
-        await DisplayAlertAsync(L.T("nav_einstellungen"), L.T("einst_fehler_reset_ok"), L.T("ok"));
-    }
-
-    // Diagnose-Protokoll an den Server senden; bei Erfolg wird es lokal gelöscht.
-    private async void OnLogsSenden(object? sender, EventArgs e)
-    {
-        LogsSendenBtn.IsEnabled = false;
-        try
-        {
-            if (ProtokollVersand.Bytes() == 0)
-            { await DisplayAlertAsync(L.T("einst_sec_protokoll"), L.T("protokoll_leer"), L.T("ok")); return; }
-            bool ok = await ProtokollVersand.SendenAsync();
-            await DisplayAlertAsync(L.T("einst_sec_protokoll"),
-                L.T(ok ? "protokoll_gesendet" : "protokoll_fehler"), L.T("ok"));
-        }
-        finally { LogsSendenBtn.IsEnabled = true; ProtokollGroesseAnzeigen(); }
-    }
-
-    private async void OnLogsLoeschen(object? sender, EventArgs e)
-    {
-        bool ja = await DisplayAlertAsync(L.T("einst_sec_protokoll"), L.T("protokoll_loeschen_frage"),
-            L.T("einst_logs_loeschen"), L.T("abbrechen"));
-        if (!ja) return;
-        ProtokollVersand.AllesLoeschen();
-        ProtokollGroesseAnzeigen();
-    }
-
-    private void ProtokollGroesseAnzeigen()
-    {
-        long b = ProtokollVersand.Bytes();
-        ProtokollGroesse.Text = b == 0 ? L.T("protokoll_leer") : L.T("protokoll_groesse", b / 1024.0);
-    }
-
-    private void OnSpracheWechseln(object? sender, TappedEventArgs e)
-    {
-        // App-Sprache umschalten: Lokalisierung wechselt + persistiert + steuert NUR die Oberfläche.
-        Lokalisierung.Instanz.Wechsle(Einst.Sprache == "de" ? "en" : "de");
-        SpracheLabelSetzen();
-        // Solange der Nutzer die Navi-Sprache nicht explizit gewählt hat, folgt sie der App-Sprache
-        // (Einst.NaviSprache liefert dann den App-Sprachwert) → Anzeige mitziehen.
-        NaviSpracheLabelSetzen();
-    }
-
-    // App-Sprache (Oberfläche) – steuert die gesamte Bedienoberfläche.
-    private void SpracheLabelSetzen() =>
-        SpracheWert.Text = Einst.Sprache == "en" ? L.T("sprache_english") : L.T("sprache_deutsch");
-
-    private void OnNaviSpracheWechseln(object? sender, TappedEventArgs e)
-    {
-        // NUR die Navigationssprache (Sprachansagen + Routing-Anweisungen) umschalten. Bewusst KEIN
-        // Lokalisierung.Wechsle und KEIN Einst.Sprache: die App-Oberfläche bleibt unverändert.
-        Einst.NaviSprache = Einst.NaviSprache == "de" ? "en" : "de";
-        NaviSpracheLabelSetzen();
-    }
-
-    // Navigationssprache (Ansagen + Routing-Anweisungen) – unabhängig von der Oberfläche.
-    private void NaviSpracheLabelSetzen() =>
-        NaviSpracheWert.Text = Einst.NaviSprache == "en" ? L.T("sprache_english") : L.T("sprache_deutsch");
 
     private void OnEinheitenWechseln(object? sender, TappedEventArgs e)
     {
@@ -199,17 +131,18 @@ public partial class EinstellungenPage : ContentPage
 
     // Bei Laufzeit-Sprachwechsel alle imperativ gesetzten Texte neu rendern (die {loc:Translate}-Bindings
     // aktualisieren sich selbst). Auf dem UI-Thread, da das Event aus beliebigem Kontext kommen kann.
-    private void SpracheAngewendet() => MainThread.BeginInvokeOnMainThread(() =>
+    private void SpracheAngewendet() => Hauptfaden.Tun(() =>
     {
-        VersionLabel.Text = L.T("version_label", AppInfo.Current.VersionString, AppInfo.Current.BuildString);
-        ServerLabel.Text = L.T("server_label", AppConfig.ApiBase);
+        Ueber.Anzeigen();
+        Entwickler.Anzeigen();
         SpracheLabelSetzen();
         NaviSpracheLabelSetzen();
         EinheitenLabelSetzen();
-        KopffarbenZeigen();
+        Oberflaeche.Anzeigen();
+        Routen.Anzeigen();
         CacheGroesseAnzeigen();
         StandardPunktAnzeigen();
-        KontoAnzeigen();
+        Konto.Anzeigen();
     });
 
     // ---- Navigation --------------------------------------------------------
@@ -227,55 +160,8 @@ public partial class EinstellungenPage : ContentPage
 
     private void OffroadWertSetzen(int p) => OffroadWert.Text = L.T("prozent_wert", p);
 
-    // ---- Gewanderte Route (Anzeige + Farbe) --------------------------------
-    // Auswahl an Farben für die gewanderte Route; erste = Default (Grau).
-    private static readonly (string name, string hex)[] GewanderteFarben =
-    {
-        ("grau", "#6b7280"), ("blau", "#3b82f6"), ("gruen", "#16a34a"),
-        ("orange", "#f59e0b"), ("rot", "#ef4444"), ("violett", "#8b5cf6"),
-    };
-    private readonly List<Border> _farbSwatches = new();
-
-    private void OnGewanderte(object? sender, ToggledEventArgs e)
-    {
-        if (_laedt) return;
-        Einst.GewanderteAnzeigen = e.Value;
-        GewanderteFarbenReihe.IsEnabled = e.Value;   // Farbwahl nur relevant, wenn die Anzeige an ist
-    }
-
-    // Farb-Swatches (antippbare Kreise) programmatisch aufbauen – so lässt sich der Auswahl-Ring
-    // einfach mitführen.
-    private void GewanderteFarbenBauen()
-    {
-        _farbSwatches.Clear();
-        GewanderteFarbenReihe.Children.Clear();
-        foreach (var (_, hex) in GewanderteFarben)
-        {
-            string h = hex;
-            var sw = new Border
-            {
-                WidthRequest = 34, HeightRequest = 34,
-                BackgroundColor = Color.FromArgb(h),
-                StrokeShape = new Microsoft.Maui.Controls.Shapes.RoundRectangle { CornerRadius = 17 },
-                StrokeThickness = 3, Stroke = Colors.Transparent,
-            };
-            var tap = new TapGestureRecognizer();
-            tap.Tapped += (_, _) => { Einst.GewanderteFarbe = h; GewanderteFarbenMarkieren(); };
-            sw.GestureRecognizers.Add(tap);
-            _farbSwatches.Add(sw);
-            GewanderteFarbenReihe.Children.Add(sw);
-        }
-        GewanderteFarbenMarkieren();
-    }
-
-    private void GewanderteFarbenMarkieren()
-    {
-        for (int i = 0; i < _farbSwatches.Count; i++)
-        {
-            bool sel = string.Equals(GewanderteFarben[i].hex, Einst.GewanderteFarbe, StringComparison.OrdinalIgnoreCase);
-            _farbSwatches[i].Stroke = sel ? Color.FromArgb("#0f172a") : Color.FromArgb("#e2e8f0");
-        }
-    }
+    // Die Farbe dazu steht unter Benutzeroberfläche → Routenfarben.
+    private void OnGewanderte(object? sender, ToggledEventArgs e) { if (!_laedt) Einst.GewanderteAnzeigen = e.Value; }
 
     private void OnFarbmodus(object? sender, TappedEventArgs e)
     {
@@ -325,7 +211,6 @@ public partial class EinstellungenPage : ContentPage
     private void OnKartenmodus(object? sender, TappedEventArgs e)
     {
         if (Enum.TryParse<Kartenmodus>(e.Parameter as string, out var m)) Einst.Karte = m;
-        if (RegionenBox.IsVisible) _ = RegionenAnzeigenAsync();   // geladen wird je Kartenart
         KartenmodusMarkieren();
     }
 
@@ -334,91 +219,11 @@ public partial class EinstellungenPage : ContentPage
         SegSet(KmWandern, LblKmWandern, Einst.Karte == Kartenmodus.Wandern);
         SegSet(KmStandard, LblKmStandard, Einst.Karte == Kartenmodus.Standard);
         SegSet(KmSatellit, LblKmSatellit, Einst.Karte == Kartenmodus.Satellit);
-        SegSet(KmDunkel, LblKmDunkel, Einst.Karte == Kartenmodus.Dunkel);
     }
 
     private void OnOverlay(object? sender, ToggledEventArgs e) { if (!_laedt) Einst.Wanderwege = e.Value; }
 
     private void OnDrehung(object? sender, ToggledEventArgs e) { if (!_laedt) Einst.ManuelleDrehung = e.Value; }
-
-    private int _cacheZaehlung;
-
-    // Gezählt wird im Hintergrund: Die größte Region hat mit Stufe 15 73.289 Kacheln, also ebenso viele Dateien.
-    private async void CacheGroesseAnzeigen()
-    {
-        PaketeAnzeigen();   // gespeicherte Offline-Pakete mit aktualisieren
-        int nr = ++_cacheZaehlung;
-        string text;
-        try
-        {
-            var (dateien, bytes) = await Task.Run(() =>
-            {
-                long b = 0; int n = 0;
-                if (Directory.Exists(OfflineKarte.CacheDir))
-                    foreach (var f in Directory.EnumerateFiles(OfflineKarte.CacheDir, "*", SearchOption.AllDirectories))
-                    { b += new FileInfo(f).Length; n++; }
-                return (n, b);
-            });
-            text = dateien == 0 ? L.T("cache_leer") : L.T("cache_info", dateien, bytes / 1024.0 / 1024.0);
-        }
-        catch (Exception ex) { Debug.WriteLine(ex); text = L.T("cache_strich"); }
-        if (nr == _cacheZaehlung && !_laedtOffline) CacheLabel.Text = text;   // überholte Zählung nicht mehr zeigen
-    }
-
-    // Lädt die Kacheln rund um den aktuellen Standort (~3 km) offline vor. In den Einstellungen
-    // gibt es keinen Karten-Viewport → Region kommt aus der GPS-Position. Budget wie auf der Navi-Seite.
-    private async void OnOfflineLaden(object? sender, EventArgs e)
-    {
-        if (_laedtOffline) return;
-        int budget = Auth.AlleFunktionen ? int.MaxValue : (Auth.Premium ? 3 : 0) + Auth.OfflineGekauft;
-        if (Einst.OfflineAnzahl >= budget)
-        {
-            bool hin = await DisplayAlertAsync(L.T("offline_titel"), L.T("offline_premium_text"),
-                L.T("offline_zum_konto"), L.T("abbrechen"));
-            if (hin) await Shell.Current.GoToAsync("//konto");
-            return;
-        }
-        Location? loc = null;
-        try
-        {
-            loc = await Ortung.LetzterAsync()
-                  ?? await Ortung.HolenAsync(TimeSpan.FromSeconds(8));
-        }
-        catch (Exception ex) { Debug.WriteLine(ex); }
-        if (loc == null)
-        {
-            await DisplayAlertAsync(L.T("offline_laden_titel"), L.T("offline_kein_standort"), L.T("ok"));
-            return;
-        }
-
-        _laedtOffline = true;
-        OfflineLadenBtn.IsEnabled = false;
-        var (x, y) = SphericalMercator.FromLonLat(loc.Longitude, loc.Latitude);
-        double r = UmgebungRadiusKm * 1000.0 / Math.Max(0.1, Math.Cos(loc.Latitude * Math.PI / 180));   // Radius (km→m) in Web-Mercator-Einheiten
-        var bereich = new MRect(x - r, y - r, x + r, y + r);
-        var quelle = MapQuellen.Quelle(Einst.Karte);
-        var prog = new Progress<(int done, int total)>(p =>
-            MainThread.BeginInvokeOnMainThread(() => CacheLabel.Text = L.T("offline_fortschritt", p.done, p.total)));
-        try
-        {
-            int n = await Task.Run(() => OfflineKarte.DownloadAsync(quelle, bereich, 13, 15, 400, prog));
-            if (n > 0)
-            {
-                Einst.OfflineAnzahl++;
-                OfflineManager.AusschnittEintragen(bereich, 13, 15, 400, n);
-            }
-            await DisplayAlertAsync(L.T("offline_titel"), n > 0 ? L.T("offline_gespeichert", n) : L.T("offline_nichts_geladen"), L.T("ok"));
-        }
-        catch (Exception ex) { Debug.WriteLine(ex); await DisplayAlertAsync(L.T("offline_laden_titel"), L.T("offline_fehler"), L.T("ok")); }
-        finally
-        {
-            _laedtOffline = false;
-            OfflineLadenBtn.IsEnabled = true;
-            CacheGroesseAnzeigen();
-        }
-    }
-
-    private bool _laedtOffline;
 
     // ---- Standard-Punkt (Bezugspunkt für Entfernungsanzeige) ----
     private void StandardPunktAnzeigen()
@@ -480,82 +285,5 @@ public partial class EinstellungenPage : ContentPage
         Einst.StandardLng = Einst.BrandenburgerTorLng;
         Einst.StandardName = "Berlin Mitte";
         StandardPunktAnzeigen();
-    }
-
-    private async void OnCacheLeeren(object? sender, EventArgs e)
-    {
-        bool ja = await DisplayAlertAsync(L.T("cache_leeren_titel"), L.T("cache_leeren_frage"), L.T("cache_leeren_btn"), L.T("abbrechen"));
-        if (!ja) return;
-        try
-        {
-            if (Directory.Exists(OfflineKarte.CacheDir))
-                Directory.Delete(OfflineKarte.CacheDir, true);
-        }
-        catch (Exception ex) { Debug.WriteLine(ex); Meldung.Fehler("Offline-Cache leeren", ex); }
-        CacheGroesseAnzeigen();
-        if (RegionenBox.IsVisible) await RegionenAnzeigenAsync();   // sonst stünde dort weiter „geladen“
-    }
-
-    // ---- Anmeldung / Premium ----------------------------------------------
-    private void KontoAnzeigen()
-    {
-        bool angemeldet = !Auth.Anonym && !string.IsNullOrEmpty(Auth.Email);
-        // Vollzugriff (Premium ODER Admin) → „Premium"-Status; Admin/Alle-Funktionen → „alle Funktionen".
-        StatusTitel.Text = Auth.Vollzugriff
-            ? (Auth.IstAdmin ? L.T("konto_premium_alle") : L.T("konto_premium"))
-            : (angemeldet ? L.T("konto_titel") : L.T("konto_testkonto"));
-        StatusZeile.Text = angemeldet ? L.T("konto_status_angemeldet", Auth.Email) : L.T("konto_status_anonym");
-        KontingentZeile.Text = Auth.Vollzugriff
-            ? L.T("konto_kontingent_unbegrenzt")
-            : L.T("konto_kontingent", Auth.RoutenHeute, Auth.GratisProTag, Auth.CreditsRouten, Auth.OfflineGekauft);
-
-        AuthCard.IsVisible = !angemeldet;
-        AbmeldenBtn.IsVisible = angemeldet;
-        PremiumBtn.IsVisible = !Auth.Vollzugriff;   // „Premium freischalten" NUR ohne Vollzugriff
-        AuthTitel.Text = Auth.Anonym ? L.T("auth_titel_anlegen") : L.T("auth_titel_anmelden");
-
-        // Felder stets am persistierten Profil ausrichten (nicht nur wenn leer) – sonst
-        // bliebe ein veralteter/fremder Tippwert stehen und würde mitregistriert.
-        VornameFeld.Text = Auth.Vorname;
-        NameFeld.Text = Auth.Name;
-        if (angemeldet) EmailFeld.Text = Auth.Email;
-    }
-
-    private async void OnLogin(object? sender, EventArgs e)
-    {
-        FehlerLabel.IsVisible = false;
-        var fehler = await Auth.LoginAsync(EmailFeld.Text ?? "", PasswortFeld.Text ?? "");
-        if (fehler != null) { FehlerLabel.Text = fehler; FehlerLabel.IsVisible = true; return; }
-        PasswortFeld.Text = "";
-        KontoAnzeigen();
-    }
-
-    private async void OnRegister(object? sender, EventArgs e)
-    {
-        FehlerLabel.IsVisible = false;
-        var fehler = await Auth.RegistrierenAsync(EmailFeld.Text ?? "", PasswortFeld.Text ?? "",
-            VornameFeld.Text ?? "", NameFeld.Text ?? "");
-        if (fehler != null) { FehlerLabel.Text = fehler; FehlerLabel.IsVisible = true; return; }
-        PasswortFeld.Text = "";
-        KontoAnzeigen();
-        // Soft-Modell: Konto ist sofort nutzbar (Demo-Rechte). Nur Hinweis, die E-Mail zu bestätigen.
-        if (!Auth.EmailBestaetigt)
-            await DisplayAlertAsync(L.T("konto_bestaetigung_titel"), L.T("konto_bestaetigung_text"), L.T("ok"));
-    }
-
-    private async void OnAbmelden(object? sender, EventArgs e)
-    {
-        bool ja = await DisplayAlertAsync(L.T("logout_titel"), L.T("abmelden_frage"), L.T("logout_titel"), L.T("abbrechen"));
-        if (!ja) return;
-        await Auth.AbmeldenAsync();
-        EmailFeld.Text = "";
-        KontoAnzeigen();
-    }
-
-    private async void OnKaufen(object? sender, EventArgs e)
-    {
-        bool web = await DisplayAlertAsync(L.T("premium_titel"), L.T("premium_text"),
-            L.T("premium_website"), L.T("schliessen"));
-        if (web) { try { await Launcher.OpenAsync("https://spin1more.com/konto/"); } catch (Exception ex) { Debug.WriteLine(ex); Meldung.Fehler("Website öffnen", ex); } }
     }
 }

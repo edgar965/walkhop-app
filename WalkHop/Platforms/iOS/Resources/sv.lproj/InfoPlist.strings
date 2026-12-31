@@ -1,0 +1,3 @@
+NSLocationWhenInUseUsageDescription = "WalkHop visar din plats på kartan och leder dig till målet. Om du går med i en grupp ser medlemmarna din plats och din senaste väg, även när skärmen är låst.";
+NSLocationAlwaysAndWhenInUseUsageDescription = "WalkHop visar din plats på kartan och leder dig till målet. Om du går med i en grupp ser medlemmarna din plats och din senaste väg, även när skärmen är låst.";
+NSMotionUsageDescription = "Kompassen (gångriktningen) använder rörelsesensorerna för att rikta kartan.";

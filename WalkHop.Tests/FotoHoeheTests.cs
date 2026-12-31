@@ -16,6 +16,15 @@ public class FotoHoeheTests
     }
 
     [Fact]
+    public void ParseFotos_liest_Urheber_und_Quelle()
+    {
+        var f = FotoService.ParseFotos("[{\"lat\":52.5,\"lng\":13.4,\"url\":\"/m/a.jpg\",\"attribution\":\"Foto: A · CC BY 4.0\","
+            + "\"quelle\":\"https://example.org/a\"},{\"lat\":52.5,\"lng\":13.4,\"url\":\"/m/b.jpg\"}]");
+        Assert.Equal(("Foto: A · CC BY 4.0", "https://example.org/a"), (f[0].Nachweis, f[0].Quelle));
+        Assert.Equal(("", ""), (f[1].Nachweis, f[1].Quelle));
+    }
+
+    [Fact]
     public void ParseFotos_ueberspringt_ohne_Koordinaten_und_robust_bei_Muell()
     {
         Assert.Empty(FotoService.ParseFotos("[{\"url\":\"/m/a.jpg\"}]"));

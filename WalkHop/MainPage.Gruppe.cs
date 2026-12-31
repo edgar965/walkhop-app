@@ -11,7 +11,7 @@ public partial class MainPage
     // pollt die Mitglieder-Positionen und zeichnet sie als Marker; die eigene Position sendet die
     // GPS-Schleife (MainPage.Gps.cs).
     // Beitritt über einen Link oder vom Ersteller entfernt, während diese Seite offen ist.
-    private void GruppeGewechselt() => MainThread.BeginInvokeOnMainThread(() =>
+    private void GruppeGewechselt() => Hauptfaden.Tun(() =>
     {
         if (!_seiteLebt || _gruppeCode == GruppeLive.Code) return;
         _gruppeCode = GruppeLive.Code;

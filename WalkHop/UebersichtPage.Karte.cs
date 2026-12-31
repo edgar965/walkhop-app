@@ -30,7 +30,8 @@ public partial class UebersichtPage
         if (!_vektorenVerborgen)
         {
             _vektorenVerborgen = true;
-            _tourLayer.Enabled = false;   // der laufende Zoom zeichnet ohnehin neu – kein extra RefreshGraphics nötig
+            WegeSichtbar(false);
+            _tourEbene.Ebene.Enabled = false;   // der laufende Zoom zeichnet ohnehin neu – kein extra RefreshGraphics nötig
             _fotoLayer.Enabled = false;
         }
         if (_zoomTimer == null)
@@ -38,7 +39,7 @@ public partial class UebersichtPage
             _zoomTimer = Dispatcher.CreateTimer();
             _zoomTimer.Interval = TimeSpan.FromMilliseconds(150);
             _zoomTimer.IsRepeating = false;
-            _zoomTimer.Tick += (_, __) => VektorenWiederZeigen();
+            _zoomTimer.Tick += (_, __) => Sicherheitsnetz.Geschuetzt(VektorenWiederZeigen);
         }
         _zoomTimer.Stop();
         _zoomTimer.Start();   // Debounce: erst 150 ms nach dem letzten Zoom-Tick wieder einblenden
@@ -47,7 +48,9 @@ public partial class UebersichtPage
     private void VektorenWiederZeigen()
     {
         _vektorenVerborgen = false;
-        _tourLayer.Enabled = true;
+        WegeSichtbar(true);
+        _tourEbene.Ebene.Enabled = true;
+        _tourEbene.NachZoom(_map.Navigator.Viewport.Resolution);
         _fotoLayer.Enabled = _fotoAn;
         _map.RefreshGraphics();
     }
@@ -228,12 +231,12 @@ public partial class UebersichtPage
         else _letzteKursGeo = (loc.Latitude, loc.Longitude);
         _letzteGeo = (loc.Latitude, loc.Longitude);
 #if !IOS
-        GpsSpeicher.Speichere(loc.Latitude, loc.Longitude, loc.Accuracy ?? 0, loc.Timestamp);   // fortlaufend persistent (iOS: app-weiter Manager)
+        GpsVerteiler.Neu(loc.Latitude, loc.Longitude, loc.Accuracy ?? 0, loc.Timestamp);   // fortlaufend persistent (iOS: app-weiter Manager)
 #endif
         GruppeLive.Sende(loc.Latitude, loc.Longitude);   // eigene Position in die Gruppe (gedrosselt, wenn aktiv)
         var (x, y) = SphericalMercator.FromLonLat(loc.Longitude, loc.Latitude);
         _letztePos = new MPoint(x, y);
-        MainThread.BeginInvokeOnMainThread(() =>
+        Hauptfaden.Tun(() =>
         {
             KompassSicherstellen();   // Kompass-Monitoring nach Seitenwechsel selbstheilend sicherstellen (iOS-Reihenfolge-Race)
             PositionZeichnen();
@@ -251,7 +254,7 @@ public partial class UebersichtPage
                 Zentriere();
                 // _map.Home wird beim ersten Viewport oft NACH dem ersten Fix angewandt und überschreibt
                 // die Zentrierung – darum kurz danach erneut zentrieren, damit der Standort gewinnt.
-                Dispatcher.DispatchDelayed(TimeSpan.FromMilliseconds(900), Zentriere);
+                Dispatcher.Spaeter(TimeSpan.FromMilliseconds(900), Zentriere);
             }
             else if (_folgen && KameraFrei) _map.Navigator.CenterOn(_letztePos);
             // Kompass-Modus OHNE Kompass-Hardware: Karte in GPS-Fahrtrichtung drehen (greift nur bei Bewegung).
@@ -296,7 +299,7 @@ public partial class UebersichtPage
     {
         _heading = e.Reading.HeadingMagneticNorth;
         _kompassHatWert = true;
-        MainThread.BeginInvokeOnMainThread(() =>
+        Hauptfaden.Tun(() =>
         {
             // Beam nur bei spürbarer Kurs-Änderung neu zeichnen (Redraw drosseln).
             if (KarteHelfer.Winkeldifferenz(_heading, _gezeichnetHeading) > 3)
@@ -363,8 +366,9 @@ public partial class UebersichtPage
 
     private void OnLayer(object? sender, EventArgs e)
     {
-        _modus = (Kartenmodus)(((int)_modus + 1) % 4);   // Wandern → Standard → Satellit → Dunkel
-        _basisLayer = EuropaKarte.BasisTauschen(_map, _basisLayer, _modus);
+        _modus = (Kartenmodus)(((int)_modus + 1) % 3);   // Wandern → Standard → Satellit
+        _basisLayer = EuropaKarte.BasisTauschen(_map, _basisLayer, _modus, nacht: false);
+        Quelle.Zeigen(_modus);
     }
 
     // Vollbild: Kopfleiste + Aufklapp-Fenster ausblenden → maximale Karte.

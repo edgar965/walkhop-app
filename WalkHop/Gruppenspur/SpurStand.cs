@@ -5,8 +5,9 @@ namespace WalkHop;
 /// <summary>Ein Mitglied mit seinem letzten Weg. <paramref name="Weg"/> ist an jeder Autofahrt getrennt.</summary>
 public sealed record SpurPerson(long Id, string Name, bool Ich, SpurPunkt? Ort, IReadOnlyList<IReadOnlyList<SpurPunkt>> Weg);
 
-/// <summary>Stand der Gruppenspur, wie der Server ihn liefert.</summary>
-public sealed record SpurStand(long Fassung, bool Ersteller, IReadOnlyList<SpurPerson> Personen)
+/// <summary>Stand der Gruppenspur, wie der Server ihn liefert. <paramref name="Groesse"/> ist die Höchstzahl der
+/// Mitglieder; null von einem Server, der sie noch nicht kennt.</summary>
+public sealed record SpurStand(long Fassung, bool Ersteller, IReadOnlyList<SpurPerson> Personen, int? Groesse)
 {
     /// <summary>Liest die Antwort; null, wenn der Server nur die Fassung nennt, also nichts Neues hat.</summary>
     public static SpurStand? Lesen(string json)
@@ -18,7 +19,8 @@ public sealed record SpurStand(long Fassung, bool Ersteller, IReadOnlyList<SpurP
         foreach (var m in mitglieder.EnumerateArray())
             personen.Add(new SpurPerson(m.GetProperty("id").GetInt64(), m.GetProperty("name").GetString() ?? "",
                 m.GetProperty("ich").GetBoolean(), Punkt(m.GetProperty("ort")), Teile(m.GetProperty("weg"))));
-        return new SpurStand(wurzel.GetProperty("fassung").GetInt64(), wurzel.GetProperty("ersteller").GetBoolean(), personen);
+        int? groesse = wurzel.TryGetProperty("groesse", out var g) ? g.GetInt32() : null;
+        return new SpurStand(wurzel.GetProperty("fassung").GetInt64(), wurzel.GetProperty("ersteller").GetBoolean(), personen, groesse);
     }
 
     private static SpurPunkt? Punkt(JsonElement e)

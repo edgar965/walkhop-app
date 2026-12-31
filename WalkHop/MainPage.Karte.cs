@@ -114,7 +114,7 @@ public partial class MainPage
     private void ZeichneRoute(List<(double lat, double lon)> pts, bool fitKamera = true)
     {
         var features = new List<IFeature>();
-        // Alternativrouten grau gestrichelt (unter der Hauptroute)
+        // Alternativrouten gestrichelt (unter der Hauptroute)
         foreach (var alt in _alternativen)
         {
             if (alt.Punkte.Count < 2) continue;
@@ -122,7 +122,7 @@ public partial class MainPage
             for (int i = 0; i < alt.Punkte.Count; i++)
             { var (x, y) = ZuMercator(alt.Punkte[i].lat, alt.Punkte[i].lon); ac[i] = new Coordinate(x, y); }
             var af = new GeometryFeature { Geometry = new LineString(ac) };
-            af.Styles.Add(new VectorStyle { Line = new Pen(Mapsui.Styles.Color.FromString("#94a3b8"), 5) { PenStyle = PenStyle.Dash } });
+            af.Styles.Add(new VectorStyle { Line = new Pen(KarteHelfer.Farbe(Kartenfarbe.Alternative.Hex), 5) { PenStyle = PenStyle.Dash } });
             features.Add(af);
         }
         var coords = new Coordinate[pts.Count];
@@ -131,7 +131,7 @@ public partial class MainPage
             var (x, y) = ZuMercator(pts[i].lat, pts[i].lon);
             coords[i] = new Coordinate(x, y);
         }
-        // maps.me-Stil: weiße Kontur (Casing) + kräftige blaue Route darüber.
+        // maps.me-Stil: weiße Kontur (Casing) + kräftige Route darüber.
         var casing = new GeometryFeature { Geometry = new LineString(coords) };
         casing.Styles.Add(new VectorStyle { Line = new Pen(Mapsui.Styles.Color.FromString("#ffffff"), 11) });
         features.Add(casing);
@@ -183,7 +183,8 @@ public partial class MainPage
     private void RichtungPfeilAktualisieren(double entlang, bool erzwingen = false)
     {
         _letztEntlang = entlang;   // für Neuzeichnen bei Zoom (Pfeilspitze ist pixelgroß)
-        if (!_navAktiv || _navPunkte == null || _navKum == null || _navPunkte.Count < 2) { RichtungAus(); return; }
+        // Auf dem Stück ohne Weg bis zum Ziel zeigte er auf der Route zurück.
+        if (!_navAktiv || _zielweg.Laeuft || _navPunkte == null || _navKum == null || _navPunkte.Count < 2) { RichtungAus(); return; }
         // Nicht bei jedem GPS-Takt neu bauen: nur wenn die Position sich entlang der Route spürbar (>2 m)
         // bewegt hat (darunter ist die Pfeilform praktisch identisch). Bei Zoom (erzwingen) immer neu,
         // weil die Pfeilspitze pixelgroß ist und auf die neue Auflösung passen muss.
@@ -257,16 +258,17 @@ public partial class MainPage
             _vektorenVerborgen = true;
             _routeLayer.Enabled = false;
             _anmarschLayer.Enabled = false;
+            _zielwegLayer.Enabled = false;
             _richtungLayer.Enabled = false;
             _tourLayer.Enabled = false;
-            _breadcrumbLayer.Enabled = false;
+            _tagesweg.Ebene.Enabled = false;
         }
         if (_zoomTimer == null)
         {
             _zoomTimer = Dispatcher.CreateTimer();
             _zoomTimer.Interval = TimeSpan.FromMilliseconds(150);
             _zoomTimer.IsRepeating = false;
-            _zoomTimer.Tick += (_, __) => VektorenWiederZeigen();
+            _zoomTimer.Tick += (_, __) => Sicherheitsnetz.Geschuetzt(VektorenWiederZeigen);
         }
         _zoomTimer.Stop();
         _zoomTimer.Start();   // Debounce: erst 150 ms nach dem letzten Zoom-Tick wieder einblenden
@@ -277,9 +279,10 @@ public partial class MainPage
         _vektorenVerborgen = false;
         _routeLayer.Enabled = true;
         _anmarschLayer.Enabled = true;
+        _zielwegLayer.Enabled = true;
         _richtungLayer.Enabled = true;
         _tourLayer.Enabled = true;
-        _breadcrumbLayer.Enabled = true;
+        _tagesweg.Ebene.Enabled = true;
         // Pfeilspitze ist pixelgroß → einmal auf die neue Auflösung neu zeichnen (erzwingen, kein Skip).
         if (_navAktiv && _navPunkte != null) RichtungPfeilAktualisieren(_letztEntlang, erzwingen: true);
         _map.RefreshGraphics();
@@ -343,14 +346,12 @@ public partial class MainPage
     // können, auf die Live-Karte übernehmen (Kartenmodus, Fortbewegungsprofil, Overlay).
     private void KartenEinstellungenAnwenden()
     {
-        // Effektiven Basiskarten-Modus aus Farbmodus + Kartenwahl bestimmen und nur tauschen, wenn er
-        // sich gegenüber der angewandten Ebene geändert hat (Kartenwahl, Farbmodus oder – bei „auto" –
-        // das System-Theme). „auto" wird hier bei jeder Rückkehr auf die Karte neu ausgewertet.
-        var effektiv = EffektiverKartenmodus();
-        if (effektiv != _modusJetzt) BasiskarteSetzen(effektiv);
+        // „auto“ richtet sich nach dem Handy und wird bei jeder Rückkehr auf die Karte neu ausgewertet.
+        bool nacht = IstNacht;
+        if (Einst.Karte != _modusJetzt || nacht != _nachtJetzt) BasiskarteSetzen(Einst.Karte, nacht);
         if (Einst.Profil != _profilJetzt) { WanderLayerSetzen(); TabsMarkieren(); }
-        if (_wanderLayer.Enabled != Einst.Wanderwege) { _wanderLayer.Enabled = Einst.Wanderwege; _map.RefreshGraphics(); }
-        BreadcrumbZeichnen();   // Anzeige/Farbe der gewanderten Route (Einstellungen) neu anwenden
+        if (_wanderLayer.Enabled != Einst.Wanderwege) { _wanderLayer.Enabled = Einst.Wanderwege; QuelleZeigen(); _map.RefreshGraphics(); }
+        FarbenAnwenden();
     }
 
     private void KompassIconAktualisieren()
@@ -417,10 +418,7 @@ public partial class MainPage
             if (await DisplayAlertAsync(p.Name, L.T("poi_dorthin_navigieren"), L.T("poi_navigieren_btn"), L.T("schliessen")))
                 await RouteZu(p.Lat, p.Lon, p.Name);
         }
-        catch (PaywallException)
-        {
-            await Paywall(L.T("paywall_suche_text"));
-        }
+        catch (PaywallException) { await TageslimitZeigen("tageslimit_suche"); }
         catch (Exception ex) { Debug.WriteLine(ex); Status(L.T("st_suche_fehlgeschlagen"), autoAus: true); }
     }
 
@@ -452,54 +450,21 @@ public partial class MainPage
             AktualisiereNav(_letzteGeo.Value.lat, _letzteGeo.Value.lon);
     }
 
-    private async Task OfflineLaden()
-    {
-        // Offline-Kontingent durchsetzen: P8 unbegrenzt, P5 = 3 inklusive, sonst nur gekaufte Karten.
-        int budget = Auth.AlleFunktionen ? int.MaxValue
-                   : (Auth.Premium ? AppKontoOfflineP5 : 0) + Auth.OfflineGekauft;
-        if (Einst.OfflineAnzahl >= budget)
-        {
-            await Paywall(L.T("offline_paywall_text"));
-            return;
-        }
-
-        var vp = _map.Navigator.Viewport;
-        double halbB = vp.Width / 2.0 * vp.Resolution, halbH = vp.Height / 2.0 * vp.Resolution;
-        var bereich = new MRect(vp.CenterX - halbB, vp.CenterY - halbH, vp.CenterX + halbB, vp.CenterY + halbH);
-        int z = (int)Math.Round(Math.Log2(MercatorAufloesungZoom0 / vp.Resolution));
-        var prog = new Progress<(int done, int total)>(p => Status(L.T("offline_fortschritt", p.done, p.total)));
-        try
-        {
-            int von = Math.Max(1, z), bis = Math.Min(z + OfflineExtraZoom, MaxOsmZoom);
-            int n = await Task.Run(() => OfflineKarte.DownloadAsync(_aktiveQuelle, bereich, von, bis, OfflineMaxKacheln, prog));
-            if (n > 0)
-            {
-                Einst.OfflineAnzahl++;        // erfolgreich geladenen Bereich aufs Kontingent anrechnen
-                OfflineManager.AusschnittEintragen(bereich, von, bis, OfflineMaxKacheln, n);
-            }
-            Status(n > 0 ? L.T("st_offline_gespeichert", n) : L.T("offline_nichts_geladen"), autoAus: true);
-        }
-        catch (Exception ex) { Debug.WriteLine(ex); Status(L.T("st_offline_fehler"), autoAus: true); }
-    }
-
     // ---- Karten-/Routing-Anwendung (Quellen-Wechsel; Steuerung jetzt in der Einstellungen-Seite) ----
-    // Effektiver Kartenmodus = Nutzer-Kartenwahl (Einst.Karte), bei Farbmodus „nacht" bzw. „auto"+System
-    // dunkel auf Dunkel umgebogen. „auto" wertet das System-Theme bei jedem Aufruf neu aus.
-    private Kartenmodus EffektiverKartenmodus()
+    private static bool IstNacht =>
+        MapQuellen.Nacht(Einst.Farbmodus, Application.Current?.RequestedTheme == AppTheme.Dark);
+
+    private void BasiskarteSetzen(Kartenmodus m, bool nacht)
     {
-        bool systemDunkel = Application.Current?.RequestedTheme == AppTheme.Dark;
-        return MapQuellen.EffektiverModus(Einst.Farbmodus, Einst.Karte, systemDunkel);
+        _basisLayer = EuropaKarte.BasisTauschen(_map, _basisLayer, m, nacht);
+        _modusJetzt = m;
+        _nachtJetzt = nacht;
+        QuelleZeigen();
     }
 
-    // Tauscht die Basiskarten-Ebene auf den gegebenen (effektiven) Modus, OHNE die Nutzer-Kartenwahl
-    // (Einst.Karte) zu überschreiben – sonst würde der Nachtmodus den gewählten Tag-Modus dauerhaft
-    // ersetzen. Die Kartenwahl wird ausschließlich auf der Einstellungen-Seite gesetzt.
-    private void BasiskarteSetzen(Kartenmodus m)
-    {
-        _aktiveQuelle = MapQuellen.Quelle(m);
-        _basisLayer = EuropaKarte.BasisTauschen(_map, _basisLayer, m);
-        _modusJetzt = m;
-    }
+    private void QuelleZeigen() => Quelle.Zeigen(_modusJetzt, Einst.Wanderwege);
+
+    private void QuelleHoeheSetzen() => Quelle.Margin = new Thickness(4, 0, 70, NaviPanel.IsVisible ? SheetPeek + 4 : 4);
 
     private void WanderLayerSetzen()
     {

@@ -1,0 +1,252 @@
+namespace WalkHop;
+
+// Spanisch, zweiter Teil: Offline-Karten, Konto, Navigation, Übersicht.
+internal static partial class TexteEs
+{
+    private static void KarteUndKonto(Dictionary<string, string> t)
+    {
+        t["einst_sec_offline"] = "MAPAS SIN CONEXIÓN";
+        t["einst_offline_info"] = "Guarda el mapa de los alrededores de tu ubicación (3 km) para usarlo sin conexión.";
+        t["einst_offline_laden_btn"] = "📥 Descargar los alrededores";
+        t["einst_cache_leeren_btn"] = "🗑 Eliminar todos los mapas sin conexión";
+
+        // Offline-Regionen + Pakete
+        t["region_keine"] = "No hay regiones disponibles.";
+        t["region_kein_netz"] = "Sin conexión con el servidor. La lista necesita Internet una vez.";
+        t["einst_sec_regionen"] = "DESCARGAR UNA REGIÓN ENTERA";
+        t["region_laden_knopf"] = "📥 Descargar región";
+        t["region_info"] = "Muestra todas las regiones que se pueden descargar, por ejemplo Lanzarote. Se guarda el mapa «Senderismo».";
+        t["region_wahl_fein"] = "Nivel {0}, más detalle · aprox. {1} MB";
+        t["region_wahl_normal"] = "Nivel {0} · aprox. {1} MB";
+        t["region_wahl_titel"] = "Nivel de zoom para {0}";
+        t["region_feiner"] = "Toca para ver más detalle (nivel {0})";
+        t["region_stufe_mb"] = "Nivel {0}: aprox. {1} MB";
+        t["region_liste_laedt"] = "Cargando regiones…";
+        t["region_nochmal"] = "↻ Volver a intentarlo";
+        t["region_geladen"] = "Descargado · nivel {1} · {0} teselas · el mapa funciona sin Internet";
+        t["region_geladen_navi"] = "Descargado · nivel {1} · {0} teselas · el mapa y la navegación funcionan sin Internet";
+        t["region_netz_fehlt"] = "Mapa descargado, falta la red de caminos: toca para descargarla";
+        t["region_angefangen"] = "Incompleto: {0} de {1} teselas (nivel {2}). Toca para continuar";
+        t["region_schon_da"] = "«{0}» ya está descargado por completo.";
+        t["region_unvollstaendig"] = "Solo se han descargado {0} de unas {1} teselas. Vuelve a tocar con wifi; lo ya descargado se conserva.";
+        t["region_fertig"] = "Región «{0}» guardada: {1} teselas, {2} fotos ({3} MB).";
+        t["region_fortschritt_kacheln"] = "Mapas… {0}/{1}";
+        t["region_fortschritt_netz"] = "Cargando la red de caminos…";
+        t["region_zeile_navi"] = "{0} · {1} · con navegación";
+        t["region_fertig_navi"] = "Las rutas y la búsqueda de lugares ya funcionan aquí también sin Internet.";
+        t["region_ohne_netz"] = "El mapa está guardado, pero aún falta la red de caminos para navegar sin Internet. Vuelve a tocar con wifi; lo ya descargado se conserva.";
+        t["region_fortschritt_fotos"] = "Fotos… {0}/{1}";
+        t["offline_pakete_titel"] = "Mis mapas sin conexión";
+        t["region_hier"] = "📍 Estás aquí";
+        t["offline_paket_angefangen"] = "Descarga sin terminar";
+        t["region_andere_art"] = "Descargado para otro tipo de mapa, todavía no para «{0}».";
+        t["offline_ausschnitt"] = "Zona del {0}";
+        t["offline_loeschen_btn"] = "🗑 Borrar";
+        t["offline_loeschen_titel"] = "Borrar mapa sin conexión";
+        t["offline_loeschen_frage"] = "¿Borrar «{0}» del móvil? Podrás volver a descargar el mapa más adelante.";
+        t["offline_loeschen_ja"] = "Borrar";
+        t["offline_loeschen_netz"] = "Este mapa se guardó con una versión anterior de la aplicación. Para borrarlo se necesita Internet una vez.";
+        t["offline_pakete_leer"] = "Aún no hay mapas sin conexión guardados.";
+        t["offline_paket_detail"] = "{0} teselas · {1} fotos";
+        t["offline_paket_fertig"] = "«{0}» guardado sin conexión: {1} teselas, {2} fotos ({3} MB).";
+        t["dlg_offline_btn"] = "💾 Guardar la ruta sin conexión";
+        t["dlg_offline_da"] = "Guardado ✓";
+        t["tour_streifen_titel"] = "¿Qué anchura debe tener el mapa a lo largo de la ruta?";
+        t["tour_streifen"] = "{0} a cada lado · {1} imágenes · {2} MB";
+
+        // Cache-/Standardpunkt-Anzeige (Code)
+        t["cache_strich"] = "Espacio ocupado: –";
+        t["cache_leer"] = "Espacio ocupado: 0 MB";
+        t["cache_info"] = "Espacio ocupado: {0:0.0} MB";
+        t["offline_fortschritt"] = "Descargando… {0}/{1}";
+        t["standardname_berlin"] = "Puerta de Brandeburgo";
+        t["standardname_eigener"] = "mi punto";
+        t["entfernung_zeile"] = "📏 Distancia: {0}";
+        t["entfernung_zeile_von"] = "📏 Distancia: {0} (desde {1})";
+
+        // Offline-/Standardpunkt-/Cache-Dialoge (Einstellungen)
+        t["offline_titel"] = "Mapas sin conexión";
+        t["offline_laden_titel"] = "Descarga sin conexión";
+        t["offline_kein_standort"] = "Ubicación actual no disponible. Activa el GPS e inténtalo de nuevo.";
+        t["offline_gespeichert"] = "{0} teselas alrededor de tu ubicación guardadas para usar sin conexión.";
+        t["offline_fehler"] = "Se ha producido un error durante la descarga.";
+        t["offline_nichts_geladen"] = "No se ha descargado ningún mapa. Comprueba la conexión a Internet.";
+        t["offline_tagesgrenze"] = "Por hoy es suficiente: la aplicación no descarga más de {0} imágenes de mapa al día para no sobrecargar el servidor de mapas. Lo descargado se conserva; continúa mañana.";
+        t["offline_nur_wandern"] = "Sin conexión verás el mapa si eliges el tipo de mapa «{0}».";
+        t["standardpunkt_titel"] = "Ubicación de reserva";
+        t["standardpunkt_kein_standort"] = "Ubicación actual no disponible.";
+        t["standardpunkt_gesetzt"] = "Tu ubicación actual es ahora la ubicación de reserva.";
+        t["standort_keine_berechtigung"] = "Falta el permiso de ubicación. Permite el acceso a la ubicación en los ajustes de la aplicación.";
+        t["standort_gps_aus"] = "Los servicios de ubicación están desactivados. Activa el GPS o la ubicación e inténtalo de nuevo.";
+        t["standort_fehler"] = "No se ha podido determinar la ubicación. Inténtalo de nuevo.";
+        t["cache_leeren_titel"] = "Eliminar todos los mapas sin conexión";
+        t["cache_leeren_frage"] = "Se eliminarán todas las regiones, rutas y zonas descargadas, incluidas las fotos, y los mapas vistos recientemente. Tus propias rutas se conservan.";
+        t["cache_leeren_btn"] = "Eliminar";
+        t["konto_titel"] = "Cuenta";
+        t["konto_testkonto"] = "Sin iniciar sesión";
+
+        // Registrierungs-Bestätigung + Demo-Limit-Hinweis
+        t["konto_bestaetigung_titel"] = "¡Ya casi está!";
+        t["konto_bestaetigung_text"] = "Te hemos enviado un correo. Confirma tu dirección con el enlace que contiene. Hasta entonces puedes seguir usando la aplicación como siempre.";
+        t["demo_limit_titel"] = "Límite de la demo alcanzado";
+        t["demo_limit_zeit"] = "Has agotado el tiempo de demo de hoy. Regístrate gratis para seguir, o vuelve mañana.";
+        t["demo_limit_funktion"] = "Has agotado el uso de demo de hoy. Regístrate gratis para seguir, o vuelve mañana.";
+        t["demo_limit_registrieren"] = "Registrarse";
+        t["demo_limit_spaeter"] = "Más tarde";
+        t["konto_status_angemeldet"] = "Sesión iniciada como {0}";
+        t["konto_status_anonym"] = "Estás probando la aplicación sin iniciar sesión.";
+        t["konto_loeschen"] = "Eliminar la cuenta";
+        t["konto_loeschen_anonym"] = "Eliminar mis datos del servidor";
+        t["konto_loeschen_frage"] = "Se eliminarán tu cuenta y, en el servidor, tus rutas, grabaciones, valoraciones y registros. Esto no se puede deshacer. Los mapas y rutas de este móvil se conservan.";
+        t["konto_loeschen_frage_anonym"] = "Se eliminarán del servidor tus rutas, grabaciones, valoraciones y registros. Esto no se puede deshacer. Los mapas y rutas de este móvil se conservan.";
+        t["konto_loeschen_gruppe"] = "También saldrás de tu grupo.";
+        t["konto_loeschen_passwort"] = "Por seguridad, introduce tu contraseña:";
+        t["konto_loeschen_ja"] = "Eliminar definitivamente";
+        t["konto_loeschen_ok"] = "Tus datos del servidor se han eliminado. Puedes seguir usando la aplicación sin iniciar sesión.";
+        t["konto_loeschen_fehler"] = "No se ha podido eliminar (error {0}). Inténtalo de nuevo más tarde.";
+        t["konto_server_weg"] = "No se puede acceder al servidor en este momento. Inténtalo de nuevo más tarde.";
+        t["auth_titel_anlegen"] = "Crear cuenta o iniciar sesión";
+        t["auth_titel_anmelden"] = "Iniciar sesión";
+        t["auth_titel_anmelden_oder_anlegen"] = "Iniciar sesión o crear cuenta";
+        t["auth_sub_konto"] = "Para tener tus rutas en todos tus dispositivos.";
+        t["feld_vorname"] = "Nombre";
+        t["feld_name"] = "Apellidos";
+        t["feld_email"] = "Correo electrónico";
+        t["feld_passwort"] = "Contraseña";
+        t["btn_anmelden"] = "Iniciar sesión";
+        t["btn_registrieren"] = "Registrarse";
+        t["btn_abmelden"] = "Cerrar sesión";
+        t["ueber_titel"] = "Acerca de";
+        t["ueber_datenschutz"] = "Privacidad";
+        t["ueber_impressum"] = "Aviso legal";
+        t["ueber_lizenzen"] = "Software utilizado";
+        t["version_label"] = "Versión {0} (build {1})";
+        t["server_label"] = "Servidor: {0}";
+
+        // Tarife
+        t["mp_start"] = "Iniciar";
+        t["mp_stop"] = "Parar";
+        t["tageslimit_titel"] = "Límite diario alcanzado";
+        t["tageslimit_routen"] = "Ya has usado todas las rutas que el servidor calcula al día. Mañana podrás continuar.";
+        t["tageslimit_suche"] = "Ya has usado todas las búsquedas disponibles al día. Mañana podrás continuar.";
+        t["mp_zurueck"] = "Atrás";
+        t["mp_tour_titel"] = "RUTA";
+        t["mp_zum_startpunkt"] = "🏁 Al punto de inicio";
+        t["mp_zum_naechsten"] = "📍 Al punto más cercano";
+        t["mp_route_umkehren"] = "🔄 Invertir la ruta";
+        t["mp_richtung"] = "Sentido";
+        t["mp_hoehenprofil"] = "Perfil de altitud";
+        t["mp_hoehenprofil_werte"] = "Perfil de altitud  ↑ {0:0} m  ↓ {1:0} m";
+        t["mp_route_umgekehrt"] = "Ruta invertida";
+        t["mp_anfahrt_tour"] = "Acceso + ruta";
+        t["route_zusammenfassung"] = "{0} · {1:0} min";
+
+        // MainPage Status / Ansagen / Dialoge
+        t["st_tour_vorbereiten"] = "Preparando la ruta…";
+        t["st_gps_nicht_verfuegbar"] = "GPS no disponible";
+        t["st_warte_gps"] = "Esperando la ubicación GPS…";
+        t["st_noch_kein_gps"] = "Aún sin ubicación GPS";
+        t["st_start_standardpunkt"] = "Sin GPS: se sale de la ubicación de reserva ({0})";
+        t["st_route_berechnet"] = "Calculando la ruta…";
+        t["st_keine_route"] = "No se ha encontrado ninguna ruta";
+        t["st_routing_nicht_erreichbar"] = "El cálculo de rutas no está disponible ahora";
+        t["st_route_ungueltig"] = "Ruta no válida";
+        t["ansage_ziel_erreicht"] = "Has llegado a tu destino.";
+        t["st_ziel_erreicht"] = "🏁 Has llegado";
+        t["st_schon_am_ziel"] = "Ya estás al final de esta ruta";
+        t["ansage_weg_endet"] = "El camino termina aquí. Quedan {0} metros hasta el destino.";
+        t["st_weg_endet"] = "El camino termina aquí, quedan {0} hasta el destino";
+        t["ansage_vorab"] = "En {0} metros: {1}";
+        t["st_route_neu"] = "↻ Ruta recalculada";
+        t["ktx_hierhin"] = "🥾 Ir aquí";
+        t["ktx_von_hier"] = "📍 Salir desde aquí";
+        t["st_start_gesetzt"] = "Inicio fijado: toca el destino";
+        t["poi_wohin"] = "¿Adónde?";
+        t["poi_nach_name"] = "🔍 Buscar por nombre…";
+        t["poi_orte_suchen_titel"] = "Buscar lugares";
+        t["poi_orte_suchen_msg"] = "Nombre de un lugar o punto de interés:";
+        t["poi_suchen_btn"] = "Buscar";
+        t["poi_placeholder"] = "p. ej., museo";
+        t["st_suche"] = "Buscando…";
+        t["st_nichts_gefunden"] = "No se ha encontrado nada en la zona visible del mapa";
+        t["poi_treffer"] = "Resultados: {0}";
+        t["poi_dorthin_navigieren"] = "¿Ir allí?";
+        t["poi_navigieren_btn"] = "Ir";
+        t["st_suche_fehlgeschlagen"] = "La búsqueda ha fallado";
+        t["ansage_sprachansagen_an"] = "Indicaciones de voz activadas.";
+        t["st_route_umgekehrt"] = "🔄 La ruta va ahora en sentido contrario";
+        t["st_anfahrt_berechnet"] = "Calculando el acceso…";
+        t["st_keine_anfahrt"] = "No se ha encontrado ningún acceso";
+        t["st_anfahrt_nicht_erreichbar"] = "El acceso no está disponible ahora";
+        t["notif_navigation"] = "Navegación";
+        t["ue_such_placeholder"] = "Buscar ruta o lugar…";
+        t["ue_suche_kompakt"] = "Buscar";
+        t["ue_standort_btn"] = "📍 Ubicación";
+        t["ue_ort_placeholder"] = "Lugar/dirección como centro";
+        t["ue_umkreis"] = "Buscar alrededor";
+        t["ue_bahnhof"] = "🚉 Estación al inicio";
+        t["ue_radius"] = "Radio:";
+        t["ue_dlg_navi"] = "🧭 Iniciar navegación";
+        t["ue_dlg_gpx"] = "⬇ Ruta GPX";
+        t["ue_dlg_termine"] = "Detalles y fechas";
+        t["ue_dlg_poi_titel"] = "✨ Lugares de interés en el camino";
+
+        // Facetten-Chips
+        t["fac_alle"] = "Todas";
+        t["fac_stadt"] = "🏙 Ciudad";
+        t["fac_see"] = "🌊 Lagos y agua";
+        t["fac_wandern_kurz"] = "🥾 hasta 5 km";
+        t["fac_wandern_lang"] = "🥾 desde 15 km";
+        t["fac_wandern"] = "🥾 Senderismo";
+        t["fac_radtour"] = "🚴 En bici";
+        t["fac_rundtour"] = "🔄 Circular";
+        t["fac_bahnanreise"] = "🚉 Tren";
+        t["fac_qualitytour"] = "⭐ QualityTour";
+
+        // Uebersicht Status / Dialoge
+        t["ue_st_touren_laden"] = "Cargando rutas…";
+        t["ue_st_touren_fehler"] = "No se han podido cargar las rutas";
+        t["ue_st_ort_suchen"] = "Buscando el lugar…";
+        t["ue_st_ort_nicht_gefunden"] = "Lugar no encontrado";
+        t["ue_st_ortssuche_fehlgeschlagen"] = "La búsqueda del lugar ha fallado";
+        t["ue_st_kein_standort"] = "Sin ubicación";
+        t["ue_st_standort_nicht_verfuegbar"] = "Ubicación no disponible";
+        t["ue_st_fotos_laden"] = "Cargando fotos…";
+        t["ue_st_fotos_nicht_verfuegbar"] = "Fotos no disponibles";
+        t["ue_kein_kompass"] = "El dispositivo no tiene brújula: el mapa gira en el sentido de la marcha en cuanto empieces a caminar.";
+        t["mittelpunkt_label"] = "Centro: {0}";
+        t["mittelpunkt_kartenmitte"] = "centro del mapa";
+        t["mittelpunkt_standort"] = "mi ubicación";
+        t["ue_treffer"] = "Resultados: {0}";
+        t["foto_navigieren"] = "🧭 Ir aquí";
+        t["ktx_navigation_zu"] = "🧭 Navegar a";
+        t["ktx_neue_wanderung"] = "🥾 Nueva caminata desde aquí";
+        t["ktx_marker_setzen"] = "📌 Poner marcador";
+        t["marker_titel"] = "Poner marcador";
+        t["marker_msg"] = "Nombre del marcador:";
+        t["marker_setzen_btn"] = "Poner";
+        t["marker_placeholder"] = "p. ej., punto de encuentro";
+        t["marker_default"] = "Marcador";
+        t["marker_gesetzt"] = "📌 {0}: marcador puesto";
+        t["nw_titel"] = "Nueva caminata: ¿qué distancia?";
+        t["nw_5km"] = "5 km a pie";
+        t["nw_10km"] = "10 km a pie";
+        t["nw_15km"] = "15 km a pie";
+        t["nw_20km_rad"] = "20 km en bici";
+        t["nw_erzeuge"] = "⏳ Creando rutas de {0:0} km…";
+        t["nw_keine"] = "No se ha encontrado ninguna caminata.";
+        t["ue_gen_loeschen"] = "🗑 Borrar rutas calculadas";
+        t["ue_gen_geloescht"] = "Rutas calculadas borradas";
+        t["ue_gen_kat"] = "Ruta circular calculada";
+        t["dlg_dauer_min"] = "{0} min";
+        t["poi_dist"] = "a {0} m del camino";
+        t["poi_dist_kat"] = "{0} · a {1} m del camino";
+        t["sp_untertitel"] = "Descubre Berlín y Brandeburgo: rutas y navegación";
+        t["sp_navigation"] = "🧭 Navegación";
+        t["sp_uebersicht"] = "🗺 Mapa general";
+        t["sp_touren"] = "Rutas";
+        t["sp_tour_suche"] = "Buscar ruta…";
+        t["sp_leer_laden"] = "Cargando rutas…";
+        t["sp_leer_fehler"] = "No se han podido cargar las rutas.";
+    }
+}

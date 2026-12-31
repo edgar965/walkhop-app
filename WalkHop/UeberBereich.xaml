@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Einstellungen → Konto → „Über“: Fassung, Datenschutz und Impressum (Apple 5.1.1(i)), Lizenzen. -->
+<Border xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+        xmlns:loc="clr-namespace:WalkHop"
+        x:Class="WalkHop.UeberBereich"
+        StrokeThickness="0" BackgroundColor="White" StrokeShape="RoundRectangle 14" Padding="16">
+    <Border.Resources>
+        <Style x:Key="Link" TargetType="Label">
+            <Setter Property="FontSize" Value="16" />
+            <Setter Property="TextColor" Value="#0f766e" />
+            <Setter Property="Padding" Value="0,12" />
+        </Style>
+        <Style x:Key="Linie" TargetType="BoxView">
+            <Setter Property="HeightRequest" Value="1" />
+            <Setter Property="Color" Value="#eef2f6" />
+        </Style>
+    </Border.Resources>
+    <VerticalStackLayout>
+        <Label Text="{loc:Translate ueber_titel}" FontSize="16" FontAttributes="Bold" TextColor="#0f172a" />
+        <Label x:Name="VersionLabel" FontSize="14" TextColor="#475569" Margin="0,6,0,6" />
+        <BoxView Style="{StaticResource Linie}" />
+        <Label AutomationId="ueber_datenschutz" Text="{loc:Translate ueber_datenschutz}" Style="{StaticResource Link}">
+            <Label.GestureRecognizers><TapGestureRecognizer Tapped="OnSeite" CommandParameter="/datenschutz/" /></Label.GestureRecognizers>
+        </Label>
+        <BoxView Style="{StaticResource Linie}" />
+        <Label AutomationId="ueber_impressum" Text="{loc:Translate ueber_impressum}" Style="{StaticResource Link}">
+            <Label.GestureRecognizers><TapGestureRecognizer Tapped="OnSeite" CommandParameter="/impressum/" /></Label.GestureRecognizers>
+        </Label>
+        <BoxView Style="{StaticResource Linie}" />
+        <Label AutomationId="ueber_lizenzen" Text="{loc:Translate ueber_lizenzen}" Style="{StaticResource Link}">
+            <Label.GestureRecognizers><TapGestureRecognizer Tapped="OnLizenzen" /></Label.GestureRecognizers>
+        </Label>
+    </VerticalStackLayout>
+</Border>

@@ -40,23 +40,23 @@ public partial class EinstellungenPage
             }
             RegionStatusLabel.Text = meldung ?? L.T("region_info");
             var (lat, lon) = await BezugspunktAsync();
-            var quelle = MapQuellen.Quelle(Einst.Karte);
+            var quelle = MapQuellen.Offline;
             var regionen = _regionen;
             // Nur eingetragene Regionen haben etwas geladen; einzelne Kacheln stammen sonst vom Ansehen der Karte.
             var staende = await Task.Run(() => regionen.Where(r => GeladeneStufe(r) != null)
                 .ToDictionary(r => r.Id, r => RegionStand.Pruefen(r, GeladeneStufe(r)!.Value, quelle)));
             var zeilen = new List<IView>();
-            foreach (var r in _regionen.OrderBy(r => Enthaelt(r, lat, lon) ? 0 : 1).ThenBy(r => Abstand(r, lat, lon)))
+            foreach (var r in Regionenfolge.Sortiert(_regionen, lat, lon))
             {
                 bool etwasDa = staende.TryGetValue(r.Id, out var stand);
                 int stufe = GeladeneStufe(r) ?? 0;
                 var (zustand, zeichen, unter) = StandText(r, stand, stufe);
                 bool feiner = zustand == KartenStand.Geladen && r.Stufen.Max() > stufe;
                 if (feiner) unter += "\n" + L.T("region_feiner", r.Stufen.Max());
-                if (Enthaelt(r, lat, lon)) unter = L.T("region_hier") + " · " + unter;
+                if (Regionenfolge.Enthaelt(r, lat, lon)) unter = L.T("region_hier") + " · " + unter;
                 // Auch in einer anderen Kartenart Geladenes lässt sich hier löschen.
                 if (etwasDa && zustand == KartenStand.NichtGeladen)
-                    unter += "\n" + L.T("region_andere_art", L.T("km_" + Einst.Karte.ToString().ToLowerInvariant()));
+                    unter += "\n" + L.T("region_andere_art", L.T("km_wandern"));
                 zeilen.Add(Kartenzeile(zeichen + " " + r.Name, unter, zustand,
                     zustand == KartenStand.Geladen && !feiner ? null : () => _ = RegionLadenAsync(r),
                     etwasDa ? () => _ = KarteLoeschenAsync(OfflinePaket.RegionPraefix + r.Id, r.Name, r) : null));
@@ -115,35 +115,18 @@ public partial class EinstellungenPage
         return (Einst.StandardLat, Einst.StandardLng);
     }
 
-    private static bool Enthaelt(KartenRegion r, double lat, double lon) =>
-        lat >= r.MinLat && lat <= r.MaxLat && lon >= r.MinLon && lon <= r.MaxLon;
-
-    private static double Abstand(KartenRegion r, double lat, double lon)
-    {
-        double dx = (r.MitteLon - lon) * Math.Cos(lat * Math.PI / 180), dy = r.MitteLat - lat;
-        return dx * dx + dy * dy;
-    }
-
     // Region speichern: Kacheln (z10 bis zur gewählten Stufe) und verkleinerte Fotos, nach Bestätigung.
     private async Task RegionLadenAsync(KartenRegion region)
     {
         if (_laedtOffline) return;
-        int budget = Auth.AlleFunktionen ? int.MaxValue : (Auth.Premium ? 3 : 0) + Auth.OfflineGekauft;
-        if (Einst.OfflineAnzahl >= budget)
-        {
-            bool hin = await DisplayAlertAsync(L.T("offline_titel"), L.T("offline_premium_text"),
-                L.T("offline_zum_konto"), L.T("abbrechen"));
-            if (hin) await Shell.Current.GoToAsync("//konto");
-            return;
-        }
         _laedtOffline = true;   // schon vor der Rückfrage: Doppeltippen startet keinen zweiten Lauf
         string? meldung = null;
         try
         {
-            var quelle = MapQuellen.Quelle(Einst.Karte);
+            var quelle = MapQuellen.Offline;
             int? da = GeladeneStufe(region);
             var vorher = await Task.Run(() => RegionStand.Pruefen(region, da ?? region.Stufen[0], quelle));
-            Meldung.Notiz("REGION", $"{region.Id} angetippt, {Einst.Karte}: {vorher.Geladen}/{vorher.Gesamt} Kacheln, Netz fehlt={vorher.NetzFehlt}");
+            Meldung.Notiz("REGION", $"{region.Id} angetippt: {vorher.Geladen}/{vorher.Gesamt} Kacheln, Netz fehlt={vorher.NetzFehlt}");
             bool geladen = da != null && vorher.Vollstaendig;
             if (geladen && da >= region.Stufen.Max())
             {
@@ -161,14 +144,13 @@ public partial class EinstellungenPage
             var schaetz = OfflineManager.SchaetzeRegion(region, stufe, fotos);
             Meldung.Notiz("REGION", $"{region.Id} Download gestartet, Stufe {stufe}");
             var prog = new Progress<(int done, int total, string phase)>(p =>
-                MainThread.BeginInvokeOnMainThread(() =>
+                Hauptfaden.Tun(() =>
                 {
                     if (_laedtOffline)   // verspätete Meldungen nach dem Ende nicht mehr anzeigen
                         RegionStatusLabel.Text = p.phase == "netz" ? L.T("region_fortschritt_netz")
                             : L.T(p.phase == "fotos" ? "region_fortschritt_fotos" : "region_fortschritt_kacheln", p.done, p.total);
                 }));
-            // Sperrt sich das iPhone, hält iOS die App an und der Download bricht ab.
-            BildschirmHalten(true);
+            Bildschirm.Wach(true);
             var erg = await Task.Run(() => OfflineManager.LadeRegionAsync(region, stufe, quelle, fotos, prog));
             Meldung.Notiz("REGION", $"{region.Id} Download beendet: ok={erg.Ok}, {erg.Kacheln}/{schaetz.Kacheln} Kacheln, Netzfehler={erg.RoutingFehler} {erg.Fehler}");
             if (!erg.Ok || erg.Kacheln == 0)
@@ -181,14 +163,19 @@ public partial class EinstellungenPage
                 await DisplayAlertAsync(region.Name, L.T("region_ohne_netz"), L.T("ok"));
                 return;
             }
+            if (erg.Grenze)
+            {
+                await DisplayAlertAsync(region.Name, L.T("offline_tagesgrenze", Kachelgrenze.JeTag), L.T("ok"));
+                return;
+            }
             if (erg.Kacheln < schaetz.Kacheln * RegionStand.VollstaendigAb)
             {
                 await DisplayAlertAsync(region.Name, L.T("region_unvollstaendig", erg.Kacheln, schaetz.Kacheln), L.T("ok"));
                 return;
             }
-            Einst.OfflineAnzahl++;
             var fertig = L.T("region_fertig", region.Name, erg.Kacheln, erg.Fotos, (erg.Bytes / 1024.0 / 1024.0).ToString("0"));
             if (OfflineManager.Netz(region) != null) fertig += "\n\n" + L.T("region_fertig_navi");
+            fertig += OfflineManager.KartenartHinweis;
             meldung = "✅ " + fertig;
             await DisplayAlertAsync(L.T("offline_titel"), fertig, L.T("ok"));
         }
@@ -199,15 +186,10 @@ public partial class EinstellungenPage
         }
         finally
         {
-            BildschirmHalten(false);
+            Bildschirm.Wach(false);
             _laedtOffline = false;
             CacheGroesseAnzeigen();   // aktualisiert Größe + Pakete-Liste
             await RegionenAnzeigenAsync(meldung);
         }
-    }
-
-    private static void BildschirmHalten(bool an)
-    {
-        try { DeviceDisplay.Current.KeepScreenOn = an; } catch (Exception ex) { Debug.WriteLine(ex); }
     }
 }

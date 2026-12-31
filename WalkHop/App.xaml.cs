@@ -21,10 +21,11 @@ public partial class App : Application
 		{
 			Kopffarbe.Anwenden();   // noch einmal: Uhrzeit und Akku lassen sich erst mit Fenster umfärben
 			DauerGps.Starten();   // GPS empfangen + persistent speichern, solange die App an ist (app-weit, iOS auch im Hintergrund)
+			_ = Task.Run(SatellitQuelle.Aufraeumen);   // alte Esri-Bilder und abgelaufene Mapbox-Bilder
 			ProtokollVersand.NetzBeobachten();   // wartende Absturzberichte senden, sobald das Netz wiederkommt
 			await Auth.InitAsync();
 			Nutzung.Starten();    // Nutzungs-Heartbeat (Zeit-Budget + Tracking), nur im Vordergrund
-			await AufnahmeService.UploadeAusstehendAsync();
+			RoutenAbgleich.Anstossen();
 			// Cold-Start: ein evtl. beim Start eingegangener Deep-Link (walkhop://g/<code>) wird
 			// jetzt angewandt – die Shell ist nun bereit (Frage + Beitritt + Navigation zur Karte).
 			await DeepLink.AusstehendAnwendenAsync();
@@ -33,16 +34,25 @@ public partial class App : Application
 			await GruppenZustimmung.NachfragenAsync();   // Gruppe aus einer älteren Fassung: einmal nach dem Weg fragen
 		};
 		// Beim Wiederkehren aus dem Hintergrund: Deep-Link nachholen + Heartbeat wieder starten.
-		window.Activated += (_, _) => { HaengerWache.AppImVordergrund(); KartenWaechter.AppImVordergrund(); ProtokollVersand.Anstossen(); GruppenSpur.Anstossen(); _ = DeepLink.AusstehendAnwendenAsync(); Nutzung.Starten(); };
-		// Beim App-Ende/Hintergrund: Heartbeat stoppen (Restzeit melden), Auto-Aufnahme sichern, Tracks hochladen.
-		window.Stopped += async (_, _) =>
+		window.Activated += (_, _) => Sicherheitsnetz.Geschuetzt(() =>
+		{
+			Sicherheitsnetz.Scharfstellen();   // das Fenster steht
+			HaengerWache.AppImVordergrund();
+			KartenWaechter.AppImVordergrund();
+			ProtokollVersand.Anstossen();
+			GruppenSpur.Anstossen();
+			RoutenAbgleich.Anstossen();
+			_ = DeepLink.AusstehendAnwendenAsync();
+			Nutzung.Starten();
+		});
+		// Beim App-Ende/Hintergrund: Heartbeat stoppen (Restzeit melden), Routen ins Konto legen (wenn eingeschaltet).
+		window.Stopped += (_, _) => Sicherheitsnetz.Geschuetzt(() =>
 		{
 			KartenWaechter.AppImHintergrund();
 			HaengerWache.AppImHintergrund();
 			Nutzung.Stoppen();
-			try { WalkHop.MainPage.AktiveAufnahmeSichern(); await AufnahmeService.UploadeAusstehendAsync(); }
-			catch (Exception ex) { System.Diagnostics.Debug.WriteLine(ex); Meldung.Fehler("Aufnahme sichern", ex); }
-		};
+			RoutenAbgleich.Anstossen();
+		});
 		return window;
 	}
 
@@ -57,7 +67,7 @@ public partial class App : Application
 			string frage = art == "zeit" ? L.T("demo_limit_zeit") : L.T("demo_limit_funktion");
 			bool jetzt = await seite.DisplayAlertAsync(L.T("demo_limit_titel"), frage,
 				L.T("demo_limit_registrieren"), L.T("demo_limit_spaeter"));
-			if (jetzt && Shell.Current != null) await Shell.Current.GoToAsync("//konto");
+			if (jetzt) await EinstellungenPage.KontoOeffnenAsync();
 		}
 		catch (Exception ex) { System.Diagnostics.Debug.WriteLine(ex); }
 	}

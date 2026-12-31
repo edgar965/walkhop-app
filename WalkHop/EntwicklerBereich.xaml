@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Einstellungen → Allgemein, ganz unten: zugeklappt, weil Wanderer damit nichts anfangen können. -->
+<VerticalStackLayout xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+                     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+                     xmlns:loc="clr-namespace:WalkHop"
+                     x:Class="WalkHop.EntwicklerBereich"
+                     Spacing="12">
+    <Border AutomationId="entwickler_auf" StrokeThickness="0" BackgroundColor="White" StrokeShape="RoundRectangle 14" Padding="16,14">
+        <Border.GestureRecognizers>
+            <TapGestureRecognizer Tapped="OnAufZu" />
+        </Border.GestureRecognizers>
+        <Grid ColumnDefinitions="*,Auto">
+            <Label Text="{loc:Translate entwickler_titel}" FontSize="16" TextColor="#0f172a" VerticalOptions="Center" />
+            <Label x:Name="Pfeil" Grid.Column="1" Text="▾" FontSize="16" TextColor="#475569" VerticalOptions="Center" />
+        </Grid>
+    </Border>
+
+    <Border x:Name="Inhalt" IsVisible="False" StrokeThickness="0" BackgroundColor="White" StrokeShape="RoundRectangle 14" Padding="16">
+        <VerticalStackLayout Spacing="10">
+            <Label x:Name="ServerLabel" FontSize="14" TextColor="#475569" />
+            <!-- Dauerhaft „ignorierte“ Fehler wieder anzeigen lassen -->
+            <Button Text="{loc:Translate einst_fehler_reset_btn}" Clicked="OnFehlerReset"
+                    BackgroundColor="#64748b" TextColor="White" CornerRadius="10" />
+            <!-- Diagnose-Protokoll: an den Server senden bzw. auf dem Gerät löschen -->
+            <Label Text="{loc:Translate einst_sec_protokoll}" FontSize="12" FontAttributes="Bold" TextColor="#475569" Margin="0,8,0,0" />
+            <Label Text="{loc:Translate einst_protokoll_info}" FontSize="14" TextColor="#475569" />
+            <Label x:Name="Groesse" FontSize="14" TextColor="#475569" />
+            <Button x:Name="SendenBtn" Text="{loc:Translate einst_logs_senden}" Clicked="OnSenden"
+                    BackgroundColor="#0d9488" TextColor="White" CornerRadius="10" />
+            <Button Text="{loc:Translate einst_logs_loeschen}" Clicked="OnLoeschen"
+                    BackgroundColor="#e2231a" TextColor="White" CornerRadius="10" />
+        </VerticalStackLayout>
+    </Border>
+</VerticalStackLayout>

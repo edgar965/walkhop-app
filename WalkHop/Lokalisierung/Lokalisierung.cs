@@ -8,8 +8,8 @@ namespace WalkHop;
 /// Indexer „Item[]" → alle Bindings aktualisieren sich sofort. Code-Behind nutzt <see cref="L"/>.
 ///
 /// Quelle der Wahrheit für die Sprache ist <see cref="Einst.Sprache"/> (steuert zugleich den
-/// Routing-/Ansage-Locale de→de-DE, en→en-US). Default = Englisch; als Admin (e@edgarm.de bzw.
-/// Auth.IstAdmin) = Deutsch – solange der Nutzer NICHT selbst gewählt hat.</summary>
+/// Routing-/Ansage-Locale, siehe <see cref="AppSprache.Locale"/>). Ohne eigene Wahl gilt
+/// <see cref="Einst.StandardSprache"/>.</summary>
 public class Lokalisierung : INotifyPropertyChanged
 {
     public static Lokalisierung Instanz { get; } = new();
@@ -25,7 +25,7 @@ public class Lokalisierung : INotifyPropertyChanged
         Auth.StatusGeaendert += AufAuthGeaendert;
     }
 
-    /// <summary>Aktuelle App-Sprache ("de"/"en").</summary>
+    /// <summary>Kürzel der aktuellen App-Sprache, z. B. "de" (<see cref="Sprachen"/>).</summary>
     public string Sprache => _sprache;
 
     public event PropertyChangedEventHandler? PropertyChanged;
@@ -41,7 +41,7 @@ public class Lokalisierung : INotifyPropertyChanged
     /// steuert den Routing-Locale mit und aktualisiert alle Bindings.</summary>
     public void Wechsle(string sprache)
     {
-        if (sprache != "de" && sprache != "en") sprache = "en";
+        sprache = Sprachen.Finde(sprache).Kuerzel;
         Einst.Sprache = sprache;   // markiert SpracheGesetzt = true + setzt Einst.Locale
         Setze(sprache);
     }
@@ -49,7 +49,7 @@ public class Lokalisierung : INotifyPropertyChanged
     private void AufAuthGeaendert()
     {
         if (Einst.SpracheGesetzt) return;          // Nutzer hat selbst gewählt → Admin-Regel nicht überschreiben
-        Setze(Einst.StandardSprache);              // Admin → de, sonst → en
+        Setze(Einst.StandardSprache);
     }
 
     /// <summary>Bindet die Zahlen-/Dezimal-/Datumsformatierung zentral an die APP-Sprache statt an die
@@ -59,7 +59,7 @@ public class Lokalisierung : INotifyPropertyChanged
     /// gestartete Threads (Routing/IO) ab.</summary>
     private static void WendeFormatCultureAn(string sprache)
     {
-        var culture = sprache == "de" ? new CultureInfo("de-DE") : new CultureInfo("en-US");
+        var culture = new CultureInfo(Sprachen.Finde(sprache).Locale);
         CultureInfo.DefaultThreadCurrentCulture = culture;
         CultureInfo.DefaultThreadCurrentUICulture = culture;
         CultureInfo.CurrentCulture = culture;
@@ -90,7 +90,7 @@ public static class L
         catch (System.FormatException) { return muster; }
     }
 
-    /// <summary>Aktuelle Sprache ("de"/"en").</summary>
+    /// <summary>Kürzel der aktuellen Sprache, z. B. "de".</summary>
     public static string Sprache => Lokalisierung.Instanz.Sprache;
 
     /// <summary>Sprachwechsel-Event (für Seiten, die imperativ gesetzte Texte neu rendern).</summary>

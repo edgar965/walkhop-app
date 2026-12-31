@@ -6,6 +6,7 @@ namespace WalkHop.Tests;
 
 /// <summary>Hänger-Wache und Bedienzeilen (Edgar, 30.12.2026: „Wie können wir den Code ändern, so dass du die Hänge
 /// auch erkennst?").</summary>
+[Collection("Meldung")]
 public sealed class HaengerTests
 {
     // Ein Takt je Sekunde; antworten sagt, ob der Hauptfaden bis zum Takt geantwortet hat.

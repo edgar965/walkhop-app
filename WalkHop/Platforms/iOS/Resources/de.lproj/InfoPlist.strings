@@ -1,0 +1,3 @@
+NSLocationWhenInUseUsageDescription = "WalkHop zeigt deinen Standort auf der Karte und führt dich zum Ziel. Trittst du einer Gruppe bei, sehen ihre Mitglieder deinen Standort und deinen letzten Weg, auch bei gesperrtem Bildschirm.";
+NSLocationAlwaysAndWhenInUseUsageDescription = "WalkHop zeigt deinen Standort auf der Karte und führt dich zum Ziel. Trittst du einer Gruppe bei, sehen ihre Mitglieder deinen Standort und deinen letzten Weg, auch bei gesperrtem Bildschirm.";
+NSMotionUsageDescription = "Der Kompass (Fahrtrichtung) nutzt die Bewegungssensoren, um die Karte auszurichten.";

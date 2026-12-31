@@ -31,6 +31,14 @@ public abstract class EinstFunktionBasis : AppBasis
     protected static By Checkables =>
         MobileBy.AndroidUIAutomator("new UiSelector().checkable(true)");
 
+    // Sprachzeile öffnen (zeigt die jetzige Sprache) und im Auswahlfenster eine andere antippen.
+    protected void SpracheWaehlen(string jetzt, string neu)
+    {
+        TippInSicht(jetzt);
+        Tap(Text(neu));
+        Warte(900);
+    }
+
     /// <summary>Erst in Sicht scrollen, dann antippen (robust gegen Scroll-Position).</summary>
     protected void TippInSicht(string t)
     {
@@ -116,26 +124,27 @@ public class EinstFunktionAllgemeinTests : EinstFunktionBasis
     {
         try
         {
-            for (int i = 0; i < 4 && !DaText("Deutsch"); i++)
-            {
-                if (DaText("English")) { Tap(Text("English")); Warte(900); }
-                else break;
-            }
+            if (!DaText("Deutsch") && DaText("English")) SpracheWaehlen("English", "Deutsch");
         }
         catch { /* best effort */ }
     }
 
     [Test, Order(1)]
-    public void Bildschirm_entsperren_Schalter_toggelt() => SchalterToggelt("Bildschirm entsperren");
+    public void Bildschirm_anlassen_Schalter_toggelt() => SchalterToggelt("Bildschirm anlassen");
 
     [Test, Order(2)]
-    public void Track_automatisch_Schalter_toggelt() => SchalterToggelt("Track automatisch");
+    public void Routen_speichern_Schalter_toggelt()
+    {
+        EinstTab("Routen");
+        try { SchalterToggelt("Meine Routen speichern"); }
+        finally { EinstTab("Allgemein"); }
+    }
 
     [Test, Order(3)]
     public void Fotos_beim_Start_Schalter_toggelt() => SchalterToggelt("Fotos beim Start");
 
     [Test, Order(4)]
-    public void Fotos_nur_WLAN_Schalter_toggelt() => SchalterToggelt("Fotos nur über WLAN");
+    public void Nur_WLAN_Schalter_toggelt() => SchalterToggelt("Nur über WLAN hochladen");
 
     // Locker gehalten: ein paralleler Umbau ändert evtl. Verhalten/Aufbau dieses Schalters.
     // Daher nur Anwesenheit + Tippbarkeit ohne Absturz – kein bestimmtes Verhalten festnageln.
@@ -159,21 +168,21 @@ public class EinstFunktionAllgemeinTests : EinstFunktionBasis
     public void Bildschirm_Zustand_ueberlebt_Seitenwechsel()
     {
         EinstTab("Allgemein");
-        bool start = IstAn(SchalterZu("Bildschirm entsperren"));
-        SchalterZu("Bildschirm entsperren").Click();
+        bool start = IstAn(SchalterZu("Bildschirm anlassen"));
+        SchalterZu("Bildschirm anlassen").Click();
         Warte(500);
         bool neu = !start;
-        Assert.That(IstAn(SchalterZu("Bildschirm entsperren")), Is.EqualTo(neu), "Schalter sollte umgeschaltet sein");
+        Assert.That(IstAn(SchalterZu("Bildschirm anlassen")), Is.EqualTo(neu), "Schalter sollte umgeschaltet sein");
 
         // Seite verlassen und neu öffnen (Konstruktor liest die Werte frisch aus Einst.*)
         GehZu("Navigation");
         GehZu("Einstellungen");
         EinstTab("Allgemein");
-        Assert.That(IstAn(SchalterZu("Bildschirm entsperren")), Is.EqualTo(neu),
+        Assert.That(IstAn(SchalterZu("Bildschirm anlassen")), Is.EqualTo(neu),
             "Umgeschalteter Zustand sollte nach Seitenwechsel erhalten bleiben (Persistenz)");
 
         // Ausgangszustand wiederherstellen
-        SchalterZu("Bildschirm entsperren").Click();
+        SchalterZu("Bildschirm anlassen").Click();
         Warte(400);
     }
 
@@ -185,13 +194,13 @@ public class EinstFunktionAllgemeinTests : EinstFunktionBasis
         Assert.That(DaText("Deutsch"), Is.True, "App-Sprache sollte zu Beginn Deutsch sein");
         Assert.That(DaText("Allgemein"), Is.True, "Oberfläche sollte deutsch sein (Tab 'Allgemein')");
 
-        // Wert-Label antippen → Zeilen-Geste OnSpracheWechseln → Oberfläche auf Englisch
-        TippInSicht("Deutsch");
+        // Wert-Label antippen → Zeilen-Geste OnSpracheWechseln → Auswahl → Oberfläche auf Englisch
+        SpracheWaehlen("Deutsch", "English");
         Assert.That(DaText("English"), Is.True, "Wert sollte nach Umschalten 'English' zeigen");
         Assert.That(DaText("General"), Is.True, "Oberfläche sollte mitwechseln (englischer Tab 'General')");
 
         // zurück auf Deutsch
-        TippInSicht("English");
+        SpracheWaehlen("English", "Deutsch");
         Assert.That(DaText("Deutsch"), Is.True, "App-Sprache sollte wieder Deutsch sein");
         Assert.That(DaText("Allgemein"), Is.True, "Oberfläche sollte wieder deutsch sein (Tab 'Allgemein')");
     }
@@ -261,12 +270,12 @@ public class EinstFunktionNavigationTests : EinstFunktionBasis
         EinstTab("Navigation");
         // Vorbedingung normalisieren: die Navi-Sprache ist eine EIGENE, persistierte Einstellung –
         // ein früherer Lauf kann sie (bei noReset) auf English hinterlassen haben. Erst sicher auf Deutsch.
-        if (!DaText("Deutsch") && DaText("English")) TippInSicht("English");
+        if (!DaText("Deutsch") && DaText("English")) SpracheWaehlen("English", "Deutsch");
         Assert.That(DaText("Deutsch"), Is.True, "Navi-Sprache sollte (nach Normalisierung) Deutsch sein");
-        TippInSicht("Deutsch");
+        SpracheWaehlen("Deutsch", "English");
         Assert.That(DaText("English"), Is.True, "Navi-Sprache sollte auf 'English' wechseln");
         Assert.That(DaText("FORTBEWEGUNG"), Is.True, "Oberfläche darf sich NICHT geändert haben (Abschnitt deutsch)");
-        TippInSicht("English");
+        SpracheWaehlen("English", "Deutsch");
         Assert.That(DaText("Deutsch"), Is.True, "Navi-Sprache sollte wieder Deutsch sein");
     }
 }
@@ -285,23 +294,23 @@ public class EinstFunktionKarteTests : EinstFunktionBasis
     public void Kartenmodus_laesst_sich_umschalten()
     {
         EinstTab("Karte");
-        SegmenteDurchschalten("KARTENMODUS", "Wandern", "Standard", "Satellit", "Dunkel");
+        SegmenteDurchschalten("KARTENMODUS", "Wandern", "Standard", "Satellit");
         // Persistenz/Bedienbarkeit: Tab wechseln und zurück – Optionen bleiben da & tippbar.
         EinstTab("Navigation"); EinstTab("Karte");
-        foreach (var o in new[] { "Wandern", "Standard", "Satellit", "Dunkel" })
+        foreach (var o in new[] { "Wandern", "Standard", "Satellit" })
             Assert.That(DaText(o), Is.True, $"Kartenmodus-Option '{o}' nach Tab-Wechsel verschwunden");
         TippInSicht("Wandern");   // Standard wieder wählen
     }
 
     [Test]
-    public void Wanderwege_Overlay_Schalter_toggelt() => SchalterToggelt("Wander-/Radwege-Overlay");
+    public void Wanderwege_Overlay_Schalter_toggelt() => SchalterToggelt("Markierte Wege zeigen");
 
     [Test]
     public void Manuelle_Drehung_Schalter_toggelt() => SchalterToggelt("Manuelle Kartendrehung");
 
-    // Standard-Punkt: „Aktuellen Standort übernehmen" ist GPS-abhängig (ohne GPS Hinweis-Dialog,
+    // Ersatz-Standort: „Aktuellen Standort übernehmen" ist GPS-abhängig (ohne GPS Hinweis-Dialog,
     // mit GPS wird „eigener Punkt" gesetzt – beides ok). „Zurücksetzen" ist deterministisch und
-    // setzt den Punkt sichtbar auf „Berlin Mitte" (Brandenburger Tor).
+    // setzt den Punkt sichtbar auf „Brandenburger Tor“.
     [Test]
     public void Standardpunkt_Knoepfe_funktionieren()
     {
@@ -318,7 +327,7 @@ public class EinstFunktionKarteTests : EinstFunktionBasis
         }
 
         TippInSicht("Zurücksetzen");
-        Assert.That(DaText("Berlin Mitte"), Is.True,
-            "Nach 'Zurücksetzen' sollte der Standard-Punkt 'Berlin Mitte' anzeigen");
+        Assert.That(DaText("Brandenburger Tor"), Is.True,
+            "Nach 'Zurücksetzen' sollte der Ersatz-Standort 'Brandenburger Tor' anzeigen");
     }
 }

@@ -10,12 +10,12 @@ namespace WalkHop.UITests;
 [SetUpFixture]
 public class Sitzung
 {
-    public const string Paket = "com.companyname.spinnaviapp";
+    public const string Paket = "com.walkhop.app";
     public static AndroidDriver Driver = null!;
 
     private static string ApkPfad =>
         Environment.GetEnvironmentVariable("SPIN_APK")
-        ?? @"A:\WalkHop\App\WalkHop\bin\Debug\net10.0-android\com.companyname.spinnaviapp-Signed.apk";
+        ?? @"A:\WalkHop\App\WalkHop\bin\Debug\net10.0-android\com.walkhop.app-Signed.apk";
 
     [OneTimeSetUp]
     public void Start()

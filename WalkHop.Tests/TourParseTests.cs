@@ -77,6 +77,17 @@ public class TourParseTests
         Assert.Equal("mittel", t.Grad);
     }
 
+    [Theory]
+    [InlineData("edgars", "qualitytour", true)]
+    [InlineData("qualitytour", "qualitytour", true)]
+    [InlineData("wandern", "qualitytour", false)]
+    [InlineData("edgars", "wandern", false)]
+    public void Edgars_Touren_gehoeren_zum_Filter_QualityTour(string facette, string filter, bool erwartet)
+    {
+        var t = TourService.ParseTouren($$"""[{"facetten": ["{{facette}}"], "route": [[52.5,13.4],[52.5,13.41]]}]""")[0];
+        Assert.Equal(erwartet, t.HatFacette(filter));
+    }
+
     [Fact]
     public void ParseTouren_Farbe_faellt_auf_Default_zurueck()
     {

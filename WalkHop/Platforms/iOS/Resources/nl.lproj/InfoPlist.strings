@@ -1,0 +1,3 @@
+NSLocationWhenInUseUsageDescription = "WalkHop toont je locatie op de kaart en brengt je naar je bestemming. Als je aan een groep deelneemt, zien de leden je locatie en je laatst gelopen route, ook als het scherm vergrendeld is.";
+NSLocationAlwaysAndWhenInUseUsageDescription = "WalkHop toont je locatie op de kaart en brengt je naar je bestemming. Als je aan een groep deelneemt, zien de leden je locatie en je laatst gelopen route, ook als het scherm vergrendeld is.";
+NSMotionUsageDescription = "Het kompas (looprichting) gebruikt de bewegingssensoren om de kaart uit te lijnen.";

@@ -15,10 +15,14 @@ public sealed class WegSammler
 
     private readonly record struct Messung(long Zeit, double Lat, double Lon);
 
+    private readonly double _minAbstandM;
     private Messung? _davor, _basis;            // Anfang des vorigen und des laufenden Fensters
     private SpurPunkt? _letzter;
     private bool _verdacht, _tempoBekannt, _nachFahrt;
     private long _fahrtBis;
+
+    /// <param name="minAbstandM">Abstand der Wegpunkte; die Vorgabe gilt für die Gruppenspur.</param>
+    public WegSammler(double minAbstandM = MinAbstandM) => _minAbstandM = minAbstandM;
 
     /// <summary>True während einer Fahrt und bis <see cref="FahrtNachlaufS"/> danach.</summary>
     public bool Faehrt(long zeit) => zeit < _fahrtBis;
@@ -34,7 +38,7 @@ public sealed class WegSammler
         // Ohne bekanntes Tempo könnte der erste Punkt schon mitten in einer Fahrt liegen.
         if (!_tempoBekannt || _verdacht || Faehrt(zeit)) return null;
         if (_letzter is { } l && (zeit <= l.Zeit
-            || NavGeo.Haversine(l.Lat, l.Lon, lat, lon) < Math.Max(MinAbstandM, genauigkeit))) return null;
+            || NavGeo.Haversine(l.Lat, l.Lon, lat, lon) < Math.Max(_minAbstandM, genauigkeit))) return null;
         var punkt = new SpurPunkt(zeit, lat, lon, _nachFahrt);
         _nachFahrt = false;
         _letzter = punkt;

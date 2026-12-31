@@ -15,8 +15,11 @@ Live-Gruppen-Standort. Backend ist der Django-Server unter `AppConfig.ApiBase`
 > Der WebView lebt nur noch als **Debug-only Selbsttest** (`TestPage`, im Release ausgebaut).
 
 Same-Codebase-Multibrand: `AppConfig.Marke` + `ApplicationTitle` setzen den Markennamen
-(Default „WalkHop"). Die **Bundle-/App-ID `com.companyname.spinnaviapp` NICHT ändern**
-(hängt an Signing, Provisioning, Appium-`resource-id`-Prefix).
+(Default „WalkHop"). Die **App-ID NICHT ändern**: Android und Windows
+`com.walkhop.app` (csproj, Appium-`resource-id`-Prefix), iOS `walkhop` (GitHub-Variable `IOS_BUNDLE_ID`).
+Bis 31.12.2026 stand in der csproj der Platzhalter `com.companyname.spinnaviapp`; vor der ersten Android-Veröffentlichung
+ersetzt, weil die Kennung danach fest ist. iOS hatte ihn nie: `ios.yml` übergibt `-p:ApplicationId=walkhop`
+(Protokoll von Lauf 46 und App Store Connect, App 6785076594).
 
 ## Repo-Layout
 
@@ -58,7 +61,7 @@ dotnet test WalkHop.Tests/WalkHop.Tests.csproj --filter "FullyQualifiedName~Geoc
 - **`WalkHop.UITests` läuft NICHT im normalen `dotnet test`** – braucht Emulator + laufenden
   Appium-Server + vorab erteilte Standort-Permission. Genau **ein App-Neustart je Fixture**
   (im `[OneTimeSetUp]`), danach nur prüfen. `AutomationId` → Android-`resource-id`
-  (`com.companyname.spinnaviapp:id/<id>`), angesprochen über `ResId(...)`.
+  (`com.walkhop.app:id/<id>`), angesprochen über `ResId(...)`.
 
 ## Architektur (Big Picture)
 
@@ -71,11 +74,11 @@ Datei ~200–300 Zeilen). Wer eine Seite versteht, muss alle ihre Teildateien ke
   `.Vorschlaege.cs`, `.Gruppe.cs`.
 - **`UebersichtPage`** = die **Start-/Übersichtskarte** (Touren entdecken, Umkreis/Filter/Suche):
   `.xaml.cs`, `.Karte.cs`, `.Touren.cs`, `.Dialog.cs`, `.Foto.cs`, `.Gruppe.cs`.
-- **`EinstellungenPage`** = Tab-Seite (Allgemein/Navigation/Karte/Gruppe/Anmeldung):
+- **`EinstellungenPage`** = Tab-Seite (Allgemein/Navigation/Karte/Gruppe/Konto/Benutzeroberfläche):
   `.xaml.cs` + `.Gruppe.cs`. Tabs sind gemalte `Border`+`Label`-Segmente (kein natives TabView),
   Umschaltung über `TabWechseln(...)`.
 
-Shell-Routing über `AppShell` (`Shell.Current.GoToAsync("//navigation")`, `"//konto"` …).
+Shell-Routing über `AppShell` (`Shell.Current.GoToAsync("//navigation")`, `"//einstellungen"` …; zum Reiter Konto mit `EinstellungenPage.KontoOeffnenAsync()`).
 Seitenübergänge (nicht App-Backgrounding) lösen `OnAppearing`/`OnDisappearing` aus – dort
 werden Sensoren/Polling gestartet/gestoppt.
 

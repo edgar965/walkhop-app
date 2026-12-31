@@ -4,7 +4,9 @@ using System.Text.Json;
 namespace WalkHop;
 
 // Id = Foto-Primärschlüssel (für die Offline-Variante /ausfluege/foto/<id>/medium); optional/additiv.
-public record TourPoi(string Name, string Kategorie, string Bild, double Lat, double Lon, int DistM, int Id = 0);
+// Nachweis und Quelle wie bei FotoPunkt; hier heißt das Feld auf dem Server „attrib“, dort „attribution“.
+public record TourPoi(string Name, string Kategorie, string Bild, double Lat, double Lon, int DistM, int Id = 0,
+    string Nachweis = "", string Quelle = "");
 
 /// <summary>Tour-Details (/ausfluege/&lt;pk&gt;/details.json): Sehenswürdigkeiten am Weg.</summary>
 public static class TourDetailService
@@ -27,7 +29,8 @@ public static class TourDetailService
             foreach (var p in arr.EnumerateArray())
                 liste.Add(new TourPoi(
                     S(p, "name"), S(p, "kategorie"), S(p, "bild"),
-                    D(p, "lat"), D(p, "lng"), (int)D(p, "dist_m")));
+                    D(p, "lat"), D(p, "lng"), (int)D(p, "dist_m"),
+                    Nachweis: S(p, "attrib"), Quelle: S(p, "quelle")));
         }
         return liste;
     }

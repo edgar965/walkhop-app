@@ -61,17 +61,28 @@ public partial class UebersichtPage
         var grid = new Grid { RowDefinitions = { new RowDefinition { Height = GridLength.Star }, new RowDefinition { Height = GridLength.Auto },
                                                   new RowDefinition { Height = GridLength.Auto }, new RowDefinition { Height = GridLength.Auto } },
                               BackgroundColor = Microsoft.Maui.Graphics.Colors.Black };
-        Grid.SetRow(bild, 0); Grid.SetRow(titel, 1); Grid.SetRow(navBtn, 2); Grid.SetRow(zuBtn, 3);
-        grid.Children.Add(bild); grid.Children.Add(titel); grid.Children.Add(navBtn); grid.Children.Add(zuBtn);
+        var unten = FotoNachweis.Unterschrift(titel, foto.Nachweis, foto.Quelle);
+        Grid.SetRow(bild, 0); Grid.SetRow(unten, 1); Grid.SetRow(navBtn, 2); Grid.SetRow(zuBtn, 3);
+        grid.Children.Add(bild); grid.Children.Add(unten); grid.Children.Add(navBtn); grid.Children.Add(zuBtn);
         var seite = new ContentPage { BackgroundColor = Microsoft.Maui.Graphics.Colors.Black, Content = grid };
         navBtn.Clicked += async (s, e) =>
         {
-            await Navigation.PopModalAsync();
+            if (!await BetrachterZu(seite)) return;
             MainPage.GeplantesZiel = (foto.Lat, foto.Lon);
             await Shell.Current.GoToAsync("//navigation");
         };
-        zuBtn.Clicked += async (s, e) => await Navigation.PopModalAsync();
+        zuBtn.Clicked += async (s, e) => await BetrachterZu(seite);
         await Navigation.PushModalAsync(seite);
+    }
+
+    // False, wenn der Betrachter schon zu ist oder gerade zugeht. Ein zweites Tippen auf „Schließen" ließ die App abstürzen:
+    // „PopModalAsync failed because modal stack is currently empty" (Durchtest, 31.12.2026).
+    private async Task<bool> BetrachterZu(ContentPage seite)
+    {
+        if (!seite.IsEnabled || !Navigation.ModalStack.Contains(seite)) return false;
+        seite.IsEnabled = false;
+        await Navigation.PopModalAsync();
+        return true;
     }
 
     // Kamera-Pin für Foto-Marker: einmal mit SkiaSharp gezeichnet, dann für ALLE Fotos

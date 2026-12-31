@@ -8,16 +8,14 @@ public static class Standort
     public static double MeterDist(double lat1, double lon1, double lat2, double lon2)
         => NavGeo.Haversine(lat1, lon1, lat2, lon2);
 
-    /// <summary>Kontextmenü-Zeile „📏 450 m (von GPS Pos.)" bzw. „… (von Berlin Mitte)".
-    /// Misst vom aktuellen GPS-Standort, sonst vom Default-Punkt (Einstellungen → Karte).</summary>
+    /// <summary>Kontextmenü-Zeile „📏 Entfernung: 450 m", gemessen vom aktuellen GPS-Standort. Ohne GPS zählt der
+    /// Ersatz-Standort (Einstellungen → Karte), dann steht er dabei: „… (von Brandenburger Tor)“.</summary>
     public static string EntfernungZeile(double zielLat, double zielLon, (double lat, double lon)? gps)
     {
-        double fLat, fLon; string quelle;
-        if (gps is { } g) { fLat = g.lat; fLon = g.lon; quelle = L.T("quelle_gps"); }
-        else { fLat = Einst.StandardLat; fLon = Einst.StandardLng; quelle = StandardnameAnzeige(Einst.StandardName); }
-        double m = MeterDist(zielLat, zielLon, fLat, fLon);
+        var (vonLat, vonLon) = gps ?? (Einst.StandardLat, Einst.StandardLng);
+        double m = MeterDist(zielLat, zielLon, vonLat, vonLon);
         string e = m < 1000 ? $"{System.Math.Round(m)} m" : $"{m / 1000:0.0} km";
-        return L.T("entfernung_zeile", e, quelle);
+        return gps != null ? L.T("entfernung_zeile", e) : L.T("entfernung_zeile_von", e, StandardnameAnzeige(Einst.StandardName));
     }
 
     /// <summary>Übersetzt die bekannten, intern (deutsch) gespeicherten Standardpunkt-Namen für die

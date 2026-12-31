@@ -5,14 +5,15 @@ using BruTile.Web;
 
 namespace WalkHop;
 
-/// <summary>Die vier Kartenmodi der Web-Navi (identische Tile-Quellen) plus das
-/// Wanderwege-/Radwege-Overlay. Jede Quelle cached offline in einem eigenen
-/// Unterordner von <see cref="OfflineKarte.CacheDir"/>.</summary>
-public enum Kartenmodus { Wandern, Standard, Satellit, Dunkel }
+/// <summary>Die Kartenarten plus das Wander-/Radwege-Overlay. Jede Quelle legt ihre Bilder in einem eigenen
+/// Unterordner von <see cref="OfflineKarte.CacheDir"/> ab.
+/// Eine vierte Art „Dunkel“ (CARTO) gab es bis 31.12.2026. Sie ist weg, weil CARTO die Bilder ohne Vertrag nur für
+/// nicht gewerbliche Zwecke freigibt. Nachts dunkelt <see cref="EuropaKarte"/> die gewählte Karte ab.</summary>
+public enum Kartenmodus { Wandern, Standard, Satellit }
 
 public static class MapQuellen
 {
-    private const string UA = "Spin1More/1.0 (+https://spin1more.com)";
+    internal const string UA = "Spin1More/1.0 (+https://spin1more.com)";
 
     private static FileCache Cache(string sub)
     {
@@ -21,28 +22,22 @@ public static class MapQuellen
         return new FileCache(d, "png");
     }
 
-    /// <summary>Effektiver Karten-Modus aus Farbmodus + der Nutzer-Kartenwahl für die NAVIGATIONS-Karte:
-    /// "nacht" erzwingt die dunkle Basiskarte; "auto" folgt dem System-Theme (dunkel → Dunkel); "tag"
-    /// (und "auto" bei hellem Theme) nutzt den vom Nutzer gewählten Kartenmodus.
-    /// Vorrangregel: Sobald „dunkel" gefordert ist (Nacht oder Auto+System dunkel), hat der Farbmodus
-    /// Vorrang vor der Kartenwahl; sonst gewinnt die Nutzer-Wahl (auch wenn das selbst „Dunkel" ist).</summary>
-    public static Kartenmodus EffektiverModus(string farbmodus, Kartenmodus gewaehlt, bool systemDunkel)
-    {
-        bool dunkel = farbmodus == "nacht" || (farbmodus == "auto" && systemDunkel);
-        return dunkel ? Kartenmodus.Dunkel : gewaehlt;
-    }
+    /// <summary>Karte abdunkeln? „nacht“ immer, „tag“ nie, „auto“ nach dem Handy.</summary>
+    public static bool Nacht(string farbmodus, bool systemDunkel) =>
+        farbmodus == "nacht" || (farbmodus == "auto" && systemDunkel);
 
     public static HttpTileSource Quelle(Kartenmodus m) => m switch
     {
         Kartenmodus.Standard => Bauen("standard",
             "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", new[] { "a", "b", "c" }, 19),
-        Kartenmodus.Satellit => Bauen("satellit",
-            "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", null, 19),
-        Kartenmodus.Dunkel => Bauen("dunkel",
-            "https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}.png", new[] { "a", "b", "c" }, 19),
+        Kartenmodus.Satellit => SatellitQuelle.Neu(),
         _ => Bauen("wandern",
             "https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png", new[] { "a", "b", "c" }, 17),
     };
+
+    /// <summary>Woraus Offline-Karten geladen werden: immer „Wandern“. OpenStreetMap („Standard“) verbietet das
+    /// Speichern ganzer Gebiete, Mapbox („Satellit“) lässt Bilder nur 12 Stunden aufheben.</summary>
+    public static HttpTileSource Offline => Quelle(Kartenmodus.Wandern);
 
     /// <summary>Wanderwege- (Fuß) bzw. Radwege-Overlay (waymarkedtrails).</summary>
     public static HttpTileSource Wanderwege(bool rad) => Bauen(

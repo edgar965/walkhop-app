@@ -22,6 +22,8 @@
     <Compile Include="..\WalkHop\Services\Sicherung.cs" />
     <Compile Include="..\WalkHop\Services\GruppenCode.cs" />
     <Compile Include="..\WalkHop\Services\GpsFilter.cs" />
+    <Compile Include="..\WalkHop\Services\GpsZeile.cs" />
+    <Compile Include="..\WalkHop\Services\Tagesspur.cs" />
     <Compile Include="..\WalkHop\Gruppenspur\SpurPunkt.cs" />
     <Compile Include="..\WalkHop\Gruppenspur\WegSammler.cs" />
     <Compile Include="..\WalkHop\Gruppenspur\WegVorrat.cs" />
@@ -44,8 +46,31 @@
     <Compile Include="..\WalkHop\Services\Format.cs" />
     <Compile Include="..\WalkHop\Services\Auswahlliste.cs" />
     <Compile Include="..\WalkHop\Services\Anmarsch.cs" />
+    <Compile Include="..\WalkHop\Services\Zielweg.cs" />
+    <Compile Include="..\WalkHop\Services\Linienzug.cs" />
+    <Compile Include="..\WalkHop\Services\Farbton.cs" />
+    <Compile Include="..\WalkHop\Services\Streifen.cs" />
+    <Compile Include="..\WalkHop\Services\Kachelgrenze.cs" />
+    <Compile Include="..\WalkHop\Services\Kachelgroesse.cs" />
+    <Compile Include="..\WalkHop\Services\KartenRegion.cs" />
+    <Compile Include="..\WalkHop\Services\Regionenfolge.cs" />
+    <Compile Include="..\WalkHop\Services\RoutingPaket.cs" />
     <Compile Include="..\WalkHop\Services\HaengerMesser.cs" />
     <Compile Include="..\WalkHop\Services\Bedienung.cs" />
+    <Compile Include="..\WalkHop\Routen\Wegteile.cs" />
+    <Compile Include="..\WalkHop\Routen\RoutenDatei.cs" />
+    <Compile Include="..\WalkHop\Routen\RoutenEintrag.cs" />
+    <Compile Include="..\WalkHop\Routen\RoutenOrdner.cs" />
+    <Compile Include="..\WalkHop\Routen\RoutenUebernahme.cs" />
+    <Compile Include="..\WalkHop\Routen\GpxText.cs" />
+    <Compile Include="..\WalkHop\Routen\RoutenDienst.cs" />
+    <Compile Include="..\WalkHop\Routen\RoutenZeile.cs" />
+    <Compile Include="..\WalkHop\Sicherheitsnetz\Sicherheitsnetz.cs" />
+    <Compile Include="..\WalkHop\Sicherheitsnetz\GeschuetzterKontext.cs" />
+    <Compile Include="..\WalkHop\Lokalisierung\Texte.cs" />
+    <Compile Include="..\WalkHop\Lokalisierung\AppSprache.cs" />
+    <Compile Include="..\WalkHop\Lokalisierung\Sprachen.cs" />
+    <Compile Include="..\WalkHop\Lokalisierung\Sprachen\*.cs" />
     <Compile Include="..\WalkHop\AppConfig.cs" />
   </ItemGroup>
 

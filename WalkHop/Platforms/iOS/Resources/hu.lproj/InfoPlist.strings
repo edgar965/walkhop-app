@@ -1,0 +1,3 @@
+NSLocationWhenInUseUsageDescription = "A WalkHop megmutatja a helyzetedet a térképen, és elvezet a célhoz. Ha csatlakozol egy csoporthoz, a tagjai látják a helyzetedet és az utad utolsó szakaszát, zárolt képernyőnél is.";
+NSLocationAlwaysAndWhenInUseUsageDescription = "A WalkHop megmutatja a helyzetedet a térképen, és elvezet a célhoz. Ha csatlakozol egy csoporthoz, a tagjai látják a helyzetedet és az utad utolsó szakaszát, zárolt képernyőnél is.";
+NSMotionUsageDescription = "Az iránytű (haladási irány) a mozgásérzékelőkkel állítja be a térképet.";

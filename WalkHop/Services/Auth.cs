@@ -9,7 +9,7 @@ namespace WalkHop;
 
 /// <summary>Konto-/Auth-Schicht der App: anonymes Geräte-Konto (ohne Eingabe),
 /// Login/Registrierung, Token-Auth, gecachter Freischaltungs-Status.</summary>
-public static class Auth
+public static partial class Auth
 {
     private static readonly HttpClient _http = Erzeuge();
     private static string? _token;
@@ -119,7 +119,7 @@ public static class Auth
             {
                 _limitGemeldet = true;
                 string art = TextFeld(r, "limit") ?? "zeit";
-                MainThread.BeginInvokeOnMainThread(() => LimitErreicht?.Invoke(art));
+                Hauptfaden.Tun(() => LimitErreicht?.Invoke(art));
             }
             else if (!limit)
             {
@@ -159,45 +159,6 @@ public static class Auth
             catch { return "Fehler"; }
         }
         catch (Exception ex) { Debug.WriteLine(ex); return "Server nicht erreichbar"; }
-    }
-
-    /// <summary>Lädt eine Aufnahme (JSON-Body mit punkte/name/dauer_s) hoch.</summary>
-    public static async Task<bool> SendeAufnahmeAsync(string json)
-    {
-        if (!Angemeldet) return false;
-        using var req = new HttpRequestMessage(HttpMethod.Post, AppConfig.ApiBase + "/navi/aufnahme.json")
-        { Content = new StringContent(json, Encoding.UTF8, "application/json") };
-        req.Headers.Add("Authorization", "Token " + _token);
-        using var resp = await _http.SendAsync(req);
-        return resp.IsSuccessStatusCode;
-    }
-
-    public static async Task AbmeldenAsync()
-    {
-        if (!string.IsNullOrEmpty(_token))
-        {
-            try
-            {
-                using var req = new HttpRequestMessage(HttpMethod.Post, AppConfig.ApiBase + "/api/logout/")
-                { Content = new StringContent("{}", Encoding.UTF8, "application/json") };
-                req.Headers.Add("Authorization", "Token " + _token);
-                await _http.SendAsync(req);
-            }
-            catch (Exception ex) { Debug.WriteLine(ex); Meldung.Fehler("Abmelden", ex); }
-        }
-        _token = null;
-        // Ausnahme hier (z. B. Keystore/Plattform-Fehler) darf den Logout NICHT abbrechen.
-        try { SecureStorage.Default.Remove("apptoken"); }
-        catch (Exception ex) { Debug.WriteLine(ex); Meldung.Fehler("Token löschen", ex); }
-        // ALLE konto-/profilgebundenen Werte löschen – inkl. lokal gemerktem Namen
-        // (sonst sähe der nächste Nutzer auf einem geteilten Gerät den Namen des vorigen)
-        // und Gratis-Kontingent (sonst bliebe ein erhöhtes Premium-Limit stehen).
-        foreach (var k in new[] { "k_anonym", "k_email", "k_vorname", "k_name", "k_plan",
-                                  "k_premium", "k_alle", "k_routen", "k_gratis", "k_cr", "k_off",
-                                  "k_stufe", "k_ebest", "k_minlim", "k_minhs" })
-            Preferences.Remove(k);
-        _limitGemeldet = false;
-        await GeraetKontoAsync();   // sofort neues anonymes Konto
     }
 
     // String-Property aus dem JSON lesen (null, falls fehlend/kein String).
@@ -242,7 +203,7 @@ public static class Auth
             if (r.TryGetProperty("minuten_heute_s", out var mh) && mh.ValueKind == JsonValueKind.Number) MinutenHeuteS = mh.GetInt32();
         }
         catch (Exception ex) { Debug.WriteLine(ex); Meldung.Fehler("Konto-Status verarbeiten", ex); }
-        try { MainThread.BeginInvokeOnMainThread(() => StatusGeaendert?.Invoke()); }
+        try { Hauptfaden.Tun(() => StatusGeaendert?.Invoke()); }
         catch (Exception ex) { Debug.WriteLine(ex); Meldung.Fehler("Konto-Status melden", ex); }
     }
 }

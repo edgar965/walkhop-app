@@ -4,7 +4,7 @@ using Microsoft.Maui.Devices.Sensors;
 namespace WalkHop;
 
 /// <summary>App-WEITER Dauer-GPS-Empfang: startet mit der App und läuft, solange die App an ist –
-/// unabhängig von der aktuell gezeigten Seite. Jeder Fix wird persistent über <see cref="GpsSpeicher"/>
+/// unabhängig von der aktuell gezeigten Seite. Jeder Fix wird persistent über <see cref="GpsVerteiler"/>
 /// gespeichert.
 ///
 /// iOS: nativer <see cref="HintergrundStandort"/> (CLLocationManager, läuft auch im Hintergrund).
@@ -39,7 +39,7 @@ internal static class DauerGps
             try
             {
                 var loc = await Ortung.HolenAsync(TimeSpan.FromSeconds(10));
-                if (loc != null) GpsSpeicher.Speichere(loc.Latitude, loc.Longitude, loc.Accuracy ?? 0, loc.Timestamp);
+                if (loc != null) GpsVerteiler.Neu(loc.Latitude, loc.Longitude, loc.Accuracy ?? 0, loc.Timestamp);
             }
             catch (Exception ex) { System.Diagnostics.Debug.WriteLine(ex); }
             await Task.Delay(1000);

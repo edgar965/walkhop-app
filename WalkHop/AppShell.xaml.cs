@@ -20,7 +20,7 @@ public partial class AppShell : Shell
 
 #if DEBUG
 		// Selbsttest (WebView-Testlauf) ist im Release gar nicht erst kompiliert (csproj).
-		// Hier zusätzlich nur für Admin sichtbar und direkt VOR „Beenden" – reaktiv auf
+		// Hier zusätzlich nur für Admin sichtbar und direkt VOR „App beenden" – reaktiv auf
 		// Login/Logout (Auth-Status-Event).
 		Auth.StatusGeaendert += MenueAktualisieren;
 		MenueAktualisieren();
@@ -31,7 +31,6 @@ public partial class AppShell : Shell
 	{
 		FiStart.Title = L.T("nav_start");
 		FiNavigation.Title = L.T("nav_navigation");
-		FiKonto.Title = L.T("nav_konto");
 		FiEinstellungen.Title = L.T("nav_einstellungen");
 		MiBeenden.Text = L.T("nav_beenden");
 #if DEBUG
@@ -51,7 +50,7 @@ public partial class AppShell : Shell
 				Route = "selbsttest",
 				Items = { new ShellContent { ContentTemplate = new DataTemplate(typeof(TestPage)), Route = "TestPage" } },
 			};
-			// vor dem ersten Nicht-FlyoutItem (= „Beenden"-MenuItem) einfügen
+			// vor dem ersten Nicht-FlyoutItem (= „App beenden") einfügen
 			int idx = Items.Count;
 			for (int i = 0; i < Items.Count; i++)
 				if (Items[i] is not FlyoutItem) { idx = i; break; }
@@ -73,13 +72,10 @@ public partial class AppShell : Shell
 		return true;
 	}
 
-	private async void OnLogout(object? sender, EventArgs e)
+	private async void OnBeenden(object? sender, EventArgs e)
 	{
 		FlyoutIsPresented = false;
-		bool ja = await DisplayAlertAsync(L.T("logout_titel"), L.T("logout_frage"), L.T("logout_titel"), L.T("abbrechen"));
-		if (!ja) return;
-		MainPage.AktiveSitzungBeenden();
-		await Auth.AbmeldenAsync();
-		await GoToAsync("//start");
+		bool ja = await DisplayAlertAsync(L.T("nav_beenden"), L.T("beenden_frage"), L.T("nav_beenden"), L.T("abbrechen"));
+		if (ja) AppEnde.Beenden();
 	}
 }

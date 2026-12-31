@@ -4,7 +4,7 @@ Native App-Hülle (iOS · Android · Windows) um die bestehende **spin1more-Navi
 und **OSM-Kontrolle**. App-Name (Launcher): **Spin1More**. Sie liefert den **vollen
 Funktionsumfang** ohne native Neuimplementierung, indem sie die getestete Web-Navigation
 (MapLibre + Leaflet) in einem WebView hostet – plus native Anbindung für GPS, Kompass
-und „Bildschirm an". Projektordner `SpinNaviApp/`, Bundle-ID `com.companyname.spinnaviapp`.
+und „Bildschirm an". Projektordner `SpinNaviApp/`, App-ID `com.walkhop.app` (iOS: `walkhop`).
 
 ## Warum WebView-Hybrid?
 

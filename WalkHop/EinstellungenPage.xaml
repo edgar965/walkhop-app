@@ -19,7 +19,7 @@
             <Style x:Key="Sec" TargetType="Label">
                 <Setter Property="FontSize" Value="12" />
                 <Setter Property="FontAttributes" Value="Bold" />
-                <Setter Property="TextColor" Value="#64748b" />
+                <Setter Property="TextColor" Value="#475569" />
                 <Setter Property="Margin" Value="4,8,0,0" />
             </Style>
             <Style x:Key="RowT" TargetType="Label">
@@ -28,8 +28,8 @@
                 <Setter Property="VerticalOptions" Value="Center" />
             </Style>
             <Style x:Key="RowS" TargetType="Label">
-                <Setter Property="FontSize" Value="12" />
-                <Setter Property="TextColor" Value="#64748b" />
+                <Setter Property="FontSize" Value="14" />
+                <Setter Property="TextColor" Value="#475569" />
             </Style>
             <Style x:Key="Chev" TargetType="Label">
                 <Setter Property="Text" Value="›" />
@@ -54,12 +54,12 @@
          Seitenwechsel ein zweiter, leerer Streifen darunter (Android, 30.12.2026). -->
     <Grid Grid.Row="1" RowDefinitions="Auto,*" SafeAreaEdges="Container,None,Container,Container">
 
-        <!-- Tab-Leiste (Segmented) in ZWEI Zeilen: sechs Tabs passen einzeilig nicht mehr über die
-             Breite (liefen rechts über). Zeile 1: Allgemein · Navigation · Karte; Zeile 2: Gruppe · Anmeldung · Benutzeroberfläche. -->
+        <!-- Tab-Leiste (Segmented) in ZWEI Zeilen: sieben Tabs passen einzeilig nicht mehr über die
+             Breite (liefen rechts über). Zeile 1: Allgemein · Navigation · Karte · Routen; Zeile 2: Gruppe · Konto · Benutzeroberfläche. -->
         <Border Grid.Row="0" Style="{StaticResource Card}" Margin="12,12,12,4" Padding="4"
                 BackgroundColor="#e2e8f0" StrokeShape="RoundRectangle 12">
             <Grid RowDefinitions="Auto,Auto" RowSpacing="2">
-                <Grid Grid.Row="0" ColumnDefinitions="*,*,*" ColumnSpacing="2">
+                <Grid Grid.Row="0" ColumnDefinitions="5*,5*,3*,4*" ColumnSpacing="2">
                     <Border x:Name="SegAllg" Grid.Column="0" StrokeThickness="0" StrokeShape="RoundRectangle 9" Padding="0,9">
                         <Border.GestureRecognizers>
                             <TapGestureRecognizer Tapped="OnTab" CommandParameter="allgemein" />
@@ -81,6 +81,13 @@
                         <Label x:Name="LblKarte" Text="{loc:Translate einst_tab_karte}" FontSize="13" HorizontalOptions="Center"
                                VerticalOptions="Center" LineBreakMode="TailTruncation" />
                     </Border>
+                    <Border x:Name="SegRouten" Grid.Column="3" StrokeThickness="0" StrokeShape="RoundRectangle 9" Padding="0,9">
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Tapped="OnTab" CommandParameter="routen" />
+                        </Border.GestureRecognizers>
+                        <Label x:Name="LblRouten" Text="{loc:Translate einst_tab_routen}" FontSize="13" HorizontalOptions="Center"
+                               VerticalOptions="Center" LineBreakMode="TailTruncation" />
+                    </Border>
                 </Grid>
                 <Grid Grid.Row="1" ColumnDefinitions="2*,3*,4*" ColumnSpacing="2">
                     <Border x:Name="SegGruppe" Grid.Column="0" StrokeThickness="0" StrokeShape="RoundRectangle 9" Padding="0,9">
@@ -92,9 +99,9 @@
                     </Border>
                     <Border x:Name="SegKonto" Grid.Column="1" StrokeThickness="0" StrokeShape="RoundRectangle 9" Padding="0,9">
                         <Border.GestureRecognizers>
-                            <TapGestureRecognizer Tapped="OnTab" CommandParameter="anmeldung" />
+                            <TapGestureRecognizer Tapped="OnTab" CommandParameter="konto" />
                         </Border.GestureRecognizers>
-                        <Label x:Name="LblKonto" Text="{loc:Translate einst_tab_anmeldung}" FontSize="13" HorizontalOptions="Center"
+                        <Label x:Name="LblKonto" Text="{loc:Translate einst_tab_konto}" FontSize="13" HorizontalOptions="Center"
                                VerticalOptions="Center" LineBreakMode="TailTruncation" />
                     </Border>
                     <Border x:Name="SegOberflaeche" Grid.Column="2" StrokeThickness="0" StrokeShape="RoundRectangle 9" Padding="0,9">
@@ -108,7 +115,7 @@
             </Grid>
         </Border>
 
-        <ScrollView Grid.Row="1">
+        <ScrollView x:Name="Inhalt" Grid.Row="1">
             <Grid Padding="12,8,12,16">
 
                 <!-- ================= Tab 1: Allgemein ================= -->
@@ -155,14 +162,6 @@
                             <BoxView Style="{StaticResource Trenner}" />
                             <Grid ColumnDefinitions="*,Auto" Padding="0,12">
                                 <VerticalStackLayout Grid.Column="0" Spacing="2">
-                                    <Label Text="{loc:Translate einst_autotrack_titel}" Style="{StaticResource RowT}" />
-                                    <Label Text="{loc:Translate einst_autotrack_sub}" Style="{StaticResource RowS}" />
-                                </VerticalStackLayout>
-                                <Switch Grid.Column="1" x:Name="AufnahmeSchalter" Toggled="OnAutoAufnahme" />
-                            </Grid>
-                            <BoxView Style="{StaticResource Trenner}" />
-                            <Grid ColumnDefinitions="*,Auto" Padding="0,12">
-                                <VerticalStackLayout Grid.Column="0" Spacing="2">
                                     <Label Text="{loc:Translate einst_fotosstart_titel}" Style="{StaticResource RowT}" />
                                     <Label Text="{loc:Translate einst_fotosstart_sub}" Style="{StaticResource RowS}" />
                                 </VerticalStackLayout>
@@ -178,22 +177,7 @@
                             </Grid>
                         </VerticalStackLayout>
                     </Border>
-                    <!-- Dauerhaft „ignorierte“ Fehler wieder anzeigen lassen -->
-                    <Button Text="{loc:Translate einst_fehler_reset_btn}" Clicked="OnFehlerReset"
-                            BackgroundColor="#64748b" TextColor="White" CornerRadius="10" />
-
-                    <!-- Diagnose-Protokoll: an den Server senden bzw. lokal löschen -->
-                    <Label Text="{loc:Translate einst_sec_protokoll}" Style="{StaticResource Sec}" />
-                    <Border Style="{StaticResource Card}">
-                        <VerticalStackLayout Spacing="10">
-                            <Label Text="{loc:Translate einst_protokoll_info}" FontSize="12" TextColor="#64748b" />
-                            <Label x:Name="ProtokollGroesse" FontSize="12" TextColor="#94a3b8" />
-                            <Button x:Name="LogsSendenBtn" Text="{loc:Translate einst_logs_senden}" Clicked="OnLogsSenden"
-                                    BackgroundColor="#0d9488" TextColor="White" CornerRadius="10" />
-                            <Button Text="{loc:Translate einst_logs_loeschen}" Clicked="OnLogsLoeschen"
-                                    BackgroundColor="#e2231a" TextColor="White" CornerRadius="10" />
-                        </VerticalStackLayout>
-                    </Border>
+                    <loc:EntwicklerBereich x:Name="Entwickler" />
                 </VerticalStackLayout>
 
                 <!-- ================= Tab 2: Navigation ================= -->
@@ -305,11 +289,6 @@
                                 </VerticalStackLayout>
                                 <Switch Grid.Column="1" x:Name="GewanderteSchalter" Toggled="OnGewanderte" />
                             </Grid>
-                            <BoxView Style="{StaticResource Trenner}" />
-                            <VerticalStackLayout Spacing="10" Padding="0,12">
-                                <Label Text="{loc:Translate einst_gewanderte_farbe}" Style="{StaticResource RowT}" />
-                                <HorizontalStackLayout x:Name="GewanderteFarbenReihe" Spacing="12" />
-                            </VerticalStackLayout>
                         </VerticalStackLayout>
                     </Border>
 
@@ -352,7 +331,7 @@
                 <VerticalStackLayout x:Name="TabKarte" Spacing="12" IsVisible="False">
                     <Label Text="{loc:Translate einst_sec_kartenmodus}" Style="{StaticResource Sec}" />
                     <Border Style="{StaticResource Card}" Padding="4" BackgroundColor="#e2e8f0" StrokeShape="RoundRectangle 12">
-                        <Grid ColumnDefinitions="*,*,*,*" ColumnSpacing="2">
+                        <Grid ColumnDefinitions="*,*,*" ColumnSpacing="2">
                             <Border x:Name="KmWandern" Grid.Column="0" StrokeThickness="0" StrokeShape="RoundRectangle 9" Padding="0,10">
                                 <Border.GestureRecognizers><TapGestureRecognizer Tapped="OnKartenmodus" CommandParameter="Wandern" /></Border.GestureRecognizers>
                                 <Label x:Name="LblKmWandern" Text="{loc:Translate km_wandern}" FontSize="12" HorizontalOptions="Center" LineBreakMode="TailTruncation" />
@@ -365,10 +344,6 @@
                                 <Border.GestureRecognizers><TapGestureRecognizer Tapped="OnKartenmodus" CommandParameter="Satellit" /></Border.GestureRecognizers>
                                 <Label x:Name="LblKmSatellit" Text="{loc:Translate km_satellit}" FontSize="12" HorizontalOptions="Center" LineBreakMode="TailTruncation" />
                             </Border>
-                            <Border x:Name="KmDunkel" Grid.Column="3" StrokeThickness="0" StrokeShape="RoundRectangle 9" Padding="0,10">
-                                <Border.GestureRecognizers><TapGestureRecognizer Tapped="OnKartenmodus" CommandParameter="Dunkel" /></Border.GestureRecognizers>
-                                <Label x:Name="LblKmDunkel" Text="{loc:Translate km_dunkel}" FontSize="12" HorizontalOptions="Center" LineBreakMode="TailTruncation" />
-                            </Border>
                         </Grid>
                     </Border>
                     <!-- Ganze Regionen (Server-Liste), gefüllt in EinstellungenPage.Regionen.cs -->
@@ -380,8 +355,25 @@
                                 <Border.GestureRecognizers><TapGestureRecognizer Tapped="OnRegionLaden" /></Border.GestureRecognizers>
                                 <Label Text="{loc:Translate region_laden_knopf}" FontSize="16" FontAttributes="Bold" TextColor="White" HorizontalOptions="Center" />
                             </Border>
-                            <Label x:Name="RegionStatusLabel" AutomationId="region_status" Text="{loc:Translate region_info}" FontSize="13" TextColor="#64748b" />
+                            <Label x:Name="RegionStatusLabel" AutomationId="region_status" Text="{loc:Translate region_info}" FontSize="14" TextColor="#475569" />
                             <VerticalStackLayout x:Name="RegionenBox" AutomationId="offline_region" Spacing="8" IsVisible="False" />
+                        </VerticalStackLayout>
+                    </Border>
+
+                    <Label Text="{loc:Translate einst_sec_offline}" Style="{StaticResource Sec}" />
+                    <Border Style="{StaticResource Card}">
+                        <VerticalStackLayout Spacing="12">
+                            <Label x:Name="CacheLabel" Text="Zwischenspeicher: –" FontSize="14" TextColor="#475569" />
+                            <Label Text="{loc:Translate einst_offline_info}"
+                                   FontSize="14" TextColor="#475569" />
+                            <!-- Umgebung (~3 km um den Standort) offline vorladen -->
+                            <Button x:Name="OfflineLadenBtn" AutomationId="offline_laden" Text="{loc:Translate einst_offline_laden_btn}" Clicked="OnOfflineLaden"
+                                    BackgroundColor="#16a34a" TextColor="White" CornerRadius="10" />
+                            <!-- Liste der gespeicherten Offline-Pakete (Regionen/Touren) -->
+                            <Label Text="{loc:Translate offline_pakete_titel}" FontSize="13" FontAttributes="Bold" TextColor="#475569" Margin="0,4,0,0" />
+                            <VerticalStackLayout x:Name="OfflinePaketeBox" Spacing="6" />
+                            <Button Text="{loc:Translate einst_cache_leeren_btn}" Clicked="OnCacheLeeren"
+                                    BackgroundColor="#e2231a" TextColor="White" CornerRadius="10" />
                         </VerticalStackLayout>
                     </Border>
                     <Border Style="{StaticResource Card}">
@@ -408,29 +400,12 @@
                     <Border Style="{StaticResource Card}">
                         <VerticalStackLayout Spacing="10">
                             <Label Text="{loc:Translate einst_standardpunkt_info}"
-                                   FontSize="12" TextColor="#64748b" />
+                                   FontSize="14" TextColor="#475569" />
                             <Label x:Name="StandardPunktLabel" FontSize="14" TextColor="#0f172a" />
                             <Button x:Name="StandardAufPositionBtn" Text="{loc:Translate einst_standort_uebernehmen}" Clicked="OnStandardAufPosition"
                                     BackgroundColor="#0d9488" TextColor="White" CornerRadius="10" />
                             <Button Text="{loc:Translate einst_zuruecksetzen_bbtor}" Clicked="OnStandardZuruecksetzen"
                                     BackgroundColor="#64748b" TextColor="White" CornerRadius="10" />
-                        </VerticalStackLayout>
-                    </Border>
-
-                    <Label Text="{loc:Translate einst_sec_offline}" Style="{StaticResource Sec}" />
-                    <Border Style="{StaticResource Card}">
-                        <VerticalStackLayout Spacing="12">
-                            <Label x:Name="CacheLabel" Text="Zwischenspeicher: –" FontSize="13" TextColor="#64748b" />
-                            <Label Text="{loc:Translate einst_offline_info}"
-                                   FontSize="12" TextColor="#64748b" />
-                            <!-- Umgebung (~3 km um den Standort) offline vorladen -->
-                            <Button x:Name="OfflineLadenBtn" AutomationId="offline_laden" Text="{loc:Translate einst_offline_laden_btn}" Clicked="OnOfflineLaden"
-                                    BackgroundColor="#16a34a" TextColor="White" CornerRadius="10" />
-                            <!-- Liste der gespeicherten Offline-Pakete (Regionen/Touren) -->
-                            <Label Text="{loc:Translate offline_pakete_titel}" FontSize="13" FontAttributes="Bold" TextColor="#475569" Margin="0,4,0,0" />
-                            <VerticalStackLayout x:Name="OfflinePaketeBox" Spacing="6" />
-                            <Button Text="{loc:Translate einst_cache_leeren_btn}" Clicked="OnCacheLeeren"
-                                    BackgroundColor="#e2231a" TextColor="White" CornerRadius="10" />
                         </VerticalStackLayout>
                     </Border>
                 </VerticalStackLayout>
@@ -440,7 +415,7 @@
                     <Label Text="{loc:Translate einst_sec_gruppe}" Style="{StaticResource Sec}" />
                     <Border Style="{StaticResource Card}">
                         <VerticalStackLayout Spacing="12">
-                            <Label Text="{loc:Translate einst_gruppe_info}" FontSize="12" TextColor="#64748b" />
+                            <Label Text="{loc:Translate einst_gruppe_info}" FontSize="14" TextColor="#475569" />
                             <Label x:Name="GruppeStatusLabel" FontSize="14" FontAttributes="Bold" TextColor="#0f172a" />
                             <!-- Ohne aktive Gruppe: erstellen oder per Code beitreten -->
                             <Button x:Name="GruppeErstellenBtn" AutomationId="gruppe_erstellen" Text="{loc:Translate gruppe_erstellen}" Clicked="OnGruppeErstellen"
@@ -454,6 +429,7 @@
                                     BackgroundColor="#64748b" TextColor="White" CornerRadius="10" IsVisible="False" />
                             <Button x:Name="GruppeNameBtn" AutomationId="gruppe_name" Text="{loc:Translate gruppe_name_aendern}" Clicked="OnGruppeNameAendern"
                                     BackgroundColor="#64748b" TextColor="White" CornerRadius="10" IsVisible="False" />
+                            <loc:GruppenGroesse />
                             <Button x:Name="GruppeVerlassenBtn" AutomationId="gruppe_verlassen" Text="{loc:Translate gruppe_verlassen}" Clicked="OnGruppeVerlassen"
                                     BackgroundColor="#e2231a" TextColor="White" CornerRadius="10" IsVisible="False" />
                         </VerticalStackLayout>
@@ -463,55 +439,21 @@
                     </Border>
                 </VerticalStackLayout>
 
-                <!-- ================= Tab 5: Anmeldung / Premium ================= -->
-                <VerticalStackLayout x:Name="TabAnmeldung" Spacing="12" IsVisible="False">
-                    <Border Style="{StaticResource Card}">
-                        <VerticalStackLayout Spacing="4">
-                            <Label x:Name="StatusTitel" Text="Konto" FontSize="18" FontAttributes="Bold" TextColor="#0f172a" />
-                            <Label x:Name="StatusZeile" FontSize="13" TextColor="#64748b" />
-                            <Label x:Name="KontingentZeile" FontSize="13" TextColor="#64748b" />
-                        </VerticalStackLayout>
-                    </Border>
+                <!-- ================= Tab 5: Konto ================= -->
+                <VerticalStackLayout x:Name="TabKonto" Spacing="12" IsVisible="False">
+                    <loc:KontoBereich x:Name="Konto" />
 
-                    <Border x:Name="AuthCard" Style="{StaticResource Card}">
-                        <VerticalStackLayout Spacing="10">
-                            <Label x:Name="AuthTitel" Text="Konto anlegen oder anmelden" FontSize="16" FontAttributes="Bold" TextColor="#0f172a" />
-                            <Entry x:Name="VornameFeld" Placeholder="{loc:Translate feld_vorname}" />
-                            <Entry x:Name="NameFeld" Placeholder="{loc:Translate feld_name}" />
-                            <Entry x:Name="EmailFeld" Placeholder="{loc:Translate feld_email}" Keyboard="Email" />
-                            <Entry x:Name="PasswortFeld" Placeholder="{loc:Translate feld_passwort}" IsPassword="True" />
-                            <Label x:Name="FehlerLabel" TextColor="#e2231a" FontSize="13" IsVisible="False" />
-                            <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
-                                <Button Grid.Column="0" Text="{loc:Translate btn_anmelden}" Clicked="OnLogin"
-                                        BackgroundColor="#0d9488" TextColor="White" CornerRadius="10" />
-                                <Button Grid.Column="1" Text="{loc:Translate btn_registrieren}" Clicked="OnRegister"
-                                        BackgroundColor="#003153" TextColor="White" CornerRadius="10" />
-                            </Grid>
-                        </VerticalStackLayout>
-                    </Border>
-
-                    <Button x:Name="PremiumBtn" Text="{loc:Translate btn_premium_freischalten}" Clicked="OnKaufen"
-                            BackgroundColor="#f59e0b" TextColor="White" CornerRadius="10" />
-                    <Button x:Name="AbmeldenBtn" Text="{loc:Translate btn_abmelden}" Clicked="OnAbmelden"
-                            BackgroundColor="#e2e8f0" TextColor="#0f172a" CornerRadius="10" IsVisible="False" />
-
-                    <Border Style="{StaticResource Card}">
-                        <VerticalStackLayout Spacing="6">
-                            <Label Text="{loc:Translate ueber_titel}" FontSize="16" FontAttributes="Bold" TextColor="#0f172a" />
-                            <Label x:Name="VersionLabel" FontSize="13" TextColor="#64748b" />
-                            <Label x:Name="ServerLabel" FontSize="13" TextColor="#64748b" />
-                        </VerticalStackLayout>
-                    </Border>
+                    <loc:UeberBereich x:Name="Ueber" />
                 </VerticalStackLayout>
 
                 <!-- ================= Tab 6: Benutzeroberfläche ================= -->
-                <VerticalStackLayout x:Name="TabOberflaeche" Spacing="12" IsVisible="False">
-                    <Border Style="{StaticResource Card}">
-                        <VerticalStackLayout Spacing="4" Padding="0,10">
-                            <Label Text="{loc:Translate einst_kopffarbe}" Style="{StaticResource RowT}" />
-                            <VerticalStackLayout x:Name="KopffarbenBox" Spacing="0" />
-                        </VerticalStackLayout>
-                    </Border>
+                <VerticalStackLayout x:Name="TabOberflaeche" IsVisible="False">
+                    <loc:OberflaecheBereich x:Name="Oberflaeche" />
+                </VerticalStackLayout>
+
+                <!-- ================= Tab 7: Routen ================= -->
+                <VerticalStackLayout x:Name="TabRouten" IsVisible="False">
+                    <loc:RoutenBereich x:Name="Routen" />
                 </VerticalStackLayout>
 
             </Grid>

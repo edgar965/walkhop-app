@@ -42,10 +42,16 @@ public class GewanderteUndOffroadTests : EinstFunktionBasis
         Warte(400);
     }
 
-    // Farb-Auswahl der gewanderten Route ist vorhanden (Abschnittstitel).
+    // Die Farb-Auswahl liegt unter Benutzeroberfläche → Routenfarben.
     [Test, Order(3)]
     public void Gewanderte_Route_Farbauswahl_vorhanden()
-        => Assert.That(DaText("Farbe der gewanderten Route"), Is.True, "Farb-Auswahl fehlt");
+    {
+        EinstTab("Benutzeroberfläche");
+        TapText("Routenfarben");
+        bool da = DaText("Farbe der heute gewanderten Route");
+        EinstTab("Navigation");
+        Assert.That(da, Is.True, "Farb-Auswahl fehlt");
+    }
 
     // Offroad-Abschnitt: Titel + Default-Prozentwert + ein Slider (SeekBar).
     [Test, Order(4)]
@@ -59,12 +65,12 @@ public class GewanderteUndOffroadTests : EinstFunktionBasis
     }
 }
 
-/// <summary>Diagnose-Protokoll (Logging-Knöpfe) im Tab „Allgemein".</summary>
+/// <summary>Diagnose-Protokoll (Logging-Knöpfe) im Tab „Allgemein", zugeklappt unter „Für Entwickler“.</summary>
 [TestFixture]
 public class ProtokollFunktionTests : AppBasis
 {
     [OneTimeSetUp]
-    public void Auf() { Neustart(); EinstTab("Allgemein"); }
+    public void Auf() { Neustart(); EinstTab("Allgemein"); TapText("Für Entwickler"); }
 
     // „Logs löschen" öffnet einen Bestätigungsdialog; wir brechen ab (nichts löschen).
     [Test, Order(1)]
@@ -81,7 +87,6 @@ public class ProtokollFunktionTests : AppBasis
     [Test, Order(2)]
     public void Logs_an_Server_reagiert_ohne_Absturz()
     {
-        EinstTab("Allgemein");
         Assert.That(DaText("Logs an Server"), Is.True, "'Logs an Server' fehlt");
         TapText("Logs an Server");
         Warte(3000);   // Upload/Netz bzw. „leer"

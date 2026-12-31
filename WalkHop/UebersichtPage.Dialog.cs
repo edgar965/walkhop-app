@@ -33,7 +33,7 @@ public partial class UebersichtPage
         if (!karteDa && !string.IsNullOrEmpty(t.Bild)) { DlgBild.Source = t.Bild; DlgBild.IsVisible = true; }
         else DlgBild.IsVisible = false;
         DlgExternGrid.IsVisible = !generiert;   // GPX/Termine nur für echte Server-Touren
-        DlgOfflineBtn.IsVisible = karteDa;      // „Tour offline speichern" nur bei echter Route (≥2 Punkte)
+        DlgOfflineAnzeigen(t);
         DlgPois.Clear();
         DlgPoiTitel.IsVisible = false;
         Dialog.IsVisible = true;
@@ -43,41 +43,6 @@ public partial class UebersichtPage
         if (karteDa) DlgZoomAnwenden();
         if (!generiert) _ = PoisLaden(t.Id);       // echte Tour: POIs vom Server (per Id)
         else _ = GenFotosLaden(t.Route);           // berechnete Route: Fotos entlang der Route aus der Foto-Ebene
-    }
-
-    // „Tour offline speichern": Kacheln entlang der Routen-bbox (z11–16, gedeckelt) + die
-    // verkleinerten Fotos ≤150 m an der Route. Zeigt vorher eine Größen-Schätzung zur Bestätigung.
-    private async void OnDialogOffline(object? sender, EventArgs e)
-    {
-        var t = _gewaehlt;
-        if (t == null || t.Route.Count < 2) return;
-        DlgOfflineBtn.IsEnabled = false;
-        try
-        {
-            try { if (_fotos.Count == 0) _fotos = await FotoService.LadeAsync(); }
-            catch (Exception ex) { Debug.WriteLine(ex); }
-            var schaetz = OfflineManager.SchaetzeTour(t.Route, _fotos);
-            double mb = schaetz.Bytes / 1024.0 / 1024.0;
-            bool los = await DisplayAlertAsync(t.Name,
-                L.T("region_schaetzung", schaetz.Kacheln, schaetz.Fotos, mb.ToString("0")),
-                L.T("region_laden_btn"), L.T("abbrechen"));
-            if (!los) return;
-            var quelle = MapQuellen.Quelle(Einst.Karte);
-            var prog = new Progress<(int done, int total, string phase)>(p =>
-                MainThread.BeginInvokeOnMainThread(() =>
-                    Status(L.T(p.phase == "fotos" ? "region_fortschritt_fotos" : "region_fortschritt_kacheln", p.done, p.total))));
-            string tourId = t.Id > 0 ? t.Id.ToString()
-                : $"gen-{t.Route[0].lat:F4}-{t.Route[0].lon:F4}";   // generierte Route: stabile Id aus dem Startpunkt
-            var erg = await Task.Run(() => OfflineManager.LadeTourAsync(tourId, t.Name, t.Route, quelle, _fotos, prog));
-            Status(null);
-            if (erg.Ok)
-                await DisplayAlertAsync(L.T("offline_titel"),
-                    L.T("offline_paket_fertig", t.Name, erg.Kacheln, erg.Fotos, (erg.Bytes / 1024.0 / 1024.0).ToString("0")), L.T("ok"));
-            else
-                await DisplayAlertAsync(L.T("offline_laden_titel"), L.T("offline_fehler"), L.T("ok"));
-        }
-        catch (Exception ex) { Debug.WriteLine(ex); Status(null); Meldung.Fehler("Tour offline speichern", ex); }
-        finally { DlgOfflineBtn.IsEnabled = true; }
     }
 
     // Sehenswürdigkeiten-Fotos, die NAH (≤150 m) an einer berechneten Route liegen, als POI-Zeilen
@@ -121,7 +86,7 @@ public partial class UebersichtPage
         {
             if (!gesehen.Add(f.Url)) continue;   // dasselbe Foto nicht doppelt
             string name = !string.IsNullOrWhiteSpace(f.Text) ? f.Text : f.Tour;
-            DlgPois.Add(PoiZeile(new TourPoi(name, f.Tour, f.Url, f.Lat, f.Lon, dist, f.Id)));
+            DlgPois.Add(PoiZeile(new TourPoi(name, f.Tour, f.Url, f.Lat, f.Lon, dist, f.Id, f.Nachweis, f.Quelle)));
             if (++n >= 12) break;
         }
     }
@@ -169,7 +134,7 @@ public partial class UebersichtPage
             {
                 Text = string.IsNullOrEmpty(p.Name) ? "•" : p.Name.Substring(0, 1),
                 FontAttributes = FontAttributes.Bold, FontSize = 16,
-                TextColor = Microsoft.Maui.Graphics.Color.FromArgb("#64748b"),
+                TextColor = Microsoft.Maui.Graphics.Color.FromArgb("#475569"),
                 HorizontalOptions = LayoutOptions.Center, VerticalOptions = LayoutOptions.Center,
             };
         }
@@ -185,7 +150,7 @@ public partial class UebersichtPage
         var texte = new VerticalStackLayout { Spacing = 1, VerticalOptions = LayoutOptions.Center };
         texte.Add(name);
         if (!string.IsNullOrEmpty(unter))
-            texte.Add(new Label { Text = unter, FontSize = 11, TextColor = Microsoft.Maui.Graphics.Color.FromArgb("#64748b") });
+            texte.Add(new Label { Text = unter, FontSize = 11, TextColor = Microsoft.Maui.Graphics.Color.FromArgb("#475569") });
         Grid.SetColumn(texte, 1);
 
         grid.Children.Add(rahmen);
@@ -194,19 +159,19 @@ public partial class UebersichtPage
         if (!string.IsNullOrEmpty(p.Bild))
         {
             var tap = new TapGestureRecognizer();
-            tap.Tapped += (s, e) => _ = BildBetrachten(p.Bild, p.Name, p.Id, p.DistM);
+            tap.Tapped += (s, e) => _ = BildBetrachten(p);
             grid.GestureRecognizers.Add(tap);
         }
         return grid;
     }
 
     // Zeigt ein Bild (Sehenswürdigkeit) groß in einem eigenen Modal-Popup (offline-fähig per Foto-Id).
-    private async Task BildBetrachten(string url, string titel, int id = 0, int distM = 0)
+    private async Task BildBetrachten(TourPoi poi)
     {
         var bild = new Image { Aspect = Aspect.AspectFit, VerticalOptions = LayoutOptions.Fill, HorizontalOptions = LayoutOptions.Fill };
-        try { bild.Source = Bildquelle(id, url); } catch (Exception ex) { Debug.WriteLine(ex); Meldung.Fehler("Foto anzeigen", ex); }
+        try { bild.Source = Bildquelle(poi.Id, poi.Bild); } catch (Exception ex) { Debug.WriteLine(ex); Meldung.Fehler("Foto anzeigen", ex); }
         // Entfernung der Sehenswürdigkeit/des Fotos von der Route in die Bildunterschrift schreiben.
-        string unterschrift = distM > 0 ? $"{titel}\n📍 {L.T("poi_dist", distM)}" : titel;
+        string unterschrift = poi.DistM > 0 ? $"{poi.Name}\n📍 {L.T("poi_dist", poi.DistM)}" : poi.Name;
         var titelLabel = new Label
         {
             Text = unterschrift, TextColor = Microsoft.Maui.Graphics.Colors.White, FontSize = 14,
@@ -224,10 +189,11 @@ public partial class UebersichtPage
                                new RowDefinition { Height = GridLength.Auto } },
             BackgroundColor = Microsoft.Maui.Graphics.Colors.Black,
         };
-        Grid.SetRow(bild, 0); Grid.SetRow(titelLabel, 1); Grid.SetRow(zuBtn, 2);
-        grid.Children.Add(bild); grid.Children.Add(titelLabel); grid.Children.Add(zuBtn);
+        var unten = FotoNachweis.Unterschrift(titelLabel, poi.Nachweis, poi.Quelle);
+        Grid.SetRow(bild, 0); Grid.SetRow(unten, 1); Grid.SetRow(zuBtn, 2);
+        grid.Children.Add(bild); grid.Children.Add(unten); grid.Children.Add(zuBtn);
         var seite = new ContentPage { BackgroundColor = Microsoft.Maui.Graphics.Colors.Black, Content = grid };
-        zuBtn.Clicked += async (s, e) => await Navigation.PopModalAsync();
+        zuBtn.Clicked += async (s, e) => await BetrachterZu(seite);
         await Navigation.PushModalAsync(seite);
     }
 
@@ -240,8 +206,9 @@ public partial class UebersichtPage
         _dlgMap = new Mapsui.Map();
         // Schlichtes OSM (wie der Django-Dialog) – NICHT der Wander-/Topo-Stil, der vorhandene
         // Wander-/Radrouten als bunte Linien rendert (die als „andere Routen" erscheinen würden).
-        _dlgMap.Layers.Add(EuropaKarte.Ebene(Kartenmodus.Standard));
-        _dlgMap.Layers.Add(new TileLayer(MapQuellen.Quelle(Kartenmodus.Standard)) { Name = "Basis" });
+        _dlgMap.Layers.Add(EuropaKarte.Ebene(nacht: false));
+        _dlgMap.Layers.Add(EuropaKarte.Basis(Kartenmodus.Standard, nacht: false));
+        DlgQuelle.Zeigen(Kartenmodus.Standard);
         // Style = null: kein Layer-Default-Symbol hinter den Start/Ziel-Punkten (grauer Kreis).
         _dlgRouteLayer = new MemoryLayer("DlgRoute") { Style = null };
         _dlgMap.Layers.Add(_dlgRouteLayer);
@@ -257,9 +224,9 @@ public partial class UebersichtPage
     // Karte gezeigt wird (Route ≥ 2 Punkte), sonst false (dann blendet DialogZeigen das Titelbild ein).
     private bool DlgRouteZeichnen(TourInfo t)
     {
-        if (t.Route.Count < 2) { DlgMap.IsVisible = false; _dlgBox = null; return false; }
+        if (t.Route.Count < 2) { DlgKarte.IsVisible = false; _dlgBox = null; return false; }
         DlgKarteVorbereiten();
-        DlgMap.IsVisible = true;
+        DlgKarte.IsVisible = true;
         var coords = new Coordinate[t.Route.Count];
         double minx = double.MaxValue, miny = double.MaxValue, maxx = double.MinValue, maxy = double.MinValue;
         for (int i = 0; i < t.Route.Count; i++)
@@ -302,7 +269,7 @@ public partial class UebersichtPage
         if (vp.Width < 1 || vp.Height < 1)
         {
             if (versuche > 0)
-                Dispatcher.DispatchDelayed(TimeSpan.FromMilliseconds(60), () => DlgZoomAnwenden(versuche - 1));
+                Dispatcher.Spaeter(TimeSpan.FromMilliseconds(60), () => DlgZoomAnwenden(versuche - 1));
             return;
         }
         try { _dlgMap.Navigator.ZoomToBox(_dlgBox); _dlgMap.RefreshGraphics(); }

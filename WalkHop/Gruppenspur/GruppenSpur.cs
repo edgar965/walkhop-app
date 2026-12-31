@@ -2,11 +2,14 @@ namespace WalkHop;
 
 /// <summary>Teilt den eigenen Weg mit der Gruppe und holt die Wege der anderen (Konzept: djangoCode/Doc/konzept-gruppenspur.md).
 ///
-/// Jede GPS-Messung kommt über <see cref="GpsSpeicher"/> herein, auf dem iPhone auch bei gesperrtem Bildschirm.
+/// Jede GPS-Messung kommt über <see cref="GpsVerteiler"/> herein, auf dem iPhone auch bei gesperrtem Bildschirm.
 /// Gesendet wird höchstens jede Minute und nie auf dem Hauptfaden. Was ohne Netz liegen bleibt (Beitritt, Punkte,
 /// Austritt, neuer Name), holt der nächste Abgleich nach.</summary>
 public static class GruppenSpur
 {
+    /// <summary>In diesen Grenzen lässt der Server die Gruppengröße einstellen (djangoCode/core/gruppenspur.py).</summary>
+    public const int MinMitglieder = 2, MaxMitglieder = 50;
+
     private const long SendeAbstandMs = 60_000, LeseAbstandMs = 60_000;
     private const double MaxOrtUngenauM = 100;
     private const double OrtNeuAbM = 20;       // wer steht, meldet sich nur alle 5 Minuten; das spart Akku und allen das Nachladen
@@ -145,7 +148,7 @@ public static class GruppenSpur
     {
         if (Einst.GruppenSchluessel.Length > 0) return Einst.GruppenSchluessel;
         string name = GruppeLive.Anzeigename();
-        var (ergebnis, neu) = await _dienst.BeitretenAsync(code, name);
+        var (ergebnis, neu) = await _dienst.BeitretenAsync(code, name, Einst.GruppenGroesse);
         if (ergebnis == SpurErgebnis.Voll)
         {
             Einst.GruppenZustimmung = "";   // nicht jede Minute neu versuchen; der Knopf in den Einstellungen tut es wieder
@@ -240,17 +243,25 @@ public static class GruppenSpur
         return true;
     }
 
+    /// <summary>Ändert die Größe der aktuellen Gruppe; das darf nur, wer sie erstellt hat.</summary>
+    public static async Task<bool> GroesseSetzenAsync(int groesse)
+    {
+        if (await _dienst.GroesseSetzenAsync(GruppeLive.Code, Einst.GruppenSchluessel, groesse) != SpurErgebnis.Ok) return false;
+        await LesenAsync(sofort: true);
+        return true;
+    }
+
     // Der Server kennt den Schlüssel nicht mehr: Der Ersteller hat dieses Handy entfernt.
     private static void Entfernt(string code)
     {
         if (GruppeLive.Code != code) return;
         string gruppe = GruppeLive.Name.Length > 0 ? GruppeLive.Name : GruppeLive.Titel;
         Einst.GruppenSchluessel = "";   // nichts mehr abzumelden
-        MainThread.BeginInvokeOnMainThread(GruppeLive.Verlassen);
+        Hauptfaden.Tun(GruppeLive.Verlassen);
         Hinweis(L.T("gruppe_entfernt", gruppe));
     }
 
-    private static void Hinweis(string text) => MainThread.BeginInvokeOnMainThread(async () =>
+    private static void Hinweis(string text) => Hauptfaden.Tun(async () =>
     {
         try
         {
@@ -259,5 +270,5 @@ public static class GruppenSpur
         catch (Exception ex) { Meldung.Notiz("GRUPPE", $"Hinweis: {ex.GetType().Name}"); }
     });
 
-    private static void Melden() => MainThread.BeginInvokeOnMainThread(() => Geaendert?.Invoke());
+    private static void Melden() => Hauptfaden.Tun(() => Geaendert?.Invoke());
 }

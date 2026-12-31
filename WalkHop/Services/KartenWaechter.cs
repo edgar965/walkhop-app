@@ -42,7 +42,7 @@ internal sealed class KartenWaechter
         karte.TouchStarted += (_, _) => _beruehrungen++;
         _uhr = karte.Dispatcher.CreateTimer();
         _uhr.Interval = TimeSpan.FromSeconds(1);
-        _uhr.Tick += (_, _) => Pruefen();
+        _uhr.Tick += (_, _) => Sicherheitsnetz.Geschuetzt(Pruefen);
         _alle.Add(this);
     }
 

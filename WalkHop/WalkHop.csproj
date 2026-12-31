@@ -33,12 +33,12 @@
 		<ApplicationTitle>WalkHop</ApplicationTitle>
 
 		<!-- App Identifier -->
-		<ApplicationId>com.companyname.spinnaviapp</ApplicationId>
+		<ApplicationId>com.walkhop.app</ApplicationId>
 
 		<!-- Versions – App-Anzeigeversion immer = Django-Server-VERSION (settings.py).
 		     ApplicationVersion = Build-Nummer (CFBundleVersion/Android versionCode), je Build erhöhen. -->
-		<ApplicationDisplayVersion>0.3.36</ApplicationDisplayVersion>
-		<ApplicationVersion>9</ApplicationVersion>
+		<ApplicationDisplayVersion>0.3.37</ApplicationDisplayVersion>
+		<ApplicationVersion>10</ApplicationVersion>
 
 		<!-- To develop, package, and publish an app to the Microsoft Store, see: https://aka.ms/MauiTemplateUnpackaged -->
 		<WindowsPackageType>None</WindowsPackageType>
@@ -69,6 +69,7 @@
 
 		<!-- Images -->
 		<MauiImage Include="Resources\Images\*" />
+		<MauiImage Update="Resources\Images\mapbox_logo.svg" BaseSize="89,20" />
 		<MauiImage Update="Resources\Images\dotnet_bot.png" Resize="True" BaseSize="300,185" />
 		
 		<!-- Custom Fonts -->
