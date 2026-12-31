@@ -1,5 +1,5 @@
 #!/bin/bash
-# Startprobe im iOS-Simulator (läuft in ios.yml): installiert die App, startet sie und prüft, ob sie
+# Startprobe im iOS-Simulator (läuft in ios-mac.yml): installiert die App, startet sie und prüft, ob sie
 # danach noch läuft. Fängt den Fall ab, dass die App baut, aber beim Start abstürzt.
 # Aufruf: ios_startprobe.sh <pfad/zur/App.app> <screenshot.png>
 set -euo pipefail

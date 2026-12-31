@@ -1,5 +1,5 @@
 #!/bin/bash
-# Nimmt die App-Store-Bilder im iOS-Simulator auf (läuft in store-bilder.yml, nur auf dem Mac).
+# Nimmt die App-Store-Bilder im iOS-Simulator auf (läuft in store-bilder-mac.yml, nur auf dem Mac).
 # Aufruf: aufnehmen.sh <pfad/zur/App.app> <Zielordner>
 # Ergebnis: <Zielordner>/fertig/<sprache>/<gerät>_<nr>_<name>.jpg; PNG und Protokolle liegen in <Zielordner>/roh.
 set -euo pipefail

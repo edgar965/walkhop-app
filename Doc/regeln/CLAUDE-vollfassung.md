@@ -57,7 +57,7 @@ dotnet test WalkHop.Tests/WalkHop.Tests.csproj --filter "FullyQualifiedName~Geoc
   `.github/workflows/ios.yml` (**`workflow_dispatch`, rein manuell** → signiert → TestFlight).
   Build-Nummer = `github.run_number` (kein Handbump), Anzeige-Version =
   `ApplicationDisplayVersion` aus der `.csproj`. Apple-Team `E7F22WZ26P`. Das .NET-iOS-SDK
-  verlangt periodisch eine neuere Xcode-Version → dann `xcode-version` in `ios.yml` nachziehen.
+  verlangt periodisch eine neuere Xcode-Version → dann `XCODE_VERSION` in `ios-mac.yml` und `store-bilder-mac.yml` nachziehen.
 - **`WalkHop.UITests` läuft NICHT im normalen `dotnet test`** – braucht Emulator + laufenden
   Appium-Server + vorab erteilte Standort-Permission. Genau **ein App-Neustart je Fixture**
   (im `[OneTimeSetUp]`), danach nur prüfen. `AutomationId` → Android-`resource-id`

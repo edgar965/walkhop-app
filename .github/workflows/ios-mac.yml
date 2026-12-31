@@ -1,0 +1,156 @@
+name: iOS Build auf dem Mac
+
+# Die Schritte auf dem Mac. Wird nur von ios.yml aufgerufen, dort stehen Auslöser und Versuche.
+# Meldet zurück, ob ein Mac kam (gestartet) und ob alles gelang (fertig). Darum continue-on-error: Den Lauf lässt
+# der Auftrag "ergebnis" in ios.yml scheitern, nicht ein einzelner Versuch.
+
+on:
+  workflow_call:
+    outputs:
+      gestartet:
+        value: ${{ jobs.build.outputs.gestartet }}
+      fertig:
+        value: ${{ jobs.build.outputs.fertig }}
+
+env:
+  # SDK, Workload, Xcode und Runner gehören zusammen und werden nur gemeinsam erhöht (Stand 27.12.2026):
+  # Workload 10.0.405.1 = iOS-SDK 27.2.10029 + MAUI 10.0.110 = Xcode 27.2, nur auf dem Runner xcode-27.
+  # (10.0.405.2 verlangt Xcode 27.3, davon hat der Runner erst den Release Candidate.)
+  # Ab Xcode 27 braucht die App den UIScene-Startablauf (Platforms/iOS/SceneDelegate.cs, Info.plist).
+  DOTNET_VERSION: '10.0.405'
+  WORKLOAD_VERSION: '10.0.405.1'
+  XCODE_VERSION: '27.2'
+  PROJECT: WalkHop/WalkHop.csproj
+
+jobs:
+  # Ein Auftrag für alles, nicht aufteilen: Jeder weitere müsste wieder auf einen freien Mac warten.
+  build:
+    runs-on: xcode-27
+    timeout-minutes: 120
+    continue-on-error: true
+    outputs:
+      gestartet: ${{ steps.gestartet.outputs.gestartet }}
+      fertig: ${{ steps.fertig.outputs.fertig }}
+    steps:
+      - name: Mac ist da
+        id: gestartet
+        run: echo "gestartet=ja" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/checkout@v4
+
+      - name: Xcode wählen
+        uses: maxim-lobanov/setup-xcode@v1
+        with:
+          xcode-version: ${{ env.XCODE_VERSION }}
+
+      - name: .NET einrichten
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: ${{ env.DOTNET_VERSION }}
+
+      - name: SDK festlegen
+        # Ohne global.json nähme dotnet das höchste SDK auf dem Runner (dort liegt auch .NET 11).
+        run: dotnet new globaljson --sdk-version ${{ env.DOTNET_VERSION }} --roll-forward disable
+
+      - name: Routenrechner Valhalla holen und Hülle bauen
+        run: bash tools/valhalla_ios.sh
+
+      - name: Routenrechner im Simulator prüfen
+        run: bash tools/valhalla_probe.sh
+
+      - name: MAUI-Workloads installieren
+        run: dotnet workload install maui --version ${{ env.WORKLOAD_VERSION }}
+
+      - name: Signing-Zertifikat in Keychain importieren
+        env:
+          P12_BASE64: ${{ secrets.IOS_DISTRIBUTION_CERTIFICATE_BASE64 }}
+          P12_PASSWORD: ${{ secrets.IOS_DISTRIBUTION_CERTIFICATE_PASSWORD }}
+        run: |
+          CERT=$RUNNER_TEMP/cert.p12
+          KEYCHAIN=$RUNNER_TEMP/app-signing.keychain-db
+          KCPASS=$(openssl rand -base64 32)
+          echo -n "$P12_BASE64" | base64 --decode -o $CERT
+          security create-keychain -p "$KCPASS" $KEYCHAIN
+          security default-keychain -s $KEYCHAIN
+          security set-keychain-settings -lut 21600 $KEYCHAIN
+          security unlock-keychain -p "$KCPASS" $KEYCHAIN
+          security import $CERT -P "$P12_PASSWORD" -A -t cert -f pkcs12 -k $KEYCHAIN
+          security list-keychain -d user -s $KEYCHAIN
+          security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k "$KCPASS" $KEYCHAIN 2>/dev/null || true
+          security find-identity -v -p codesigning $KEYCHAIN
+          echo "KEYCHAIN_PATH=$KEYCHAIN" >> $GITHUB_ENV
+
+      - name: Provisioning-Profil installieren
+        env:
+          PP_BASE64: ${{ secrets.IOS_PROVISIONING_PROFILE_BASE64 }}
+        run: |
+          PP=$RUNNER_TEMP/profile.mobileprovision
+          echo -n "$PP_BASE64" | base64 --decode -o $PP
+          mkdir -p ~/Library/MobileDevice/Provisioning\ Profiles
+          UUID=$(/usr/libexec/PlistBuddy -c "Print UUID" /dev/stdin <<< $(/usr/bin/security cms -D -i $PP))
+          cp $PP ~/Library/MobileDevice/Provisioning\ Profiles/$UUID.mobileprovision
+          echo "Profil installiert, UUID: $UUID"
+
+      - name: Build & Archive (signiert) → .ipa
+        run: |
+          dotnet publish "$PROJECT" \
+            -f net10.0-ios -c Release \
+            -p:ArchiveOnBuild=true \
+            -p:RuntimeIdentifier=ios-arm64 \
+            -p:ApplicationId=${{ vars.IOS_BUNDLE_ID }} \
+            -p:ApplicationTitle=WalkHop \
+            -p:ApplicationVersion=${{ github.run_number }} \
+            -p:CodesignKey="${{ vars.IOS_SIGNING_IDENTITY }}"
+
+      - name: IPA als Artefakt sichern
+        uses: actions/upload-artifact@v4
+        with:
+          name: walkhop-ios
+          path: '**/*.ipa'
+          if-no-files-found: error
+
+      # Ohne die dSYM desselben Builds bestehen die Absturzberichte von iOS nur aus Adressen.
+      - name: dSYM als Artefakt sichern
+        uses: actions/upload-artifact@v4
+        with:
+          name: walkhop-dsym
+          path: WalkHop/bin/Release/net10.0-ios/ios-arm64/**/*.dSYM
+          if-no-files-found: warn
+
+      - name: Für den Simulator bauen
+        run: dotnet build "$PROJECT" -f net10.0-ios -c Release -p:RuntimeIdentifier=iossimulator-arm64
+
+      - name: App im Simulator starten
+        run: |
+          APP=$(find WalkHop/bin/Release/net10.0-ios/iossimulator-arm64 -maxdepth 1 -name '*.app' | head -1)
+          bash tools/ios_startprobe.sh "$APP" startprobe.png
+
+      - name: Screenshot sichern
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: startprobe
+          path: startprobe.png
+          if-no-files-found: ignore
+
+      - name: Zu TestFlight hochladen (App Store Connect API)
+        env:
+          KEY_ID: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}
+          ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
+          PRIVATE_KEY: ${{ secrets.APP_STORE_CONNECT_PRIVATE_KEY }}
+        run: |
+          IPA=$(find . -name "*.ipa" -type f | head -1)
+          [ -z "$IPA" ] && { echo "Keine .ipa gefunden!"; exit 1; }
+          echo "Lade hoch: $IPA"
+          mkdir -p ~/.appstoreconnect/private_keys
+          echo "$PRIVATE_KEY" > ~/.appstoreconnect/private_keys/AuthKey_$KEY_ID.p8
+          xcrun altool --upload-app --type ios --file "$IPA" \
+            --apiKey "$KEY_ID" --apiIssuer "$ISSUER_ID" 2>&1 | tee /tmp/up.txt
+          # Nicht auf „ERROR“ prüfen: Das altool aus Xcode 27.2 schreibt eine solche Zeile auch bei Erfolg (Build 43).
+          grep -q "UPLOAD SUCCEEDED" /tmp/up.txt || { echo "::error::Upload fehlgeschlagen"; exit 1; }
+          echo "Upload erfolgreich!"
+
+      # Muss der letzte Schritt bleiben: läuft nur, wenn vorher alles gelang.
+      - name: Fertig melden
+        id: fertig
+        run: echo "fertig=ja" >> "$GITHUB_OUTPUT"

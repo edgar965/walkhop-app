@@ -18,79 +18,72 @@ concurrency:
   group: store-bilder
   cancel-in-progress: true
 
-env:
-  # Dieselben Fassungen wie in ios.yml, nur gemeinsam mit dort erhöhen.
-  DOTNET_VERSION: '10.0.405'
-  WORKLOAD_VERSION: '10.0.405.1'
-  XCODE_VERSION: '27.2'
-  PROJECT: WalkHop/WalkHop.csproj
-
 jobs:
-  # Ein Auftrag für alles, Grund siehe ios.yml (zu wenige Mac-Rechner bei GitHub).
-  bilder:
-    runs-on: xcode-27
-    timeout-minutes: 90
+  # GitHub hat zu wenige Mac-Rechner und bricht einen Auftrag nach 15 min Warten ab, einstellen lässt sich das nicht
+  # (github.com/actions/runner-images/issues/15291). Build 40 brauchte 9 Anläufe, Build 41 fünf. Darum sucht der Lauf
+  # selbst bis zu zehnmal: Der nächste Versuch startet nur, wenn bisher keiner einen Mac bekam. Scheitert ein Versuch
+  # auf dem Mac, ist Schluss. Ziel: höchstens eine Fehlermail je Lauf statt einer je Anlauf (31.12.2026, noch ohne
+  # echten Mac-Mangel gelaufen; wer den ersten solchen Lauf sieht, trägt hier ein, ob er am Ende grün war).
+  versuch1:
+    uses: ./.github/workflows/store-bilder-mac.yml
+
+  versuch2:
+    needs: [versuch1]
+    if: ${{ !cancelled() && !contains(needs.*.outputs.gestartet, 'ja') }}
+    uses: ./.github/workflows/store-bilder-mac.yml
+
+  versuch3:
+    needs: [versuch1, versuch2]
+    if: ${{ !cancelled() && !contains(needs.*.outputs.gestartet, 'ja') }}
+    uses: ./.github/workflows/store-bilder-mac.yml
+
+  versuch4:
+    needs: [versuch1, versuch2, versuch3]
+    if: ${{ !cancelled() && !contains(needs.*.outputs.gestartet, 'ja') }}
+    uses: ./.github/workflows/store-bilder-mac.yml
+
+  versuch5:
+    needs: [versuch1, versuch2, versuch3, versuch4]
+    if: ${{ !cancelled() && !contains(needs.*.outputs.gestartet, 'ja') }}
+    uses: ./.github/workflows/store-bilder-mac.yml
+
+  versuch6:
+    needs: [versuch1, versuch2, versuch3, versuch4, versuch5]
+    if: ${{ !cancelled() && !contains(needs.*.outputs.gestartet, 'ja') }}
+    uses: ./.github/workflows/store-bilder-mac.yml
+
+  versuch7:
+    needs: [versuch1, versuch2, versuch3, versuch4, versuch5, versuch6]
+    if: ${{ !cancelled() && !contains(needs.*.outputs.gestartet, 'ja') }}
+    uses: ./.github/workflows/store-bilder-mac.yml
+
+  versuch8:
+    needs: [versuch1, versuch2, versuch3, versuch4, versuch5, versuch6, versuch7]
+    if: ${{ !cancelled() && !contains(needs.*.outputs.gestartet, 'ja') }}
+    uses: ./.github/workflows/store-bilder-mac.yml
+
+  versuch9:
+    needs: [versuch1, versuch2, versuch3, versuch4, versuch5, versuch6, versuch7, versuch8]
+    if: ${{ !cancelled() && !contains(needs.*.outputs.gestartet, 'ja') }}
+    uses: ./.github/workflows/store-bilder-mac.yml
+
+  versuch10:
+    needs: [versuch1, versuch2, versuch3, versuch4, versuch5, versuch6, versuch7, versuch8, versuch9]
+    if: ${{ !cancelled() && !contains(needs.*.outputs.gestartet, 'ja') }}
+    uses: ./.github/workflows/store-bilder-mac.yml
+
+  ergebnis:
+    needs: [versuch1, versuch2, versuch3, versuch4, versuch5, versuch6, versuch7, versuch8, versuch9, versuch10]
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      GESTARTET: ${{ contains(needs.*.outputs.gestartet, 'ja') }}
+      FERTIG: ${{ contains(needs.*.outputs.fertig, 'ja') }}
     steps:
-      - uses: actions/checkout@v4
-
-      - name: Xcode wählen
-        uses: maxim-lobanov/setup-xcode@v1
-        with:
-          xcode-version: ${{ env.XCODE_VERSION }}
-
-      # Der Bau dauert rund 15 min. Ohne Änderung an der App nimmt ein zweiter Lauf die fertige von vorher.
-      - name: Fertige Simulator-App suchen
-        id: app
-        uses: actions/cache/restore@v4
-        with:
-          path: sim
-          key: sim-app-${{ env.WORKLOAD_VERSION }}-${{ env.XCODE_VERSION }}-${{ hashFiles('WalkHop/**', 'native/**', 'tools/valhalla_ios.sh') }}
-
-      - name: .NET einrichten
-        if: steps.app.outputs.cache-hit != 'true'
-        uses: actions/setup-dotnet@v4
-        with:
-          dotnet-version: ${{ env.DOTNET_VERSION }}
-
-      - name: Für den Simulator bauen
-        if: steps.app.outputs.cache-hit != 'true'
+      - name: Ergebnis des Laufs
         run: |
-          dotnet new globaljson --sdk-version "$DOTNET_VERSION" --roll-forward disable
-          bash tools/valhalla_ios.sh
-          dotnet workload install maui --version "$WORKLOAD_VERSION"
-          dotnet build "$PROJECT" -f net10.0-ios -c Release -p:RuntimeIdentifier=iossimulator-arm64
-          APP=$(find WalkHop/bin/Release/net10.0-ios/iossimulator-arm64 -maxdepth 1 -name '*.app' | head -1)
-          [ -n "$APP" ] || { echo "::error::Keine App gebaut"; exit 1; }
-          mkdir -p sim
-          cp -R "$APP" sim/WalkHop.app
-
-      - name: Simulator-App aufheben
-        if: steps.app.outputs.cache-hit != 'true'
-        uses: actions/cache/save@v4
-        with:
-          path: sim
-          key: ${{ steps.app.outputs.cache-primary-key }}
-
-      - name: XcodeGen installieren
-        env:
-          HOMEBREW_NO_AUTO_UPDATE: '1'
-        run: brew install --quiet xcodegen
-
-      - name: Bilder aufnehmen
-        run: bash tools/store_bilder/aufnehmen.sh sim/WalkHop.app bilder
-
-      - name: Bilder sichern
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: store-bilder
-          path: bilder/fertig
-          if-no-files-found: warn
-
-      - name: Protokolle sichern
-        if: failure()
-        uses: actions/upload-artifact@v4
-        with:
-          name: store-bilder-roh
-          path: bilder/roh
-          if-no-files-found: ignore
+          [ "$FERTIG" = "true" ] && { echo "Fertig."; exit 0; }
+          [ "$GESTARTET" = "true" ] && { echo "::error::Auf dem Mac gescheitert, siehe den Versuch mit Schritten"; exit 1; }
+          echo "::error::In 10 Versuchen kein freier Mac bei GitHub"
+          exit 1

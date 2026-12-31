@@ -15,7 +15,7 @@ daran hängen App Store Connect, Profil und TestFlight).
 ## Ordner
 `WalkHop/` die App · `WalkHop.Tests/` xUnit-Logiktests ohne MAUI · `WalkHop.UITests/` Appium, nur mit Emulator ·
 `tests/` JS-Testfälle für den Debug-Selbsttest · `tools/` Emulator-Einrichtung · `sign/` iOS-Signierung ·
-`.github/workflows/ios.yml` iOS-Build, `store-bilder.yml` App-Store-Bilder im Simulator, `store-bilder-hochladen.yml` legt sie in den Store-Eintrag (`tools/store_bilder/`, Befehl `/storebilder`). Eigenes Git-Repo, **keine `.sln`** — je Projekt bauen.
+`.github/workflows/ios.yml` iOS-Build, `store-bilder.yml` App-Store-Bilder im Simulator, `store-bilder-hochladen.yml` legt sie in den Store-Eintrag. Die beiden ersten suchen bis zu zehnmal einen freien Mac, ihre Schritte stehen in `ios-mac.yml` und `store-bilder-mac.yml` (`tools/store_bilder/`, Befehl `/storebilder`). Eigenes Git-Repo, **keine `.sln`** — je Projekt bauen.
 
 ## Bauen und Testen (nur auf Ansage, siehe `../CLAUDE.md`)
 ```powershell
@@ -26,7 +26,7 @@ dotnet test WalkHop.Tests/WalkHop.Tests.csproj [--filter "FullyQualifiedName~Geo
 ```
 - **iOS baut nicht unter Windows**, nur über `ios.yml` (von Hand gestartet → signiert → TestFlight). Build-Nummer =
   `github.run_number`, Anzeigeversion = `ApplicationDisplayVersion` (soll der Server-`VERSION` entsprechen). Apple-Team
-  `E7F22WZ26P`. Verlangt das SDK ein neueres Xcode, `xcode-version` in `ios.yml` anheben.
+  `E7F22WZ26P`. Verlangt das SDK ein neueres Xcode, `XCODE_VERSION` in `ios-mac.yml` und `store-bilder-mac.yml` anheben.
 - `WalkHop.UITests` braucht Emulator, laufenden Appium-Server und vorher erteilte Standort-Erlaubnis. Genau ein
   App-Neustart je Fixture (`[OneTimeSetUp]`). `AutomationId` wird zur Android-`resource-id`
   (`com.walkhop.app:id/<id>`), angesprochen über `ResId(...)`.
