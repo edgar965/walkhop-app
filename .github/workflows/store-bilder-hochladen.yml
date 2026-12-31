@@ -1,0 +1,70 @@
+name: App-Store-Bilder hochladen
+
+# Legt die Bilder eines Laufs von store-bilder.yml in den App-Store-Eintrag, der gerade vorbereitet wird.
+# Reicht nichts zur Prüfung ein.
+#
+# AUSLÖSER: NUR von Hand ("Run workflow"). Ohne Haken wird nur geprüft: Eintrag, Sprachen, Geräteklassen, vorhandene
+# Bilder. Erst mit "schreiben" geht etwas zu Apple; vorhandene Bilder bleiben, außer "ersetzen" ist auch gesetzt.
+# Secrets und IOS_BUNDLE_ID wie in ios.yml.
+
+on:
+  workflow_dispatch:
+    inputs:
+      lauf:
+        description: 'Nummer des Laufs von store-bilder.yml (leer = letzter erfolgreicher)'
+        type: string
+        default: ''
+      schreiben:
+        description: 'Wirklich hochladen (sonst nur prüfen)'
+        type: boolean
+        default: false
+      ersetzen:
+        description: 'Vorhandene Bilder derselben Sprache und Geräteklasse ersetzen'
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+  actions: read
+
+# Zwei Läufe zugleich würden sich die Plätze gegenseitig wegnehmen; ein laufender wird nie abgebrochen.
+concurrency:
+  group: store-bilder-hochladen
+  cancel-in-progress: false
+
+jobs:
+  hochladen:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+
+      - name: Pakete installieren
+        run: pip install --quiet requests 'pyjwt[crypto]' pillow
+
+      - name: Bilder holen
+        env:
+          LAUF: ${{ inputs.lauf }}
+        run: |
+          if [ -z "$LAUF" ]; then
+            LAUF=$(gh run list --workflow store-bilder.yml --status success --limit 1 --json databaseId --jq '.[0].databaseId')
+          fi
+          [ -n "$LAUF" ] || { echo "::error::Kein erfolgreicher Lauf von store-bilder.yml"; exit 1; }
+          echo "Bilder aus Lauf $LAUF"
+          gh run download "$LAUF" --name store-bilder --dir bilder
+
+      - name: Prüfen und hochladen
+        env:
+          ASC_KEY_ID: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
+          ASC_PRIVATE_KEY: ${{ secrets.APP_STORE_CONNECT_PRIVATE_KEY }}
+          KENNUNG: ${{ vars.IOS_BUNDLE_ID }}
+          SCHREIBEN: ${{ inputs.schreiben && '--schreiben' || '' }}
+          ERSETZEN: ${{ inputs.ersetzen && '--ersetzen' || '' }}
+        run: python tools/store_bilder/hochladen/hochladen.py bilder "$KENNUNG" $SCHREIBEN $ERSETZEN

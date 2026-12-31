@@ -15,7 +15,7 @@ daran hängen App Store Connect, Profil und TestFlight).
 ## Ordner
 `WalkHop/` die App · `WalkHop.Tests/` xUnit-Logiktests ohne MAUI · `WalkHop.UITests/` Appium, nur mit Emulator ·
 `tests/` JS-Testfälle für den Debug-Selbsttest · `tools/` Emulator-Einrichtung · `sign/` iOS-Signierung ·
-`.github/workflows/ios.yml` iOS-Build, `store-bilder.yml` App-Store-Bilder im Simulator (`tools/store_bilder/`). Eigenes Git-Repo, **keine `.sln`** — je Projekt bauen.
+`.github/workflows/ios.yml` iOS-Build, `store-bilder.yml` App-Store-Bilder im Simulator, `store-bilder-hochladen.yml` legt sie in den Store-Eintrag (`tools/store_bilder/`, Befehl `/storebilder`). Eigenes Git-Repo, **keine `.sln`** — je Projekt bauen.
 
 ## Bauen und Testen (nur auf Ansage, siehe `../CLAUDE.md`)
 ```powershell
