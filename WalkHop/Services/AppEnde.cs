@@ -18,6 +18,12 @@ internal static class AppEnde
         // (MAUI, ApplicationHandler.iOS.cs, gelesen am 31.12.2026). Apple rät vom Beenden per Code ab (QA1561), das
         // kann bei der Prüfung für den App Store auffallen.
         Environment.Exit(0);
+#elif ANDROID
+        // Quit() ruft auf Android nach FinishAndRemoveTask() ebenfalls Environment.Exit(0) (MAUI 10.0.20,
+        // ApplicationHandler.MapTerminate). Das räumt Speicher ab, den die Zeichenfäden noch benutzen: SIGABRT in
+        // hwuiTask0, zählt als Absturz (Emulator, 31.12.2026, _wegwerf/apptest/ende_mehrfach.py). KillProcess räumt nichts ab.
+        Platform.CurrentActivity?.FinishAndRemoveTask();
+        Android.OS.Process.KillProcess(Android.OS.Process.MyPid());
 #else
         Application.Current?.Quit();
 #endif
