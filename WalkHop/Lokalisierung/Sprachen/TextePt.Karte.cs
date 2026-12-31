@@ -31,6 +31,7 @@ internal static partial class TextePt
         t["region_unvollstaendig"] = "Foram transferidos apenas {0} de cerca de {1} mosaicos. Toca novamente quando tiveres Wi-Fi; o que já foi transferido fica guardado.";
         t["region_fertig"] = "Região “{0}” guardada: {1} mosaicos, {2} fotos ({3} MB).";
         t["region_fortschritt_kacheln"] = "Mapas… {0}/{1}";
+        t["region_fortschritt_mb"] = "Mapas… {0}/{1} MB";
         t["region_fortschritt_netz"] = "A transferir a rede de estradas…";
         t["region_zeile_navi"] = "{0} · {1} · com navegação";
         t["region_fertig_navi"] = "Os percursos e a pesquisa de locais funcionam agora aqui também sem Internet.";

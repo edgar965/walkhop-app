@@ -31,6 +31,7 @@ internal static partial class TexteIt
         t["region_unvollstaendig"] = "Scaricati solo {0} tasselli su circa {1}. Tocca di nuovo quando hai il Wi-Fi; ciò che è già scaricato resta salvato.";
         t["region_fertig"] = "Regione «{0}» salvata: {1} tasselli, {2} foto ({3} MB).";
         t["region_fortschritt_kacheln"] = "Mappe… {0}/{1}";
+        t["region_fortschritt_mb"] = "Mappe… {0}/{1} MB";
         t["region_fortschritt_netz"] = "Caricamento della rete stradale…";
         t["region_zeile_navi"] = "{0} · {1} · con navigazione";
         t["region_fertig_navi"] = "Qui i percorsi e la ricerca di luoghi ora funzionano anche senza Internet.";

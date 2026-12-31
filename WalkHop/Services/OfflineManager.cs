@@ -11,8 +11,9 @@ public record OfflineSchaetzung(int Kacheln, int Fotos, long Bytes);
 /// <summary>Ergebnis eines Offline-Downloads.</summary>
 /// <param name="Grenze">Für heute sind genug Kartenbilder geladen, der Rest geht morgen (<see cref="Kachelgrenze"/>).</param>
 /// <param name="RoutingFehler">Das Straßennetz der Region ließ sich nicht laden; die Karte ist davon unberührt.</param>
+/// <param name="Unvollstaendig">Von der Karte einer Region fehlt noch etwas.</param>
 public record OfflineErgebnis(bool Ok, int Kacheln, int Fotos, long Bytes, string? Fehler = null, bool RoutingFehler = false,
-    bool Grenze = false);
+    bool Grenze = false, bool Unvollstaendig = false);
 
 /// <summary>Orchestriert das Offline-Speichern: lädt die Raster-Kacheln einer Region bzw. einer
 /// Tour-Route + die zugehörigen verkleinerten Fotos und trägt das Paket in den Index ein.
@@ -31,10 +32,12 @@ public static class OfflineManager
     // ---- Schätzungen ------------------------------------------------------
     public static OfflineSchaetzung SchaetzeRegion(KartenRegion r, int stufe, List<FotoPunkt> fotos)
     {
-        int kacheln = OfflineKarte.KachelAnzahl(r.MinLon, r.MinLat, r.MaxLon, r.MaxLat,
+        var teile = r.Karte?.Bis(stufe);
+        int kacheln = teile?.Sum(t => t.Kacheln) ?? OfflineKarte.KachelAnzahl(r.MinLon, r.MinLat, r.MaxLon, r.MaxLat,
             RegionMinZoom, stufe, MaxKachelnRegion);
+        long karte = teile?.Sum(t => t.Groesse) ?? Kachelgroesse.Bytes(kacheln, stufe);
         int nFotos = fotos.Count(f => f.Id > 0 && InBbox(f, r.MinLon, r.MinLat, r.MaxLon, r.MaxLat));
-        return new OfflineSchaetzung(kacheln, nFotos, Bytes(kacheln, stufe, nFotos) + (Netz(r)?.Groesse ?? 0));
+        return new OfflineSchaetzung(kacheln, nFotos, karte + nFotos * FotoBytesSchaetzung + (Netz(r)?.Groesse ?? 0));
     }
 
     /// <summary>Das Straßennetz der Region, falls es eines gibt und dieses Gerät damit rechnen kann.</summary>
@@ -59,21 +62,28 @@ public static class OfflineManager
         {
             // Schon beim Start eintragen: Wird die App mittendrin beendet, bleibt der Download als angefangen
             // sichtbar und löschbar. Aus der Kachelzahl geht das nicht hervor, Nachbarregionen teilen sich Kacheln.
-            OfflinePakete.Hinzufuegen(new OfflinePaket(OfflinePaket.RegionPraefix + r.Id, r.Name, "region",
-                0, 0, 0, Zeit(), OfflineGebiet.Von(r, stufe), Unvollstaendig: true));
+            var paket = new OfflinePaket(OfflinePaket.RegionPraefix + r.Id, r.Name, "region",
+                0, 0, 0, Zeit(), OfflineGebiet.Von(r, stufe), Unvollstaendig: true, AusDateien: r.Karte != null);
+            OfflinePakete.Hinzufuegen(paket);
             // Straßennetz zuerst: klein, und nach einem abgebrochenen Kartendownload schon benutzbar.
             bool routingFehler = false;
             if (Netz(r) is { } netz)
                 try { await RoutingSpeicher.LadeAsync(r, netz, Phase(prog, "netz")); }
                 catch (Exception ex) { routingFehler = true; Meldung.Notiz("ROUTING", "Download: " + ex.Message); }
-            var (kacheln, grenze) = await OfflineKarte.DownloadAsync(quelle, OfflineGebiet.Von(r, stufe), Phase(prog, "kacheln"));
+            var (kacheln, grenze) = r.Karte != null
+                ? (await KartenAblage.LadeAsync(r, stufe, Phase(prog, "mb")), false)
+                : await OfflineKarte.DownloadAsync(quelle, OfflineGebiet.Von(r, stufe), Phase(prog, "kacheln"));
             var ids = fotos.Where(f => f.Id > 0 && InBbox(f, r.MinLon, r.MinLat, r.MaxLon, r.MaxLat)).Select(f => f.Id);
             var (nFotos, fbytes) = await OfflineFotos.LadeVieleAsync(ids, Phase(prog, "fotos"));
-            long bytes = Kachelgroesse.Bytes(kacheln, stufe) + fbytes + (routingFehler ? 0 : Netz(r)?.Groesse ?? 0);
-            OfflinePakete.Hinzufuegen(new OfflinePaket(OfflinePaket.RegionPraefix + r.Id, r.Name, "region",
-                kacheln, nFotos, bytes, Zeit(), OfflineGebiet.Von(r, stufe),
-                routingFehler || kacheln < SchaetzeRegion(r, stufe, new()).Kacheln * RegionStand.VollstaendigAb));
-            return new OfflineErgebnis(true, kacheln, nFotos, bytes, RoutingFehler: routingFehler, Grenze: grenze);
+            long bytes = (r.Karte != null ? KartenAblage.Bytes(r.Id) : Kachelgroesse.Bytes(kacheln, stufe))
+                + fbytes + (routingFehler ? 0 : Netz(r)?.Groesse ?? 0);
+            bool fehlt = !RegionStand.Reicht(kacheln, SchaetzeRegion(r, stufe, new()).Kacheln, r.Karte != null);
+            OfflinePakete.Hinzufuegen(paket with
+            {
+                Kacheln = kacheln, Fotos = nFotos, Bytes = bytes, Zeit = Zeit(), Unvollstaendig = routingFehler || fehlt,
+            });
+            return new OfflineErgebnis(true, kacheln, nFotos, bytes, RoutingFehler: routingFehler, Grenze: grenze,
+                Unvollstaendig: fehlt);
         }
         catch (Exception ex) { System.Diagnostics.Debug.WriteLine(ex); return new OfflineErgebnis(false, 0, 0, 0, ex.Message); }
     }
@@ -131,9 +141,6 @@ public static class OfflineManager
     }
 
     // ---- Helfer -----------------------------------------------------------
-    private static long Bytes(int kacheln, int maxZoom, int fotos) =>
-        Kachelgroesse.Bytes(kacheln, maxZoom) + (long)fotos * FotoBytesSchaetzung;
-
     private static long Zeit() => DateTimeOffset.UtcNow.ToUnixTimeSeconds();
 
     private static IProgress<(int, int)> Phase(IProgress<(int, int, string)>? prog, string phase) =>

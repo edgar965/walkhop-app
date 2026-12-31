@@ -31,6 +31,7 @@ internal static partial class TexteUk
         t["region_unvollstaendig"] = "Завантажено плиток: {0} з приблизно {1}. Торкнися ще раз, коли буде Wi-Fi; завантажене збережеться.";
         t["region_fertig"] = "Регіон «{0}» збережено, плитки: {1}, фото: {2} ({3} МБ).";
         t["region_fortschritt_kacheln"] = "Карти… {0}/{1}";
+        t["region_fortschritt_mb"] = "Карти… {0}/{1} МБ";
         t["region_fortschritt_netz"] = "Завантажується мережа доріг…";
         t["region_zeile_navi"] = "{0} · {1} · з навігацією";
         t["region_fertig_navi"] = "Маршрути й пошук місць тепер працюють тут і без інтернету.";

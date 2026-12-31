@@ -31,6 +31,7 @@ internal static partial class TexteHu
         t["region_unvollstaendig"] = "Csak {0} csempe töltődött le a kb. {1} csempéből. Koppints újra, ha van Wi-Fi; a letöltött rész megmarad.";
         t["region_fertig"] = "„{0}” régió elmentve: {1} csempe, {2} fotó ({3} MB).";
         t["region_fortschritt_kacheln"] = "Térképek… {0}/{1}";
+        t["region_fortschritt_mb"] = "Térképek… {0}/{1} MB";
         t["region_fortschritt_netz"] = "Úthálózat letöltése…";
         t["region_zeile_navi"] = "{0} · {1} · navigációval";
         t["region_fertig_navi"] = "Az útvonalak és a helykeresés itt mostantól internet nélkül is működnek.";

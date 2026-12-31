@@ -31,6 +31,7 @@ internal static partial class TexteBg
         t["region_unvollstaendig"] = "Изтеглени са само {0} от около {1} плочки. Докосни отново, когато има Wi-Fi; изтегленото се запазва.";
         t["region_fertig"] = "Регионът „{0}“ е запазен, плочки: {1}, снимки: {2} ({3} МБ).";
         t["region_fortschritt_kacheln"] = "Карти… {0}/{1}";
+        t["region_fortschritt_mb"] = "Карти… {0}/{1} МБ";
         t["region_fortschritt_netz"] = "Изтегля се пътната мрежа…";
         t["region_zeile_navi"] = "{0} · {1} · с навигация";
         t["region_fertig_navi"] = "Маршрутите и търсенето на места вече работят тук и без интернет.";

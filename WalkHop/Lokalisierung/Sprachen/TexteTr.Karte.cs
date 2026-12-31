@@ -31,6 +31,7 @@ internal static partial class TexteTr
         t["region_unvollstaendig"] = "Yaklaşık {1} karodan yalnızca {0} tanesi indirildi. Wi-Fi varken tekrar dokun; indirilenler saklanır.";
         t["region_fertig"] = "“{0}” bölgesi kaydedildi: {1} karo, {2} fotoğraf ({3} MB).";
         t["region_fortschritt_kacheln"] = "Haritalar… {0}/{1}";
+        t["region_fortschritt_mb"] = "Haritalar… {0}/{1} MB";
         t["region_fortschritt_netz"] = "Yol ağı indiriliyor…";
         t["region_zeile_navi"] = "{0} · {1} · navigasyonlu";
         t["region_fertig_navi"] = "Rotalar ve yer arama artık burada internetsiz de çalışıyor.";

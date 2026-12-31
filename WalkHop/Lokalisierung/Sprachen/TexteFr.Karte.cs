@@ -31,6 +31,7 @@ internal static partial class TexteFr
         t["region_unvollstaendig"] = "Seulement {0} tuiles sur {1} environ ont été téléchargées. Touche de nouveau en Wi-Fi\u00A0; ce qui est déjà téléchargé est conservé.";
         t["region_fertig"] = "Région «\u00A0{0}\u00A0» enregistrée\u00A0: {1} tuiles, {2} photos ({3} Mo).";
         t["region_fortschritt_kacheln"] = "Cartes… {0}/{1}";
+        t["region_fortschritt_mb"] = "Cartes… {0}/{1} Mo";
         t["region_fortschritt_netz"] = "Chargement du réseau de chemins…";
         t["region_zeile_navi"] = "{0} · {1} · avec navigation";
         t["region_fertig_navi"] = "Les itinéraires et la recherche de lieux fonctionnent maintenant ici aussi sans Internet.";

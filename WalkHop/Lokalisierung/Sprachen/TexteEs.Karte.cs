@@ -31,6 +31,7 @@ internal static partial class TexteEs
         t["region_unvollstaendig"] = "Solo se han descargado {0} de unas {1} teselas. Vuelve a tocar con wifi; lo ya descargado se conserva.";
         t["region_fertig"] = "Región «{0}» guardada: {1} teselas, {2} fotos ({3} MB).";
         t["region_fortschritt_kacheln"] = "Mapas… {0}/{1}";
+        t["region_fortschritt_mb"] = "Mapas… {0}/{1} MB";
         t["region_fortschritt_netz"] = "Cargando la red de caminos…";
         t["region_zeile_navi"] = "{0} · {1} · con navegación";
         t["region_fertig_navi"] = "Las rutas y la búsqueda de lugares ya funcionan aquí también sin Internet.";

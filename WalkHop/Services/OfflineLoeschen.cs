@@ -3,7 +3,7 @@ using BruTile.Cache;
 
 namespace WalkHop;
 
-/// <summary>Löscht eine einzelne Offline-Karte vom Gerät: Kacheln aller Kartenarten, Fotos und Straßennetz.
+/// <summary>Löscht eine einzelne Offline-Karte vom Gerät: Kartendateien, Kacheln aller Kartenarten, Fotos und Straßennetz.
 /// Der Kachelspeicher ist geteilt, darum bleibt alles liegen, was eine andere gespeicherte Karte braucht.</summary>
 public static class OfflineLoeschen
 {
@@ -24,12 +24,18 @@ public static class OfflineLoeschen
         OfflineGebiet? GebietVon(OfflinePaket p) => p.Gebiet ?? nachgeschlagen.GetValueOrDefault(p.Id);
 
         var ziel = region != null ? OfflineGebiet.Von(region, region.Stufen.Max()) : paket != null ? GebietVon(paket) : null;
+        // Fertige Dateien: Einzelne Kacheln gibt es höchstens von früher oder vom Ansehen, bei Regionen nie feiner als 15.
+        // Gemessen: Bei Berlin bis Stufe 17 danach zu suchen dauerte unter Windows rund 5 s (31.12.2026).
+        if (ziel != null && (region?.Karte != null || paket is { AusDateien: true }))
+            ziel = ziel with { MaxZoom = KartenRegion.FeineStufe };
         // Kacheln der Stufe 15 können auch da sein, wenn zuletzt nur Stufe 14 gewählt wurde. Ganze Länder gibt es nur gröber.
-        if (ziel is { MaxZoom: >= KartenRegion.StandardMaxZoom } && id.StartsWith(OfflinePaket.RegionPraefix, StringComparison.Ordinal))
+        else if (ziel is { MaxZoom: >= KartenRegion.StandardMaxZoom } && id.StartsWith(OfflinePaket.RegionPraefix, StringComparison.Ordinal))
             ziel = ziel with { MaxZoom = Math.Max(ziel.MaxZoom, KartenRegion.FeineStufe) };
         // Ebenso bei Touren: erst Stufe 16 geladen, dann noch einmal mit 15.
         else if (ziel != null && paket is { IstTour: true }) ziel = ziel with { MaxZoom = Math.Max(ziel.MaxZoom, StufenWahl.Fein) };
         var bleibt = andere.Select(GebietVon).OfType<OfflineGebiet>().ToList();
+        // Karten in eigenen Dateien brauchen den geteilten Kachelspeicher nicht, nur ihre Fotos.
+        var bleibtKacheln = andere.Where(p => !p.AusDateien).Select(GebietVon).OfType<OfflineGebiet>().ToList();
 
         int kacheln = 0, fotos = 0;
         if (ziel != null)
@@ -37,14 +43,18 @@ public static class OfflineLoeschen
             var fotoPunkte = await FotosAsync();
             await Task.Run(() =>
             {
-                kacheln = KachelnLoeschen(ziel, bleibt);
+                kacheln = KachelnLoeschen(ziel, bleibtKacheln);
                 foreach (var f in fotoPunkte.Where(f => f.Id > 0 && ziel.Enthaelt(f.Lat, f.Lon)
                                                         && !bleibt.Any(g => g.Enthaelt(f.Lat, f.Lon))))
                     if (OfflineFotos.Loeschen(f.Id)) fotos++;
             });
         }
         if (id.StartsWith(OfflinePaket.RegionPraefix, StringComparison.Ordinal))
-            await RoutingSpeicher.LoeschenAsync(id[OfflinePaket.RegionPraefix.Length..]);
+        {
+            var regionId = id[OfflinePaket.RegionPraefix.Length..];
+            await RoutingSpeicher.LoeschenAsync(regionId);
+            await Task.Run(() => KartenAblage.Loeschen(regionId));
+        }
         OfflinePakete.Entfernen(id);
         Meldung.Notiz("REGION", $"{id} gelöscht: {kacheln} Kacheln, {fotos} Fotos");
         return true;

@@ -31,6 +31,7 @@ internal static partial class TexteSv
         t["region_unvollstaendig"] = "Bara {0} av cirka {1} kartrutor laddades ner. Tryck igen när du har wifi; det nedladdade finns kvar.";
         t["region_fertig"] = "Regionen ”{0}” sparad: {1} kartrutor, {2} foton ({3} MB).";
         t["region_fortschritt_kacheln"] = "Kartor … {0}/{1}";
+        t["region_fortschritt_mb"] = "Kartor … {0}/{1} MB";
         t["region_fortschritt_netz"] = "Laddar vägnätet …";
         t["region_zeile_navi"] = "{0} · {1} · med navigering";
         t["region_fertig_navi"] = "Rutter och platssökning fungerar nu här även utan internet.";

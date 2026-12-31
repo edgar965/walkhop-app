@@ -55,7 +55,7 @@ public partial class EinstellungenPage
                 if (feiner) unter += "\n" + L.T("region_feiner", r.Stufen.Max());
                 if (Regionenfolge.Enthaelt(r, lat, lon)) unter = L.T("region_hier") + " · " + unter;
                 // Auch in einer anderen Kartenart Geladenes lässt sich hier löschen.
-                if (etwasDa && zustand == KartenStand.NichtGeladen)
+                if (stand is { AusDateien: false } && zustand == KartenStand.NichtGeladen)
                     unter += "\n" + L.T("region_andere_art", L.T("km_wandern"));
                 zeilen.Add(Kartenzeile(zeichen + " " + r.Name, unter, zustand,
                     zustand == KartenStand.Geladen && !feiner ? null : () => _ = RegionLadenAsync(r),
@@ -83,8 +83,9 @@ public partial class EinstellungenPage
         if (stand is { Vollstaendig: true })
             return (KartenStand.Geladen, "✅", L.T(OfflineManager.Netz(r) != null ? "region_geladen_navi" : "region_geladen", stand.Geladen, stufe));
         if (stand is { KarteVollstaendig: true }) return (KartenStand.Unvollstaendig, "⏸", L.T("region_netz_fehlt"));
-        // Eingetragen, aber kaum Kacheln: für eine andere Kartenart geladen.
-        if (stand != null && stand.Geladen >= stand.Gesamt * 0.1)
+        // Eingetragen, aber kaum Kacheln: für eine andere Kartenart geladen. Gibt es die Region als Datei und ist davon
+        // nichts da, stammt der Eintrag von früheren einzelnen Kacheln: Dann die Größen zeigen, nicht „angefangen“.
+        if (stand != null && (stand.AusDateien ? stand.Geladen > 0 : stand.Geladen >= stand.Gesamt * 0.1))
             return (KartenStand.Unvollstaendig, "⏸", L.T("region_angefangen", stand.Geladen, stand.Gesamt, stufe));
         var stufen = string.Join(" · ", r.Stufen.Select(s => L.T("region_stufe_mb", s, Megabyte(r, s))));
         return (KartenStand.NichtGeladen, "📥", L.T(OfflineManager.Netz(r) != null ? "region_zeile_navi" : "region_zeile",
@@ -113,7 +114,7 @@ public partial class EinstellungenPage
         return (Einst.StandardLat, Einst.StandardLng);
     }
 
-    // Region speichern: Kacheln (z10 bis zur gewählten Stufe) und verkleinerte Fotos, nach Bestätigung.
+    // Region speichern: Karte bis zur gewählten Stufe (fertige Dateien oder einzelne Kacheln) und verkleinerte Fotos.
     private async Task RegionLadenAsync(KartenRegion region)
     {
         if (_laedtOffline) return;
@@ -145,8 +146,7 @@ public partial class EinstellungenPage
                 Hauptfaden.Tun(() =>
                 {
                     if (_laedtOffline)   // verspätete Meldungen nach dem Ende nicht mehr anzeigen
-                        RegionStatusLabel.Text = p.phase == "netz" ? L.T("region_fortschritt_netz")
-                            : L.T(p.phase == "fotos" ? "region_fortschritt_fotos" : "region_fortschritt_kacheln", p.done, p.total);
+                        RegionStatusLabel.Text = L.T("region_fortschritt_" + p.phase, p.done, p.total);
                 }));
             Bildschirm.Wach(true);
             var erg = await Task.Run(() => OfflineManager.LadeRegionAsync(region, stufe, quelle, fotos, prog));
@@ -166,7 +166,7 @@ public partial class EinstellungenPage
                 await DisplayAlertAsync(region.Name, L.T("offline_tagesgrenze", Kachelgrenze.JeTag), L.T("ok"));
                 return;
             }
-            if (erg.Kacheln < schaetz.Kacheln * RegionStand.VollstaendigAb)
+            if (erg.Unvollstaendig)
             {
                 await DisplayAlertAsync(region.Name, L.T("region_unvollstaendig", erg.Kacheln, schaetz.Kacheln), L.T("ok"));
                 return;

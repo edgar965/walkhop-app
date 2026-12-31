@@ -31,6 +31,7 @@ internal static partial class TextePl
         t["region_unvollstaendig"] = "Pobrano tylko {0} z około {1} kafelków. Dotknij ponownie, gdy masz Wi-Fi; pobrane dane pozostają zapisane.";
         t["region_fertig"] = "Zapisano region „{0}”. Kafelki: {1}, zdjęcia: {2} ({3} MB).";
         t["region_fortschritt_kacheln"] = "Mapy… {0}/{1}";
+        t["region_fortschritt_mb"] = "Mapy… {0}/{1} MB";
         t["region_fortschritt_netz"] = "Wczytywanie sieci dróg…";
         t["region_zeile_navi"] = "{0} · {1} · z nawigacją";
         t["region_fertig_navi"] = "Trasy i wyszukiwanie miejsc działają tu teraz także bez internetu.";

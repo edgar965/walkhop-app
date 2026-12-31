@@ -53,6 +53,8 @@
     <Compile Include="..\WalkHop\Services\Kachelgrenze.cs" />
     <Compile Include="..\WalkHop\Services\Kachelgroesse.cs" />
     <Compile Include="..\WalkHop\Services\KartenRegion.cs" />
+    <Compile Include="..\WalkHop\Services\RegionsKarte.cs" />
+    <Compile Include="..\WalkHop\Services\DateiLader.cs" />
     <Compile Include="..\WalkHop\Services\Regionenfolge.cs" />
     <Compile Include="..\WalkHop\Services\RoutingPaket.cs" />
     <Compile Include="..\WalkHop\Services\HaengerMesser.cs" />

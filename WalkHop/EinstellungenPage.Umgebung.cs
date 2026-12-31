@@ -83,7 +83,7 @@ public partial class EinstellungenPage
         try
         {
             if (Directory.Exists(OfflineKarte.CacheDir))
-                Directory.Delete(OfflineKarte.CacheDir, true);
+                KartenArchiv.Aendern(() => Directory.Delete(OfflineKarte.CacheDir, true));
         }
         catch (Exception ex) { Debug.WriteLine(ex); Meldung.Fehler("Offline-Karten löschen", ex); }
         CacheGroesseAnzeigen();

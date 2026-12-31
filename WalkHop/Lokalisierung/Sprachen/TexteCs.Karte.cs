@@ -31,6 +31,7 @@ internal static partial class TexteCs
         t["region_unvollstaendig"] = "Staženo jen {0} z asi {1} dlaždic. Klepni znovu na Wi-Fi; stažené zůstane uložené.";
         t["region_fertig"] = "Oblast „{0}“ uložena, dlaždice: {1}, fotky: {2} ({3} MB).";
         t["region_fortschritt_kacheln"] = "Mapy… {0}/{1}";
+        t["region_fortschritt_mb"] = "Mapy… {0}/{1} MB";
         t["region_fortschritt_netz"] = "Stahuje se silniční síť…";
         t["region_zeile_navi"] = "{0} · {1} · s navigací";
         t["region_fertig_navi"] = "Trasy a hledání míst tu teď fungují i bez internetu.";

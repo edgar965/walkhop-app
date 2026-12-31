@@ -115,6 +115,20 @@
 		<PackageReference Include="Microsoft.Extensions.Logging.Debug" Version="10.0.0" />
 		<!-- Native Kartenbibliothek (OSM/Vektor) für die echte native App -->
 		<PackageReference Include="Mapsui.Maui" Version="4.1.8" />
+		<!-- Fertige Kartendateien (MBTiles = SQLite). bundle_green ausdrücklich, weil sqlite-net-pcl eine ältere Fassung nähme.
+		     SQLite selbst steckt in den lib-Paketen: bis 2.1.11 mit der Lücke GHSA-2m69-gcr7-jv3q, darum dort 2.1.14.
+		     bundle_green gibt es in 2.1.14 nicht (nachgesehen 31.12.2026). -->
+		<PackageReference Include="sqlite-net-pcl" Version="1.9.172" />
+		<PackageReference Include="SQLitePCLRaw.bundle_green" Version="2.1.10" />
+	</ItemGroup>
+	<ItemGroup Condition="$(TargetFramework.Contains('-android'))">
+		<PackageReference Include="SQLitePCLRaw.lib.e_sqlite3.android" Version="2.1.14" />
+	</ItemGroup>
+	<ItemGroup Condition="$(TargetFramework.Contains('-ios'))">
+		<PackageReference Include="SQLitePCLRaw.lib.e_sqlite3.ios" Version="2.1.14" />
+	</ItemGroup>
+	<ItemGroup Condition="$(TargetFramework.Contains('-windows'))">
+		<PackageReference Include="SQLitePCLRaw.lib.e_sqlite3" Version="2.1.14" />
 	</ItemGroup>
 
 </Project>

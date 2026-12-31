@@ -5,6 +5,7 @@ namespace WalkHop;
 /// <summary>Eine vordefinierte Offline-Region des Servers (/navi/karten.json). Die bbox
 /// (min_lon, min_lat, max_lon, max_lat) nutzt die App, um die Raster-Kacheln dieser Region
 /// vorzuladen. (Die Server-PMTiles selbst sind für die Web-Offline-Karte; die App lädt Raster.)
+/// Gibt es fertige Dateien (<see cref="Karte"/>), lädt die App diese statt einzelner Kacheln.
 /// MaxZoom (max_zoom vom Server) gilt nur noch für Downloads älterer App-Versionen; heute wählt der Nutzer aus Stufen.
 /// Routing: Straßennetz und Ortsliste für die Navigation ohne Internet, null = gibt es dort nicht.</summary>
 public record KartenRegion(string Id, string Name, string Gruppe,
@@ -24,6 +25,9 @@ public record KartenRegion(string Id, string Name, string Gruppe,
     /// lädt darum weiter eine Kachel nach der anderen.</summary>
     public IReadOnlyList<int> Stufen { get; init; } = _standard;
 
+    /// <summary>Fertige Dateien der Region; ihre Stufen sind dann die zur Auswahl. null = einzelne Kacheln.</summary>
+    public RegionsKarte? Karte { get; init; }
+
     /// <summary>Ganzes Land (Feld „laender“ vom Server). Steht in der Liste hinter den Regionen, siehe
     /// <see cref="Regionenfolge"/>.</summary>
     public bool IstLand { get; init; }
@@ -38,9 +42,10 @@ public record KartenRegion(string Id, string Name, string Gruppe,
             || bb.ValueKind != JsonValueKind.Array || bb.GetArrayLength() < 4
             || bb.EnumerateArray().Take(4).Any(z => z.ValueKind != JsonValueKind.Number))
             return null;
+        var karte = RegionsKarte.Parse(r);
         return new KartenRegion(Str(r, "id"), Str(r, "name"), Str(r, "gruppe"),
             bb[0].GetDouble(), bb[1].GetDouble(), bb[2].GetDouble(), bb[3].GetDouble(),
-            LiesMaxZoom(r), RoutingPaket.Parse(r)) { Stufen = LiesStufen(r) };
+            LiesMaxZoom(r), RoutingPaket.Parse(r)) { Karte = karte, Stufen = karte?.Stufen ?? LiesStufen(r) };
     }
 
     // Fehlt max_zoom (älterer Server) oder ist es keine ganze Zahl, gilt der Standard.

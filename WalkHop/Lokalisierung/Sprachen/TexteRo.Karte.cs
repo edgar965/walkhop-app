@@ -31,6 +31,7 @@ internal static partial class TexteRo
         t["region_unvollstaendig"] = "S-au descărcat doar {0} din aproximativ {1} dale. Atinge din nou când ai Wi-Fi; ce s-a descărcat rămâne salvat.";
         t["region_fertig"] = "Regiunea „{0}” a fost salvată, dale: {1}, fotografii: {2} ({3} MB).";
         t["region_fortschritt_kacheln"] = "Hărți… {0}/{1}";
+        t["region_fortschritt_mb"] = "Hărți… {0}/{1} MB";
         t["region_fortschritt_netz"] = "Se descarcă rețeaua de drumuri…";
         t["region_zeile_navi"] = "{0} · {1} · cu navigație";
         t["region_fertig_navi"] = "Traseele și căutarea de locuri funcționează acum aici și fără internet.";

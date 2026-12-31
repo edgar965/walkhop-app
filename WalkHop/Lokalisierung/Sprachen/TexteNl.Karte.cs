@@ -31,6 +31,7 @@ internal static partial class TexteNl
         t["region_unvollstaendig"] = "Slechts {0} van ongeveer {1} tegels gedownload. Tik via wifi nog een keer; wat al gedownload is, blijft bewaard.";
         t["region_fertig"] = "Regio “{0}” opgeslagen: {1} tegels, {2} foto's ({3} MB).";
         t["region_fortschritt_kacheln"] = "Kaarten… {0}/{1}";
+        t["region_fortschritt_mb"] = "Kaarten… {0}/{1} MB";
         t["region_fortschritt_netz"] = "Wegennet laden…";
         t["region_zeile_navi"] = "{0} · {1} · met navigatie";
         t["region_fertig_navi"] = "Routes en plaatsen zoeken werken hier nu ook zonder internet.";

@@ -31,6 +31,7 @@ internal static partial class TexteEl
         t["region_unvollstaendig"] = "Έγινε λήψη μόνο {0} από περίπου {1} πλακίδια. Πάτησε ξανά όταν έχεις Wi-Fi· όσα κατέβηκαν μένουν αποθηκευμένα.";
         t["region_fertig"] = "Η περιοχή «{0}» αποθηκεύτηκε, πλακίδια: {1}, φωτογραφίες: {2} ({3} MB).";
         t["region_fortschritt_kacheln"] = "Χάρτες… {0}/{1}";
+        t["region_fortschritt_mb"] = "Χάρτες… {0}/{1} MB";
         t["region_fortschritt_netz"] = "Λήψη οδικού δικτύου…";
         t["region_zeile_navi"] = "{0} · {1} · με πλοήγηση";
         t["region_fertig_navi"] = "Οι διαδρομές και η αναζήτηση τόπων λειτουργούν πλέον εδώ και χωρίς διαδίκτυο.";

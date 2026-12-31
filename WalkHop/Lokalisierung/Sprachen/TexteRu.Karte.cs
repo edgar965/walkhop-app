@@ -31,6 +31,7 @@ internal static partial class TexteRu
         t["region_unvollstaendig"] = "Скачано плиток: {0} из примерно {1}. Нажми ещё раз, когда будет Wi-Fi; скачанное сохранится.";
         t["region_fertig"] = "Регион «{0}» сохранён, плитки: {1}, фото: {2} ({3} МБ).";
         t["region_fortschritt_kacheln"] = "Карты… {0}/{1}";
+        t["region_fortschritt_mb"] = "Карты… {0}/{1} МБ";
         t["region_fortschritt_netz"] = "Скачивается сеть дорог…";
         t["region_zeile_navi"] = "{0} · {1} · с навигацией";
         t["region_fertig_navi"] = "Маршруты и поиск мест теперь работают здесь и без интернета.";

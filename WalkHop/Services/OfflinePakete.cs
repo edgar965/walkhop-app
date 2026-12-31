@@ -4,8 +4,9 @@ namespace WalkHop;
 
 /// <summary>Ein gespeichertes Offline-Paket (Region oder Tour) – Metadaten für die Verwaltung
 /// („Meine Offline-Karten": auflisten, Größe zeigen, löschen).</summary>
+/// <param name="AusDateien">Die Karte steht in eigenen Dateien (<see cref="KartenAblage"/>), nicht im geteilten Kachelspeicher.</param>
 public record OfflinePaket(string Id, string Name, string Art, int Kacheln, int Fotos, long Bytes, long Zeit,
-                           OfflineGebiet? Gebiet = null, bool Unvollstaendig = false)
+                           OfflineGebiet? Gebiet = null, bool Unvollstaendig = false, bool AusDateien = false)
 {
     public const string RegionPraefix = "region:";
 

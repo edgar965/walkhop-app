@@ -43,7 +43,7 @@ public static class EuropaKarte
 
     /// <summary>Die gewählte Karte; nachts halb durchsichtig, damit die dunkle Grundkarte sie abdunkelt.</summary>
     public static TileLayer Basis(Kartenmodus m, bool nacht) =>
-        new(MapQuellen.Quelle(m)) { Name = "Basis", Opacity = nacht ? NachtDeckung : 1 };
+        new(m == Kartenmodus.Wandern ? new WanderQuelle(MapQuellen.Quelle(m)) : MapQuellen.Quelle(m)) { Name = "Basis", Opacity = nacht ? NachtDeckung : 1 };
 
     /// <summary>Tauscht die Basiskarte an ihrem Platz und, beim Wechsel hell/dunkel, auch die Grundkarte.</summary>
     public static TileLayer BasisTauschen(Mapsui.Map karte, TileLayer alt, Kartenmodus m, bool nacht)
